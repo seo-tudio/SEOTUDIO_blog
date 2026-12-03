@@ -7,6 +7,14 @@
   "updated": "2026-12-03",
   "posts": [
     {
+      "slug": "2026-12-03-ipx7-waterproof-enclosure",
+      "title": "두 번의 방수 실패 끝, IPX7·IP6X를 통과하기까지",
+      "date": "2026-12-03",
+      "category": "Engineering",
+      "summary": "소형 해양 디바이스 함체 설계부터 두 차례 누수 실패, 에코플렉스 보강을 거쳐 방수·방진 시험을 통과한 기록.",
+      "tags": ["엔지니어링", "방수", "IPX7", "3D프린팅", "에코플렉스"]
+    },
+    {
       "slug": "2026-12-03-hello-seotudio",
       "title": "SEOTUDIO 블로그를 시작하며",
       "date": "2026-12-03",
