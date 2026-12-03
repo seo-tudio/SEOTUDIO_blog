@@ -1809,7 +1809,7 @@ a:hover {
   transform: scaleX(0);
   transform-origin: 0 50%;
   background: var(--accent);
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 30%, var(--text)));
+  background: linear-gradient(90deg, var(--accent-bright), var(--accent));
   transition: transform 0.1s linear;
 }
 

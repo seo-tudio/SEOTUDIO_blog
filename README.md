@@ -146,7 +146,7 @@ Posts 화면입니다.
 | `--bg`, `--bg-elev`, `--bg-sunken` | 배경(종이) / 카드 / 눌린 면 |
 | `--text`, `--text-2`, `--text-3` | 본문 / 보조 / 흐린 텍스트 |
 | `--accent`, `--accent-text` | 포인트 색 (라이트: 새싹 그린 `#27ae60` / `#1b7f45`, 다크: 민트 그린 `#4ade80`) |
-| `--accent-bright`, `--accent-soft`, `--accent-veil` | 밝은 그린 / 10% 민트 틴트(호버·활성 탭) / 진한 틴트(버튼·스포트라이트) |
+| `--accent-bright`, `--accent-soft`, `--accent-veil` | 밝은 그린(진행 바 그라디언트) / 10% 민트 틴트(호버·활성 탭) / 진한 틴트(버튼·스포트라이트) |
 | `--brand-grad`, `--ink-on-brand` | 로고 마크와 파비콘의 잎 그라디언트 / 그 위에 얹는 잉크색 |
 | `--cat-*` | 카테고리별 색 (Engineering · AI · Projects · Log) |
 | `--font-sans` | 사이트 전체 글꼴 (기본: Pretendard Variable, jsDelivr CDN에서 불러옴) |
