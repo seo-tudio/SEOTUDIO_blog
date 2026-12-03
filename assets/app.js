@@ -1,0 +1,815 @@
+/* ==========================================================================
+   SEOTUDIO — static blog runtime
+   - theme toggle with localStorage persistence
+   - home: loads posts/posts.json, renders cards + sliding segmented filter
+   - post: loads posts/<slug>.md, renders a small, safe Markdown subset
+   - motion: scroll progress, scroll reveal, subtle card tilt, toast
+   No dependencies, no build step.
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  var THEME_KEY = "seotudio-theme";
+  var CATEGORIES = ["All", "Engineering", "AI", "Projects", "Log"];
+  var EMAIL = "seo_tudio_0@naver.com";
+
+  var reduceMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var finePointer =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* ---------------------------------------------------------------- theme */
+
+  function initTheme() {
+    var root = document.documentElement;
+    var btn = document.getElementById("theme-toggle");
+
+    function current() {
+      // The inline <head> script always resolves a theme on load.
+      return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+
+    function paint() {
+      var isDark = current() === "dark";
+      if (!btn) return;
+      btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      btn.setAttribute("aria-label", isDark ? "라이트 모드로 전환" : "다크 모드로 전환");
+      btn.setAttribute("title", isDark ? "라이트 모드" : "다크 모드");
+    }
+
+    paint();
+
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (e) {
+          /* private mode: theme still applies for this page */
+        }
+        paint();
+        updateProgress();
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------- helpers */
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatDate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
+    if (!m) return String(value || "");
+    return m[1] + ". " + m[2] + ". " + m[3];
+  }
+
+  function readingTime(markdown) {
+    var chars = String(markdown)
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/[#>*_`~\-\[\]()!|]/g, "")
+      .replace(/\s/g, "").length;
+    return Math.max(1, Math.round(chars / 450));
+  }
+
+  function categoryOf(post) {
+    var cat = post && post.category ? String(post.category) : "Log";
+    return CATEGORIES.indexOf(cat) > -1 && cat !== "All" ? cat : "Log";
+  }
+
+  async function loadPosts() {
+    var res = await fetch("posts/posts.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("posts.json을 불러오지 못했습니다 (" + res.status + ")");
+    var data = await res.json();
+    var list = Array.isArray(data) ? data : data && Array.isArray(data.posts) ? data.posts : [];
+    return list
+      .filter(function (p) {
+        return p && p.slug && p.title;
+      })
+      .sort(function (a, b) {
+        return String(b.date || "").localeCompare(String(a.date || ""));
+      });
+  }
+
+  function errorBox(message, retry) {
+    var box = document.createElement("div");
+    box.className = "load-error";
+    var p = document.createElement("p");
+    p.textContent = message;
+    p.style.margin = "0 0 12px";
+    box.appendChild(p);
+    if (retry) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-ghost";
+      btn.textContent = "다시 시도";
+      btn.addEventListener("click", function () {
+        box.remove();
+        retry();
+      });
+      box.appendChild(btn);
+    }
+    return box;
+  }
+
+  /* ---------------------------------------------------------------- toast */
+
+  var toastTimer = null;
+
+  function showToast(message) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("show");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      el.classList.remove("show");
+    }, 2200);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        /* fall through to the legacy path */
+      }
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function initEmailCopy() {
+    var btn = document.getElementById("copy-email");
+    if (!btn) return;
+    btn.addEventListener("click", async function () {
+      var ok = await copyText(EMAIL);
+      showToast(ok ? EMAIL + " 복사했습니다" : "복사하지 못했습니다 · " + EMAIL);
+    });
+  }
+
+  /* ------------------------------------------------------- scroll progress */
+
+  var progressBar = null;
+  var progressTicking = false;
+
+  function paintProgress() {
+    progressTicking = false;
+    if (!progressBar) return;
+    var doc = document.documentElement;
+    var max = Math.max(
+      doc.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    ) - window.innerHeight;
+    var y = window.pageYOffset || doc.scrollTop || 0;
+    var ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  }
+
+  function updateProgress() {
+    if (!progressTicking) {
+      progressTicking = true;
+      window.requestAnimationFrame(paintProgress);
+    }
+  }
+
+  function initProgress() {
+    progressBar = document.getElementById("scroll-progress");
+    if (!progressBar) return;
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    window.addEventListener("load", updateProgress);
+    updateProgress();
+  }
+
+  /* ---------------------------------------------------------- scroll reveal */
+
+  var revealObserver = null;
+
+  function finishReveal(el, delay) {
+    window.setTimeout(function () {
+      el.classList.remove("reveal", "is-visible");
+      el.style.removeProperty("--reveal-delay");
+    }, 900 + delay);
+  }
+
+  function initReveal() {
+    var els = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+    if (!els.length) return;
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      els.forEach(function (el) {
+        el.classList.add("is-visible");
+        el.classList.remove("reveal");
+      });
+      return;
+    }
+
+    revealObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var el = entry.target;
+          var delay = window.parseInt(
+            window.getComputedStyle(el).getPropertyValue("--reveal-delay") || "0",
+            10
+          );
+          el.classList.add("is-visible");
+          revealObserver.unobserve(el);
+          finishReveal(el, isNaN(delay) ? 0 : delay);
+        });
+      },
+      { threshold: 0, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    els.forEach(function (el) {
+      revealObserver.observe(el);
+    });
+  }
+
+  function watchReveal(el) {
+    if (!revealObserver) {
+      el.classList.remove("reveal");
+      return;
+    }
+    revealObserver.observe(el);
+  }
+
+  /* ------------------------------------------------------------- card tilt */
+
+  var tiltBound = 0;
+
+  function bindTilt(el) {
+    if (!finePointer || reduceMotion) return;
+    el.dataset.tilt = "on";
+
+    var frame = 0;
+    var point = null;
+
+    function paint() {
+      frame = 0;
+      if (!point) return;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var px = Math.min(1, Math.max(0, (point.clientX - r.left) / r.width));
+      var py = Math.min(1, Math.max(0, (point.clientY - r.top) / r.height));
+      var rx = (0.5 - py) * 4.5;
+      var ry = (px - 0.5) * 5.5;
+      el.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+      el.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+      el.style.transform =
+        "perspective(900px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" +
+        ry.toFixed(2) + "deg) translateY(-3px)";
+    }
+
+    el.addEventListener(
+      "pointermove",
+      function (e) {
+        point = e;
+        if (!frame) {
+          frame = window.requestAnimationFrame(paint);
+          el.classList.add("is-tilting");
+        }
+      },
+      { passive: true }
+    );
+
+    el.addEventListener("pointerleave", function () {
+      point = null;
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      el.classList.remove("is-tilting");
+      el.style.transform = "";
+      el.style.removeProperty("--mx");
+      el.style.removeProperty("--my");
+    });
+
+    tiltBound += 1;
+  }
+
+  function initTilt() {
+    if (!finePointer || reduceMotion) return;
+    document.querySelectorAll(".channel-card").forEach(bindTilt);
+  }
+
+  /* --------------------------------------------------------- home screen */
+
+  function buildCard(post) {
+    var cat = categoryOf(post);
+
+    var card = document.createElement("a");
+    card.className = "card reveal";
+    card.href = "post.html?slug=" + encodeURIComponent(post.slug);
+    card.dataset.cat = cat;
+
+    var top = document.createElement("div");
+    top.className = "card-top";
+
+    var pill = document.createElement("span");
+    pill.className = "cat";
+    pill.dataset.cat = cat;
+    pill.textContent = cat;
+
+    var date = document.createElement("time");
+    date.className = "card-date";
+    date.dateTime = post.date || "";
+    date.textContent = formatDate(post.date);
+
+    top.appendChild(pill);
+    top.appendChild(date);
+
+    var title = document.createElement("h3");
+    title.className = "card-title";
+    title.textContent = post.title;
+
+    var more = document.createElement("span");
+    more.className = "card-more";
+    more.textContent = "읽기";
+
+    card.appendChild(top);
+    card.appendChild(title);
+    if (post.summary) {
+      var summary = document.createElement("p");
+      summary.className = "card-summary";
+      summary.textContent = post.summary;
+      card.appendChild(summary);
+    }
+    card.appendChild(more);
+
+    return card;
+  }
+
+  var segBar = null;
+  var segThumb = null;
+  var segActive = null;
+
+  function moveSegThumb(btn, animate) {
+    if (!segBar || !segThumb || !btn) return;
+    if (animate === false) segBar.classList.remove("is-ready");
+    segThumb.style.width = btn.offsetWidth + "px";
+    segThumb.style.transform = "translateX(" + btn.offsetLeft + "px)";
+    if (animate === false) {
+      // force layout so the next class change does not animate from 0
+      void segThumb.offsetWidth;
+      segBar.classList.add("is-ready");
+    }
+  }
+
+  function initFilters(posts, grid, emptyEl, countEl) {
+    segBar = document.getElementById("filters");
+    if (!segBar) return;
+    segThumb = segBar.querySelector(".segmented-thumb");
+
+    var available = {};
+    posts.forEach(function (p) {
+      available[categoryOf(p)] = true;
+    });
+    var cats = CATEGORIES.filter(function (c) {
+      return c === "All" || available[c];
+    });
+
+    var params = new URLSearchParams(window.location.search);
+    var initial = params.get("cat");
+    if (CATEGORIES.indexOf(initial) === -1 || (initial !== "All" && !available[initial])) {
+      initial = "All";
+    }
+
+    function apply(cat, updateUrl, animate) {
+      var visible = 0;
+      var activeBtn = null;
+      Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (card) {
+        var show = cat === "All" || card.dataset.cat === cat;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      grid.dataset.filtered = "true";
+      emptyEl.hidden = visible !== 0;
+      if (countEl) countEl.textContent = visible ? String(visible) : "0";
+
+      Array.prototype.forEach.call(segBar.querySelectorAll(".seg-btn"), function (btn) {
+        var active = btn.dataset.filter === cat;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        if (active) activeBtn = btn;
+      });
+
+      segActive = activeBtn;
+      moveSegThumb(activeBtn, animate);
+
+      if (updateUrl && window.history && history.replaceState) {
+        var url = new URL(window.location.href);
+        if (cat === "All") url.searchParams.delete("cat");
+        else url.searchParams.set("cat", cat);
+        history.replaceState(null, "", url.pathname + (url.search ? url.search : "") + url.hash);
+      }
+    }
+
+    // keep the sliding thumb, rebuild only the buttons
+    Array.prototype.forEach.call(segBar.querySelectorAll(".seg-btn"), function (btn) {
+      btn.remove();
+    });
+
+    cats.forEach(function (cat) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "seg-btn";
+      btn.dataset.filter = cat;
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = cat === "All" ? "전체" : cat;
+      btn.addEventListener("click", function () {
+        apply(cat, true, true);
+      });
+      segBar.appendChild(btn);
+    });
+
+    apply(initial, false, false);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        moveSegThumb(segActive, false);
+      });
+    }
+
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        moveSegThumb(segActive, false);
+      }, 120);
+    });
+  }
+
+  async function initHome() {
+    var grid = document.getElementById("post-grid");
+    var emptyEl = document.getElementById("post-empty");
+    var countEl = document.getElementById("post-count");
+    if (!grid) return;
+
+    for (var i = 0; i < 3; i += 1) {
+      var sk = document.createElement("div");
+      sk.className = "skeleton-card";
+      sk.setAttribute("aria-hidden", "true");
+      grid.appendChild(sk);
+    }
+
+    async function render() {
+      grid.textContent = "";
+      try {
+        var posts = await loadPosts();
+        if (!posts.length) {
+          grid.appendChild(errorBox("아직 등록된 글이 없습니다. posts/posts.json에 첫 글을 추가해 보세요."));
+          return;
+        }
+        posts.forEach(function (post) {
+          var card = buildCard(post);
+          grid.appendChild(card);
+          watchReveal(card);
+          bindTilt(card);
+          updateProgress();
+        });
+        initFilters(posts, grid, emptyEl, countEl);
+      } catch (err) {
+        grid.appendChild(errorBox(err.message || "글 목록을 불러오지 못했습니다.", render));
+      }
+    }
+
+    await render();
+  }
+
+  /* ---------------------------------------------------- markdown renderer */
+
+  var inlineCodes = [];
+
+  function inline(text) {
+    var s = escapeHtml(text);
+
+    inlineCodes = [];
+    s = s.replace(/`([^`]+)`/g, function (m, code) {
+      inlineCodes.push("<code>" + code + "</code>");
+      return "\u0000" + (inlineCodes.length - 1) + "\u0000";
+    });
+
+    // images: ![alt](src)
+    s = s.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+|\/[^)\s]*|[^)\s]+)\)/g, function (m, alt, src) {
+      return '<img src="' + src + '" alt="' + alt + '" loading="lazy">';
+    });
+
+    // links: [text](href)
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, label, href) {
+      var external = /^(https?:)?\/\//i.test(href);
+      return (
+        '<a href="' + href + '"' +
+        (external ? ' target="_blank" rel="noopener noreferrer"' : "") +
+        ">" + label + "</a>"
+      );
+    });
+
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+
+    s = s.replace(/\u0000(\d+)\u0000/g, function (m, idx) {
+      return inlineCodes[Number(idx)] || "";
+    });
+
+    return s;
+  }
+
+  function headingId(text) {
+    return String(text)
+      .replace(/<[^>]+>/g, "")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s-]/gu, "")
+      .replace(/\s+/g, "-");
+  }
+
+  function isBlockStart(line) {
+    return (
+      /^\s*$/.test(line) ||
+      /^\s*```/.test(line) ||
+      /^#{1,6}\s+/.test(line) ||
+      /^\s*>\s?/.test(line) ||
+      /^\s*([-*+])\s+/.test(line) ||
+      /^\s*\d+[.)]\s+/.test(line) ||
+      /^\s*([-*_])(\s*\1){2,}\s*$/.test(line)
+    );
+  }
+
+  function renderMarkdown(markdown) {
+    var lines = String(markdown).replace(/\r\n?/g, "\n").split("\n");
+    var out = [];
+    var i = 0;
+
+    while (i < lines.length) {
+      var line = lines[i];
+
+      if (/^\s*$/.test(line)) {
+        i += 1;
+        continue;
+      }
+
+      var fence = /^```([\w+-]*)\s*$/.exec(line);
+      if (fence) {
+        var lang = fence[1];
+        var buf = [];
+        i += 1;
+        while (i < lines.length && !/^```\s*$/.test(lines[i])) {
+          buf.push(lines[i]);
+          i += 1;
+        }
+        i += 1;
+        out.push(
+          "<pre><code" +
+            (lang ? ' class="language-' + escapeHtml(lang) + '"' : "") +
+            ">" + escapeHtml(buf.join("\n")) + "</code></pre>"
+        );
+        continue;
+      }
+
+      var head = /^(#{1,6})\s+(.*)$/.exec(line);
+      if (head) {
+        var level = head[1].length;
+        var raw = head[2].trim();
+        out.push(
+          "<h" + level + ' id="' + escapeHtml(headingId(raw)) + '">' + inline(raw) + "</h" + level + ">"
+        );
+        i += 1;
+        continue;
+      }
+
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+        out.push("<hr>");
+        i += 1;
+        continue;
+      }
+
+      if (/^\s*>\s?/.test(line)) {
+        var quote = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+          quote.push(lines[i].replace(/^\s*>\s?/, ""));
+          i += 1;
+        }
+        out.push("<blockquote>" + renderMarkdown(quote.join("\n")) + "</blockquote>");
+        continue;
+      }
+
+      if (/^\s*[-*+]\s+/.test(line)) {
+        var items = [];
+        while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*+]\s+/, ""));
+          i += 1;
+        }
+        out.push(
+          "<ul>" +
+            items
+              .map(function (item) {
+                return "<li>" + inline(item) + "</li>";
+              })
+              .join("") +
+            "</ul>"
+        );
+        continue;
+      }
+
+      if (/^\s*\d+[.)]\s+/.test(line)) {
+        var oitems = [];
+        while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+          oitems.push(lines[i].replace(/^\s*\d+[.)]\s+/, ""));
+          i += 1;
+        }
+        out.push(
+          "<ol>" +
+            oitems
+              .map(function (item) {
+                return "<li>" + inline(item) + "</li>";
+              })
+              .join("") +
+            "</ol>"
+        );
+        continue;
+      }
+
+      var para = [];
+      while (i < lines.length && !isBlockStart(lines[i])) {
+        para.push(lines[i].trim());
+        i += 1;
+      }
+      if (para.length) out.push("<p>" + inline(para.join(" ")) + "</p>");
+    }
+
+    return out.join("\n");
+  }
+
+  /* --------------------------------------------------------- post screen */
+
+  function initPost() {
+    var titleEl = document.getElementById("post-title");
+    var metaEl = document.getElementById("post-meta");
+    var leadEl = document.getElementById("post-lead");
+    var bodyEl = document.getElementById("post-body");
+    var navEl = document.getElementById("post-nav");
+    var backEl = document.getElementById("post-back");
+    if (!bodyEl) return;
+
+    var params = new URLSearchParams(window.location.search);
+    var slug = params.get("slug");
+
+    if (!slug) {
+      bodyEl.innerHTML =
+        '<p class="load-error">글 주소에 <code>slug</code>가 없습니다. <a href="./">글 목록으로 돌아가기</a></p>';
+      titleEl.textContent = "글을 찾을 수 없습니다";
+      return;
+    }
+
+    async function load() {
+      bodyEl.innerHTML = '<div class="skeleton-card" style="height:260px"></div>';
+      try {
+        var posts = await loadPosts();
+        var index = -1;
+        for (var n = 0; n < posts.length; n += 1) {
+          if (posts[n].slug === slug) {
+            index = n;
+            break;
+          }
+        }
+        if (index === -1) throw new Error("posts.json에 없는 글입니다: " + slug);
+
+        var post = posts[index];
+        var cat = categoryOf(post);
+
+        var res = await fetch("posts/" + encodeURIComponent(slug) + ".md", { cache: "no-cache" });
+        if (!res.ok) throw new Error("글 본문을 불러오지 못했습니다 (" + res.status + ")");
+        var markdown = await res.text();
+
+        document.title = post.title + " — SEOTUDIO";
+        var desc = document.querySelector('meta[name="description"]');
+        if (desc && post.summary) desc.setAttribute("content", post.summary);
+
+        titleEl.textContent = post.title;
+
+        metaEl.textContent = "";
+        var pill = document.createElement("span");
+        pill.className = "cat";
+        pill.dataset.cat = cat;
+        pill.textContent = cat;
+        metaEl.appendChild(pill);
+
+        var dot = document.createElement("span");
+        dot.className = "dot";
+        metaEl.appendChild(dot);
+
+        var time = document.createElement("time");
+        time.className = "card-date";
+        time.dateTime = post.date || "";
+        time.textContent = formatDate(post.date);
+        metaEl.appendChild(time);
+
+        var dot2 = document.createElement("span");
+        dot2.className = "dot";
+        metaEl.appendChild(dot2);
+
+        var rt = document.createElement("span");
+        rt.className = "read-time";
+        rt.textContent = "약 " + readingTime(markdown) + "분";
+        metaEl.appendChild(rt);
+
+        if (post.summary) {
+          leadEl.textContent = post.summary;
+          leadEl.hidden = false;
+        }
+
+        bodyEl.innerHTML = renderMarkdown(markdown);
+        updateProgress();
+
+        navEl.textContent = "";
+        function addNav(target, dirLabel, cls) {
+          if (!target) {
+            var spacer = document.createElement("span");
+            spacer.className = "spacer";
+            navEl.appendChild(spacer);
+            return;
+          }
+          var a = document.createElement("a");
+          a.href = "post.html?slug=" + encodeURIComponent(target.slug);
+          a.className = cls;
+          var d = document.createElement("span");
+          d.className = "dir";
+          d.textContent = dirLabel;
+          var name = document.createElement("span");
+          name.className = "name";
+          name.textContent = target.title;
+          a.appendChild(d);
+          a.appendChild(name);
+          navEl.appendChild(a);
+        }
+        addNav(posts[index - 1], "← 최신 글", "prev");
+        addNav(posts[index + 1], "이전 글 →", "next");
+
+        if (backEl) backEl.href = "./";
+
+        var copyBtn = document.getElementById("copy-link");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", async function () {
+            var ok = await copyText(window.location.href);
+            copyBtn.textContent = ok ? "복사됨" : "복사 실패";
+            showToast(ok ? "링크가 복사되었습니다" : "링크를 복사하지 못했습니다");
+            window.setTimeout(function () {
+              copyBtn.textContent = "링크 복사";
+            }, 1800);
+          });
+        }
+      } catch (err) {
+        titleEl.textContent = "글을 불러오지 못했습니다";
+        metaEl.textContent = "";
+        leadEl.hidden = true;
+        bodyEl.innerHTML =
+          '<p class="load-error">' +
+          escapeHtml(err.message || "알 수 없는 오류") +
+          ' <a href="./">글 목록으로 돌아가기</a></p>';
+      }
+    }
+
+    load();
+  }
+
+  /* ----------------------------------------------------------------- boot */
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initTheme();
+    initProgress();
+    initReveal();
+    initTilt();
+    initEmailCopy();
+
+    var page = document.body.getAttribute("data-page");
+    if (page === "home") initHome();
+    if (page === "post") initPost();
+  });
+})();

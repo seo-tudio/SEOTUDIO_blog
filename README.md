@@ -1,1 +1,173 @@
-# SEOTUDIO_blog
+# SEOTUDIO
+
+> SEOTUDIO의 한 컷 취향 자기개발
+
+기계공학 설계, AI, 로봇, 그리고 직접 만든 프로젝트를 기록하는 정적 블로그입니다.
+빌드 도구 없이 **HTML · CSS · JavaScript**만으로 동작하며, GitHub Pages나 Vercel에
+그대로 올리면 됩니다.
+
+- GitHub: <https://github.com/seo-tudio>
+- 네이버 블로그: <https://blog.naver.com/seo_tudio_log>
+- Instagram: <https://www.instagram.com/__seotudio__>
+- 메일: <seo_tudio_0@naver.com>
+
+## 구조
+
+```
+.
+├── index.html                          # 홈 — 채널 허브 + 글 목록 + 카테고리 필터
+├── post.html                           # 글 읽기 화면 (?slug=글주소)
+├── assets/
+│   ├── style.css                       # 디자인, 라이트/다크 테마, 반응형
+│   ├── app.js                          # 글 목록 로딩, 마크다운 렌더러, 테마 토글
+│   └── favicon.svg
+├── posts/
+│   ├── posts.json                      # 글 목록(메타데이터)
+│   └── 2026-12-03-hello-seotudio.md    # 첫 글
+├── .nojekyll                           # GitHub Pages에서 Jekyll 처리 건너뛰기
+└── README.md
+```
+
+## 새 글 추가하기 (3단계)
+
+### 1. 마크다운 파일 만들기
+
+`posts/` 폴더에 `YYYY-MM-DD-슬러그.md` 형식으로 파일을 만듭니다.
+파일 이름에서 `.md`를 뺀 부분이 글 주소(slug)가 됩니다.
+
+```
+posts/2026-12-10-robot-arm-gripper.md
+→ post.html?slug=2026-12-10-robot-arm-gripper
+```
+
+파일 안에는 순수 마크다운만 씁니다. 제목이나 날짜 같은 정보는 다음 단계의
+`posts.json`에서 관리하므로, 본문에 제목을 또 쓰지 않아도 됩니다.
+
+지원하는 문법: 제목(`#`~`######`), 문단, **굵게**, *기울임*, `인라인 코드`,
+코드 블록(` ``` `), 목록, 인용(`>`), 구분선(`---`), 링크, 이미지, 취소선.
+표(table)와 각주는 지원하지 않습니다.
+
+### 2. `posts/posts.json`에 항목 추가하기
+
+`posts` 배열 **맨 위**에 새 항목을 넣습니다. (최신 글이 위로 오도록 정렬되어 표시됩니다.)
+
+```json
+{
+  "slug": "2026-12-10-robot-arm-gripper",
+  "title": "로봇 암 그리퍼를 다시 설계한 이유",
+  "date": "2026-12-10",
+  "category": "Projects",
+  "summary": "첫 설계가 미끄러졌던 이유와, 재료와 형상을 바꿔 해결한 과정.",
+  "tags": ["로봇", "설계"]
+}
+```
+
+| 필드 | 필수 | 설명 |
+| --- | --- | --- |
+| `slug` | ✅ | `posts/` 안의 파일 이름에서 `.md`를 뺀 값 |
+| `title` | ✅ | 글 제목 |
+| `date` | ✅ | `YYYY-MM-DD` 형식 |
+| `category` | ✅ | `Engineering` · `AI` · `Projects` · `Log` 중 하나 |
+| `summary` | – | 목록 카드와 글 상단에 표시되는 1~2문장 요약 |
+| `tags` | – | 태그 배열 (현재 화면에는 표시되지 않음, 추후 확장용) |
+
+> JSON은 마지막 항목 뒤에 쉼표를 남기면 안 됩니다. 저장 후
+> <https://jsonlint.com> 같은 도구로 한 번 검사하면 안전합니다.
+
+### 3. 커밋하고 푸시하기
+
+```bash
+git add posts/
+git commit -m "post: 로봇 암 그리퍼를 다시 설계한 이유"
+git push origin main
+```
+
+## 로컬에서 미리보기
+
+`fetch()`로 글을 불러오기 때문에 파일을 더블클릭(`file://`)해서 열면 목록이 보이지
+않습니다. 간단한 정적 서버를 띄워서 확인하세요.
+
+```bash
+# Python 3
+python3 -m http.server 8000
+
+# 또는 Node.js
+npx serve .
+```
+
+브라우저에서 <http://localhost:8000> 을 엽니다.
+
+## 배포
+
+### GitHub Pages
+
+1. 저장소 **Settings → General** 맨 아래 **Danger Zone → Change visibility**에서
+   저장소를 **Public**으로 바꿉니다.
+   (GitHub Pages는 무료 계정에서 공개 저장소만 지원합니다. Pro 이상이면 비공개로도
+   Pages를 쓸 수 있습니다.)
+2. **Settings → Pages**에서 *Build and deployment* 의 Source를
+   **Deploy from a branch** 로 두고, Branch를 `main` / `/ (root)` 로 저장합니다.
+3. 1~2분 뒤 아래 주소에서 확인할 수 있습니다.
+   `https://seo-tudio.github.io/SEOTUDIO_blog/`
+
+> 저장소 이름이 `seo-tudio.github.io` 라면 주소가 `https://seo-tudio.github.io/` 가
+> 됩니다. 커스텀 도메인을 쓰려면 Settings → Pages 의 Custom domain 에 입력하세요.
+
+### Vercel
+
+1. <https://vercel.com/new> 에서 이 저장소를 Import 합니다.
+2. Framework Preset은 **Other**, Build Command는 비워 두고, Output Directory는 `.`
+   (저장소 루트)로 설정합니다.
+3. Deploy를 누르면 끝입니다. 이후 `main`에 푸시할 때마다 자동 배포됩니다.
+
+## 디자인 커스터마이즈
+
+색과 글꼴은 `assets/style.css` 맨 위 `:root` 변수만 바꾸면 전체에 반영됩니다.
+
+| 변수 | 역할 |
+| --- | --- |
+| `--bg`, `--bg-elev`, `--bg-sunken` | 배경(종이) / 카드 / 눌린 면 |
+| `--text`, `--text-2`, `--text-3` | 본문 / 보조 / 흐린 텍스트 |
+| `--accent`, `--accent-text` | 포인트 색 (라이트: 클레이 브라운, 다크: 웜 샌드) |
+| `--cat-*` | 카테고리별 색 (Engineering · AI · Projects · Log) |
+| `--font-serif` | 제목용 세리프 (기본: Apple 명조 계열) |
+
+다크 모드는 `:root[data-theme="dark"]` 블록에서 조정합니다. 방문자가 테마 토글을
+누르면 `localStorage`의 `seotudio-theme` 키에 저장되어 다음 방문에도 유지됩니다.
+저장된 값이 없으면 운영체제(OS)의 다크 모드 설정을 따릅니다.
+
+## 모션과 인터랙션
+
+빌드 도구 없이 CSS와 바닐라 JS로만 만든, 가볍고 조용한 모션입니다.
+
+| 요소 | 동작 | 구현 위치 |
+| --- | --- | --- |
+| 상단 진행 바 | 스크롤한 비율만큼 2px 선이 채워짐 | `.progress` · `initProgress()` |
+| 카테고리 탭 | iOS 세그먼트 컨트롤처럼 흰 썸이 미끄러짐 | `.segmented` · `moveSegThumb()` |
+| 글 카드 | 커서를 따라 최대 ~5° 기울고, 스포트라이트와 얇은 셔머가 지나감 | `.card` · `bindTilt()` |
+| 스크롤 등장 | 화면에 들어올 때 아래에서 살짝 페이드업 (카드끼리 순차 지연) | `.reveal` · `initReveal()` |
+| 채널 카드 | 호버 리프트, 아이콘 색 반전, Instagram 라이브 도트, 이메일 클릭 시 복사 + 토스트 | `.channel-card` · `initEmailCopy()` |
+
+- 운영체제에서 **동작 줄이기(prefers-reduced-motion)** 를 켠 방문자에게는 틸트·페이드·
+  펄스가 모두 꺼지고 내용이 바로 보입니다.
+- 모션을 통째로 끄려면 HTML에서 `progress` 요소와 `reveal` 클래스만 지우면 됩니다.
+- 속도와 세기는 `style.css`의 `--ease`, `bindTilt()` 안의 각도(4.5 / 5.5)와
+  `finishReveal()`의 시간으로 조정합니다.
+
+## 채널 링크 바꾸기
+
+`index.html`, `post.html`, `README.md`에 채널 주소가 들어 있습니다. 주소가 바뀌면 세
+파일에서 함께 바꿔 주세요. (`assets/app.js`에는 링크가 없고, 이메일 복사용 주소만
+`EMAIL` 상수로 들어 있습니다.)
+
+## 주의
+
+- **전화번호 등 공개하고 싶지 않은 정보는 넣지 마세요.** 이 블로그는 공개 페이지입니다.
+- 커밋 작성자 이메일도 함께 공개됩니다. 원하지 않으면 GitHub의
+  *Settings → Emails → Keep my email addresses private* 를 켜고
+  `사용자명@users.noreply.github.com` 주소로 커밋하세요.
+
+## 라이선스
+
+저장소의 `LICENSE`(Unlicense, 퍼블릭 도메인)를 따릅니다. 글의 저작권은 작성자에게
+있습니다.
