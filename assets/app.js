@@ -2,6 +2,7 @@
    SEOTUDIO — static blog runtime
    - theme toggle with localStorage persistence
    - home: loads posts/posts.json, renders the two latest posts as a preview
+   - home: live pulse — count-up stats, vibe switch, leaf clap burst
    - posts: loads posts/posts.json, renders cards + sliding segmented filter
    - post: loads posts/<slug>.md, renders a small, safe Markdown subset
    - motion: scroll progress, scroll reveal, subtle card tilt, toast
@@ -12,6 +13,8 @@
   "use strict";
 
   var THEME_KEY = "seotudio-theme";
+  var VIBE_KEY = "seotudio-vibe";
+  var CLAP_KEY = "seotudio-claps";
   var CATEGORIES = ["All", "Engineering", "AI", "Projects", "Log"];
   var EMAIL = "seo_tudio_0@naver.com";
 
@@ -317,6 +320,269 @@
   function initTilt() {
     if (!finePointer || reduceMotion) return;
     document.querySelectorAll(".channel-card").forEach(bindTilt);
+  }
+
+  /* ----------------------------------------------------------- live pulse */
+
+  function countUp(el, target, duration) {
+    if (reduceMotion) {
+      el.textContent = String(target);
+      return;
+    }
+
+    var started = null;
+
+    function frame(now) {
+      if (started === null) started = now;
+      var progress = Math.min(1, (now - started) / duration);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (progress < 1) window.requestAnimationFrame(frame);
+      else el.textContent = String(target);
+    }
+
+    window.requestAnimationFrame(frame);
+  }
+
+  function initStats() {
+    var countEls = Array.prototype.slice.call(document.querySelectorAll(".pulse-count"));
+    if (!countEls.length) return;
+
+    var channelEl = document.getElementById("stat-channels");
+    var postEl = document.getElementById("stat-posts");
+
+    async function fill() {
+      if (channelEl) {
+        var channels = document.querySelectorAll("#channels a.channel-card").length;
+        channelEl.setAttribute("data-count-to", String(channels));
+      }
+      if (postEl) {
+        try {
+          var posts = await loadPosts();
+          postEl.setAttribute("data-count-to", String(posts.length));
+        } catch (e) {
+          /* keep the markup value when the feed cannot be read */
+        }
+      }
+
+      countEls.forEach(function (el) {
+        var target = window.parseInt(el.getAttribute("data-count-to") || "0", 10);
+        if (isNaN(target)) target = 0;
+        el.textContent = reduceMotion ? String(target) : "0";
+        countUp(el, target, 1000);
+      });
+    }
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      fill();
+      return;
+    }
+
+    var studio = document.getElementById("studio");
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          fill();
+        });
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(studio || countEls[0]);
+  }
+
+  function initVibe() {
+    var group = document.getElementById("vibe");
+    if (!group) return;
+
+    var thumb = group.querySelector(".segmented-thumb");
+    var btns = Array.prototype.slice.call(group.querySelectorAll(".seg-btn"));
+    var note = document.getElementById("vibe-note");
+    var card = document.getElementById("vibe-card");
+    var activeBtn = null;
+
+    var NOTES = {
+      focus: "한 가지에만 집중하는 모드 · 오늘은 설계 한 장을 끝냅니다.",
+      explore: "넓게 둘러보는 모드 · 새로운 재료와 아이디어를 모읍니다."
+    };
+
+    function move(btn, animate) {
+      if (!thumb || !btn) return;
+      if (animate === false) group.classList.remove("is-ready");
+      thumb.style.width = btn.offsetWidth + "px";
+      thumb.style.transform = "translateX(" + btn.offsetLeft + "px)";
+      if (animate === false) {
+        void thumb.offsetWidth;
+        group.classList.add("is-ready");
+      }
+    }
+
+    function pick(mode, animate, persist) {
+      if (!NOTES[mode]) mode = "focus";
+      var active = null;
+
+      btns.forEach(function (btn) {
+        var on = btn.getAttribute("data-vibe") === mode;
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        if (on) active = btn;
+      });
+
+      activeBtn = active;
+      move(active, animate);
+      if (note) note.textContent = NOTES[mode];
+      if (card) card.setAttribute("data-vibe", mode);
+
+      if (persist) {
+        try {
+          localStorage.setItem(VIBE_KEY, mode);
+        } catch (e) {
+          /* the choice still applies for this page */
+        }
+      }
+    }
+
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        pick(btn.getAttribute("data-vibe") || "focus", true, true);
+      });
+    });
+
+    var saved = "focus";
+    try {
+      saved = localStorage.getItem(VIBE_KEY) || "focus";
+    } catch (e) {
+      /* fall through to the default */
+    }
+    pick(saved === "explore" ? "explore" : "focus", false, false);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        move(activeBtn, false);
+      });
+    }
+
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        move(activeBtn, false);
+      }, 120);
+    });
+  }
+
+  var confettiFrame = 0;
+
+  function burst(canvas, x, y, amount) {
+    var ctx = canvas.getContext ? canvas.getContext("2d") : null;
+    if (!ctx) return;
+
+    var width = canvas.clientWidth;
+    var height = canvas.clientHeight;
+    if (!width || !height) return;
+
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    var colors = ["#2ecc71", "#4ade80", "#27ae60", "#a7f3c9", "#1e8449"];
+    var parts = [];
+    var born = performance.now();
+
+    for (var i = 0; i < amount; i += 1) {
+      var angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
+      var speed = 90 + Math.random() * 220;
+      parts.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 2 + Math.random() * 4,
+        rot: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 9,
+        color: colors[i % colors.length],
+        life: 620 + Math.random() * 520
+      });
+    }
+
+    var last = born;
+    window.cancelAnimationFrame(confettiFrame);
+
+    function frame(now) {
+      var dt = Math.min(40, now - last) / 1000;
+      last = now;
+      ctx.clearRect(0, 0, width, height);
+      var alive = 0;
+
+      parts.forEach(function (p) {
+        var age = now - born;
+        if (age > p.life) return;
+        alive += 1;
+
+        p.vy += 420 * dt;
+        p.vx *= 0.985;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.spin * dt;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - age / p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.6);
+        ctx.restore();
+      });
+
+      if (alive) confettiFrame = window.requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, width, height);
+    }
+
+    confettiFrame = window.requestAnimationFrame(frame);
+  }
+
+  function initClap() {
+    var btn = document.getElementById("clap-btn");
+    var out = document.getElementById("clap-count");
+    var canvas = document.getElementById("confetti");
+    if (!btn || !out) return;
+
+    var count = 0;
+    try {
+      count = window.parseInt(localStorage.getItem(CLAP_KEY) || "0", 10) || 0;
+    } catch (e) {
+      count = 0;
+    }
+    if (count < 0) count = 0;
+    out.textContent = String(count);
+
+    btn.addEventListener("click", function () {
+      count += 1;
+      out.textContent = String(count);
+      try {
+        localStorage.setItem(CLAP_KEY, String(count));
+      } catch (e) {
+        /* the count still runs for this page */
+      }
+
+      btn.classList.remove("is-clapped");
+      void btn.offsetWidth;
+      btn.classList.add("is-clapped");
+
+      if (canvas && !reduceMotion) {
+        var c = canvas.getBoundingClientRect();
+        var b = btn.getBoundingClientRect();
+        burst(canvas, b.left - c.left + b.width / 2, b.top - c.top + b.height / 2, 26);
+      }
+    });
+  }
+
+  function initStudio() {
+    initStats();
+    initVibe();
+    initClap();
   }
 
   /* --------------------------------------------------------- shared pieces */
@@ -903,6 +1169,7 @@ async function initPosts() {
     initReveal();
     initTilt();
     initEmailCopy();
+    initStudio();
 
     var page = document.body.getAttribute("data-page");
     if (page === "home") initRecent();

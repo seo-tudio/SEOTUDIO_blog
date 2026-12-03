@@ -148,6 +148,56 @@
       </div>
     </section>
 
+    <section class="studio wrap reveal" id="studio" aria-labelledby="studio-heading">
+      <div class="studio-head">
+        <h2 id="studio-heading">Live Pulse <span class="studio-tag">INTERACTIVE</span></h2>
+        <p class="studio-status"><span class="live-dot" aria-hidden="true"></span>지금 이 순간의 SEOTUDIO</p>
+      </div>
+
+      <div class="studio-grid">
+        <article class="studio-card studio-card--stats">
+          <p class="studio-kicker">SEOTUDIO NOW</p>
+          <dl class="stat-row">
+            <div class="stat">
+              <dt>Channels</dt>
+              <dd><span class="pulse-count" id="stat-channels" data-count-to="3">3</span></dd>
+            </div>
+            <div class="stat">
+              <dt>Posts</dt>
+              <dd><span class="pulse-count" id="stat-posts" data-count-to="1">1</span></dd>
+            </div>
+            <div class="stat stat--open">
+              <dt>Status</dt>
+              <dd><span class="live-dot" aria-hidden="true"></span>OPEN</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="studio-card studio-card--vibe" id="vibe-card">
+          <p class="studio-kicker">오늘의 작업 모드</p>
+          <div class="segmented vibe-switch" id="vibe" role="group" aria-label="오늘의 작업 모드">
+            <span class="segmented-thumb" aria-hidden="true"></span>
+            <button class="seg-btn" type="button" data-vibe="focus" aria-pressed="true">집중</button>
+            <button class="seg-btn" type="button" data-vibe="explore" aria-pressed="false">탐색</button>
+          </div>
+          <p class="vibe-note" id="vibe-note" aria-live="polite">한 가지에만 집중하는 모드 · 오늘은 설계 한 장을 끝냅니다.</p>
+        </article>
+
+        <article class="studio-card studio-card--clap">
+          <p class="studio-kicker">한 컷 응원</p>
+          <button class="clap-btn" id="clap-btn" type="button" aria-describedby="clap-count-line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 19c0-7 5-12 14-13-1 9-6 13-13 13Z"></path>
+              <path d="M5 19c3-4 6-6 10-7"></path>
+            </svg>
+            응원 한 번
+          </button>
+          <p class="clap-line" id="clap-count-line"><strong id="clap-count">0</strong>번의 응원이 쌓였습니다</p>
+          <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+        </article>
+      </div>
+    </section>
+
     <section class="recent wrap" aria-labelledby="recent-heading">
       <div class="recent-head">
         <h2 id="recent-heading">Recent Writing</h2>

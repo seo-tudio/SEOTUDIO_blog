@@ -21,10 +21,14 @@
   --line: rgba(18, 20, 23, 0.07);
   --line-strong: rgba(18, 20, 23, 0.16);
 
-  /* The brand colour is still open, so the accent stays quiet and neutral-fresh. */
-  --accent: #2e7d6b;
-  --accent-text: #226b5b;
-  --accent-soft: rgba(46, 125, 107, 0.08);
+  /* Brand: a fresh pickle-leaf green — crisp as a leaf in morning light. */
+  --accent: #27ae60;
+  --accent-bright: #2ecc71;
+  --accent-text: #1b7f45;
+  --accent-soft: rgba(39, 174, 96, 0.1);
+  --accent-veil: rgba(46, 204, 113, 0.16);
+  --brand-grad: linear-gradient(145deg, #59e391 0%, #2ecc71 46%, #1e9e55 100%);
+  --ink-on-brand: #05230f;
 
   --shadow: 0 1px 2px rgba(16, 20, 26, 0.04), 0 12px 32px -22px rgba(16, 20, 26, 0.22);
   --shadow-lift: 0 2px 4px rgba(16, 20, 26, 0.04), 0 20px 44px -24px rgba(16, 20, 26, 0.3);
@@ -62,9 +66,13 @@
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
 
-  --accent: #79cfba;
-  --accent-text: #8fdcc9;
-  --accent-soft: rgba(121, 207, 186, 0.12);
+  --accent: #4ade80;
+  --accent-bright: #5ce08a;
+  --accent-text: #5ce08a;
+  --accent-soft: rgba(74, 222, 128, 0.13);
+  --accent-veil: rgba(74, 222, 128, 0.18);
+  --brand-grad: linear-gradient(145deg, #6ff0a2 0%, #4ade80 52%, #2ecc71 100%);
+  --ink-on-brand: #041b0c;
 
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 44px -26px rgba(0, 0, 0, 0.9);
   --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.45), 0 26px 56px -28px rgba(0, 0, 0, 0.95);
@@ -225,12 +233,13 @@ a:hover {
   width: 30px;
   height: 30px;
   border-radius: 10px;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--brand-grad);
+  color: var(--ink-on-brand);
   font-family: inherit;
   font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 3px 10px -5px rgba(30, 158, 85, 0.7);
 }
 
 .brand-name {
@@ -588,6 +597,246 @@ a:hover {
   0% { transform: scale(0.35); opacity: 0.85; }
   70% { transform: scale(1.5); opacity: 0; }
   100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Live Pulse — interactive studio strip (Home)
+   -------------------------------------------------------------------------- */
+
+.studio {
+  padding-bottom: 64px;
+}
+
+.studio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-bottom: 14px;
+}
+
+.studio-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.studio-tag {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.studio-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1.14fr 1fr 1fr;
+  gap: 12px;
+}
+
+.studio-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 150px;
+  padding: 18px 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  transition: border-color 0.25s ease, box-shadow 0.3s ease, transform 0.3s var(--ease-out);
+}
+
+.studio-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.studio-card--stats {
+  background:
+    radial-gradient(120% 150% at 0% 0%, var(--accent-veil), transparent 62%),
+    var(--bg-elev);
+}
+
+.studio-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* rolling count-up stats -------------------------------------------------- */
+
+.stat-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin: auto 0 0;
+  padding: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.stat dt {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+}
+
+.stat dd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 1.625rem;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat--open dd {
+  padding-bottom: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+}
+
+.stat--open .live-dot {
+  width: 7px;
+  height: 7px;
+}
+
+/* tactile vibe switch ---------------------------------------------------- */
+
+.vibe-switch {
+  display: flex;
+  width: 100%;
+  margin: 2px 0 0;
+}
+
+.vibe-switch .seg-btn {
+  flex: 1 1 0;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.vibe-note {
+  margin: 0 0 auto;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  letter-spacing: -0.012em;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+/* leaf clap + confetti --------------------------------------------------- */
+
+.clap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 10px 18px 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s var(--ease-out), background-color 0.22s ease,
+    border-color 0.22s ease, box-shadow 0.28s ease;
+}
+
+.clap-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.clap-btn:hover {
+  background: var(--accent-veil);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+
+.clap-btn:active {
+  transform: scale(0.96);
+}
+
+.clap-btn.is-clapped {
+  animation: clap-pop 0.42s var(--ease-out);
+}
+
+@keyframes clap-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.clap-line {
+  margin: auto 0 0;
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
+  color: var(--text-3);
+}
+
+.clap-line strong {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -1686,11 +1935,32 @@ a:hover {
   .channels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .studio-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .studio-card--stats {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
 }
 
 @media (max-width: 560px) {
   .channels {
     grid-template-columns: 1fr;
+  }
+
+  .studio {
+    padding-bottom: 44px;
+  }
+
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-card {
+    min-height: 0;
   }
 
   .channel-arrow {
@@ -1734,5 +2004,9 @@ a:hover {
   .live-dot::after {
     animation: none;
     opacity: 0.4;
+  }
+
+  .clap-btn.is-clapped {
+    animation: none;
   }
 }

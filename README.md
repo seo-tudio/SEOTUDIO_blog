@@ -15,7 +15,7 @@
 
 ```
 .
-├── index.html                          # Home — 브랜드 소개 + 채널 허브 + 최근 글 미리보기
+├── index.html                          # Home — 브랜드 소개 + 채널 허브 + Live Pulse 위젯 + 최근 글
 ├── posts.html                          # Posts — 글 목록 + 카테고리 필터 (?cat=카테고리)
 ├── post.html                           # 글 읽기 화면 (?slug=글주소)
 ├── assets/
@@ -33,7 +33,7 @@
 
 | 페이지 | 역할 |
 | --- | --- |
-| `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, 최신 글 2편 미리보기 |
+| `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, Live Pulse 위젯 스트립, 최신 글 2편 미리보기 |
 | `posts.html` (Posts) | 전체 글 그리드, `전체 · Engineering · AI · Projects · Log` 필터, 글 개수 |
 | `post.html` | 글 본문. 상단 `← 글 목록으로`는 `posts.html`로 돌아갑니다 |
 
@@ -145,7 +145,9 @@ Posts 화면입니다.
 | --- | --- |
 | `--bg`, `--bg-elev`, `--bg-sunken` | 배경(종이) / 카드 / 눌린 면 |
 | `--text`, `--text-2`, `--text-3` | 본문 / 보조 / 흐린 텍스트 |
-| `--accent`, `--accent-text` | 포인트 색 (라이트: 딥 제이드, 다크: 민트 제이드) — 브랜드 색이 정해지면 여기만 바꾸면 됩니다 |
+| `--accent`, `--accent-text` | 포인트 색 (라이트: 새싹 그린 `#27ae60` / `#1b7f45`, 다크: 민트 그린 `#4ade80`) |
+| `--accent-bright`, `--accent-soft`, `--accent-veil` | 밝은 그린 / 10% 민트 틴트(호버·활성 탭) / 진한 틴트(버튼·스포트라이트) |
+| `--brand-grad`, `--ink-on-brand` | 로고 마크와 파비콘의 잎 그라디언트 / 그 위에 얹는 잉크색 |
 | `--cat-*` | 카테고리별 색 (Engineering · AI · Projects · Log) |
 | `--font-sans` | 사이트 전체 글꼴 (기본: Pretendard Variable, jsDelivr CDN에서 불러옴) |
 | `--font-mono` | 날짜·태그·라벨에 쓰는 고정폭 글꼴 |
@@ -165,6 +167,9 @@ Posts 화면입니다.
 | 글 카드 | 커서를 따라 최대 ~5° 기울고, 스포트라이트와 얇은 셔머가 지나감 | `.card` · `bindTilt()` |
 | 스크롤 등장 | 화면에 들어올 때 아래에서 살짝 페이드업 (카드끼리 순차 지연) | `.reveal` · `initReveal()` |
 | 채널 카드 | 호버 리프트, 아이콘 색 반전, Instagram 라이브 도트, 이메일 클릭 시 복사 + 토스트 | `.channel-card` · `initEmailCopy()` |
+| Live Pulse · 숫자 | 화면에 들어올 때 0부터 목표값까지 부드럽게 카운트업 (Channels는 카드 수, Posts는 `posts.json`에서 계산) | `.pulse-count` · `initStats()` |
+| Live Pulse · 모드 | `집중 / 탐색` 세그먼트를 누르면 썸이 미끄러지고 문구가 바뀜 (`localStorage`에 저장) | `#vibe` · `initVibe()` |
+| Live Pulse · 응원 | 잎사귀 버튼을 누르면 그린 파티클이 터지고 횟수가 쌓임 (`localStorage`에 저장) | `.clap-btn` · `initClap()` · `burst()` |
 
 - 운영체제에서 **동작 줄이기(prefers-reduced-motion)** 를 켠 방문자에게는 틸트·페이드·
   펄스가 모두 꺼지고 내용이 바로 보입니다.
