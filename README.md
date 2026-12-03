@@ -123,14 +123,18 @@ npx serve .
 ## 디자인 커스터마이즈
 
 색과 글꼴은 `assets/style.css` 맨 위 `:root` 변수만 바꾸면 전체에 반영됩니다.
+제목과 본문 모두 **Pretendard Variable**을 쓰며, `index.html`·`post.html`의
+`<head>`에서 jsDelivr CDN 스타일시트를 불러옵니다. CDN이 막힌 환경에서는
+`-apple-system` · `Apple SD Gothic Neo` 등 시스템 글꼴로 자연스럽게 대체됩니다.
 
 | 변수 | 역할 |
 | --- | --- |
 | `--bg`, `--bg-elev`, `--bg-sunken` | 배경(종이) / 카드 / 눌린 면 |
 | `--text`, `--text-2`, `--text-3` | 본문 / 보조 / 흐린 텍스트 |
-| `--accent`, `--accent-text` | 포인트 색 (라이트: 클레이 브라운, 다크: 웜 샌드) |
+| `--accent`, `--accent-text` | 포인트 색 (라이트: 딥 제이드, 다크: 민트 제이드) — 브랜드 색이 정해지면 여기만 바꾸면 됩니다 |
 | `--cat-*` | 카테고리별 색 (Engineering · AI · Projects · Log) |
-| `--font-serif` | 제목용 세리프 (기본: Apple 명조 계열) |
+| `--font-sans` | 사이트 전체 글꼴 (기본: Pretendard Variable, jsDelivr CDN에서 불러옴) |
+| `--font-mono` | 날짜·태그·라벨에 쓰는 고정폭 글꼴 |
 
 다크 모드는 `:root[data-theme="dark"]` 블록에서 조정합니다. 방문자가 테마 토글을
 누르면 `localStorage`의 `seotudio-theme` 키에 저장되어 다음 방문에도 유지됩니다.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SEOTUDIO">
-  <rect width="64" height="64" rx="14" fill="#1a1917"/>
-  <text x="32" y="44" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="600" fill="#efece4">S</text>
-  <circle cx="47" cy="44" r="3" fill="#e0b183"/>
+  <rect width="64" height="64" rx="16" fill="#16181b"/>
+  <text x="32" y="44" text-anchor="middle" font-family="-apple-system, 'Helvetica Neue', 'Pretendard Variable', Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1" fill="#fafaf8">S</text>
+  <circle cx="46.5" cy="44.5" r="3.2" fill="#2e7d6b"/>
 </svg>
