@@ -15,11 +15,12 @@
 
 ```
 .
-├── index.html                          # 홈 — 채널 허브 + 글 목록 + 카테고리 필터
+├── index.html                          # Home — 브랜드 소개 + 채널 허브 + 최근 글 미리보기
+├── posts.html                          # Posts — 글 목록 + 카테고리 필터 (?cat=카테고리)
 ├── post.html                           # 글 읽기 화면 (?slug=글주소)
 ├── assets/
 │   ├── style.css                       # 디자인, 라이트/다크 테마, 반응형
-│   ├── app.js                          # 글 목록 로딩, 마크다운 렌더러, 테마 토글
+│   ├── app.js                          # 최근 글·글 목록 로딩, 마크다운 렌더러, 테마 토글
 │   └── favicon.svg
 ├── posts/
 │   ├── posts.json                      # 글 목록(메타데이터)
@@ -27,6 +28,18 @@
 ├── .nojekyll                           # GitHub Pages에서 Jekyll 처리 건너뛰기
 └── README.md
 ```
+
+### 페이지 구성
+
+| 페이지 | 역할 |
+| --- | --- |
+| `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, 최신 글 2편 미리보기 |
+| `posts.html` (Posts) | 전체 글 그리드, `전체 · Engineering · AI · Projects · Log` 필터, 글 개수 |
+| `post.html` | 글 본문. 상단 `← 글 목록으로`는 `posts.html`로 돌아갑니다 |
+
+필터는 주소에 남습니다. `posts.html?cat=AI`로 들어오면 AI 탭이 선택된 채로 열리고,
+탭을 누를 때마다 주소도 함께 바뀝니다. 아직 글이 없는 카테고리는 비어 있다는 안내가
+나옵니다.
 
 ## 새 글 추가하기 (3단계)
 
@@ -95,7 +108,8 @@ python3 -m http.server 8000
 npx serve .
 ```
 
-브라우저에서 <http://localhost:8000> 을 엽니다.
+브라우저에서 <http://localhost:8000> 은 Home, <http://localhost:8000/posts.html> 은
+Posts 화면입니다.
 
 ## 배포
 
@@ -123,7 +137,7 @@ npx serve .
 ## 디자인 커스터마이즈
 
 색과 글꼴은 `assets/style.css` 맨 위 `:root` 변수만 바꾸면 전체에 반영됩니다.
-제목과 본문 모두 **Pretendard Variable**을 쓰며, `index.html`·`post.html`의
+제목과 본문 모두 **Pretendard Variable**을 쓰며, `index.html`·`posts.html`·`post.html`의
 `<head>`에서 jsDelivr CDN 스타일시트를 불러옵니다. CDN이 막힌 환경에서는
 `-apple-system` · `Apple SD Gothic Neo` 등 시스템 글꼴로 자연스럽게 대체됩니다.
 
@@ -147,7 +161,7 @@ npx serve .
 | 요소 | 동작 | 구현 위치 |
 | --- | --- | --- |
 | 상단 진행 바 | 스크롤한 비율만큼 2px 선이 채워짐 | `.progress` · `initProgress()` |
-| 카테고리 탭 | iOS 세그먼트 컨트롤처럼 흰 썸이 미끄러짐 | `.segmented` · `moveSegThumb()` |
+| 카테고리 탭 | iOS 세그먼트 컨트롤처럼 흰 썸이 미끄러짐 | `.segmented` · `moveThumb()` |
 | 글 카드 | 커서를 따라 최대 ~5° 기울고, 스포트라이트와 얇은 셔머가 지나감 | `.card` · `bindTilt()` |
 | 스크롤 등장 | 화면에 들어올 때 아래에서 살짝 페이드업 (카드끼리 순차 지연) | `.reveal` · `initReveal()` |
 | 채널 카드 | 호버 리프트, 아이콘 색 반전, Instagram 라이브 도트, 이메일 클릭 시 복사 + 토스트 | `.channel-card` · `initEmailCopy()` |
@@ -160,7 +174,7 @@ npx serve .
 
 ## 채널 링크 바꾸기
 
-`index.html`, `post.html`, `README.md`에 채널 주소가 들어 있습니다. 주소가 바뀌면 세
+`index.html`, `posts.html`, `post.html`, `README.md`에 채널 주소가 들어 있습니다. 주소가 바뀌면 네
 파일에서 함께 바꿔 주세요. (`assets/app.js`에는 링크가 없고, 이메일 복사용 주소만
 `EMAIL` 상수로 들어 있습니다.)
 

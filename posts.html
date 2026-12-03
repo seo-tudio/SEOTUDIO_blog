@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Posts — SEOTUDIO</title>
+  <meta name="description" content="SEOTUDIO의 글 모음. 기계공학 설계, AI, 로봇, 프로젝트 기록을 카테고리별로 봅니다.">
+  <meta name="author" content="서민관">
+  <meta name="theme-color" content="#fafaf8">
+  <meta name="theme-color" content="#0e1011" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SEOTUDIO">
+  <meta property="og:title" content="Posts — SEOTUDIO">
+  <meta property="og:description" content="설계, AI, 로봇, 프로젝트. 길게 남기는 기록을 모아 둔 곳.">
+  <meta property="og:locale" content="ko_KR">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      var t = null;
+      try { t = localStorage.getItem("seotudio-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+</head>
+<body data-page="posts">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="scroll-progress"></div></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="SEOTUDIO 홈">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SEOTUDIO</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 링크">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="posts.html" aria-current="page">Posts</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a class="nav-ext" href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+        <a class="nav-ext" href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="nav-ext" href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head wrap">
+      <p class="eyebrow reveal">ARCHIVE · SEOTUDIO</p>
+      <h1 class="page-title reveal">Posts</h1>
+      <p class="page-sub reveal">
+        설계와 AI, 로봇과 사이드 프로젝트. 길게 남기는 기록을 모아 둡니다.
+      </p>
+    </section>
+
+    <section class="feed wrap" aria-labelledby="feed-heading">
+      <h2 class="sr-only" id="feed-heading">글 목록</h2>
+
+      <div class="feed-bar reveal">
+        <div class="filters segmented" id="filters" role="group" aria-label="카테고리 필터">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+        </div>
+        <p class="feed-count" id="feed-count" aria-live="polite"></p>
+      </div>
+
+      <div class="post-grid" id="post-grid"></div>
+      <p class="empty" id="post-empty" hidden>이 카테고리에는 아직 글이 없습니다.</p>
+
+      <noscript>
+        <p class="load-error">글 목록을 보려면 브라우저의 JavaScript를 켜 주세요.</p>
+      </noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand-block">
+        <div class="footer-brand">SEOTUDIO</div>
+        <p class="footer-bio">
+          SEOTUDIO의 한 컷 취향 자기개발.<br>
+          설계와 AI, 로봇과 프로젝트를 기록합니다.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>Channels</h3>
+        <ul>
+          <li><a href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a></li>
+          <li><a href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="mailto:seo_tudio_0@naver.com">seo_tudio_0@naver.com</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Browse</h3>
+        <ul>
+          <li><a href="posts.html">전체 글</a></li>
+          <li><a href="posts.html?cat=Engineering">Engineering</a></li>
+          <li><a href="posts.html?cat=AI">AI</a></li>
+          <li><a href="posts.html?cat=Projects">Projects</a></li>
+          <li><a href="posts.html?cat=Log">Log</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© 2026 SEOTUDIO</span>
+      <span>PLAIN HTML · CSS · JS</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -31,14 +31,17 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="./" aria-label="SEOTUDIO 홈">
+      <a class="brand" href="index.html" aria-label="SEOTUDIO 홈">
         <span class="brand-mark" aria-hidden="true">S</span>
         <span class="brand-name">SEOTUDIO</span>
       </a>
       <nav class="site-nav" aria-label="주요 링크">
-        <a href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
-        <a href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="posts.html" aria-current="page">Posts</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a class="nav-ext" href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+        <a class="nav-ext" href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="nav-ext" href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4.2"></circle>
@@ -56,11 +59,11 @@
     <div class="wrap">
       <header class="post-header">
         <div class="post-header-inner">
-          <a class="back-link reveal" id="post-back" href="./">
+          <a class="back-link reveal" id="post-back" href="posts.html">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M15 5l-7 7 7 7"></path>
             </svg>
-            글 목록
+            글 목록으로
           </a>
           <div class="post-meta reveal" id="post-meta"></div>
           <h1 class="post-title reveal" id="post-title">불러오는 중…</h1>
@@ -78,6 +81,12 @@
           <button class="copy-btn" id="copy-link" type="button">링크 복사</button>
         </div>
         <nav class="post-nav" id="post-nav" aria-label="다른 글"></nav>
+        <a class="back-link post-footer-back" href="posts.html">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7"></path>
+          </svg>
+          글 목록으로
+        </a>
       </div>
     </div>
   </main>
@@ -103,11 +112,11 @@
       <div class="footer-col">
         <h3>Browse</h3>
         <ul>
-          <li><a href="./">전체 글</a></li>
-          <li><a href="?cat=Engineering">Engineering</a></li>
-          <li><a href="?cat=AI">AI</a></li>
-          <li><a href="?cat=Projects">Projects</a></li>
-          <li><a href="?cat=Log">Log</a></li>
+          <li><a href="posts.html">전체 글</a></li>
+          <li><a href="posts.html?cat=Engineering">Engineering</a></li>
+          <li><a href="posts.html?cat=AI">AI</a></li>
+          <li><a href="posts.html?cat=Projects">Projects</a></li>
+          <li><a href="posts.html?cat=Log">Log</a></li>
         </ul>
       </div>
     </div>

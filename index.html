@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#fafaf8">
   <meta name="theme-color" content="#0e1011" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SEOTUDIO">
   <meta property="og:title" content="SEOTUDIO — 한 컷 취향 자기개발">
   <meta property="og:description" content="기계공학 설계, AI와 로봇, 직접 만든 프로젝트를 기록하는 공간.">
   <meta property="og:locale" content="ko_KR">
@@ -34,14 +35,17 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="./" aria-label="SEOTUDIO 홈">
+      <a class="brand" href="index.html" aria-label="SEOTUDIO 홈">
         <span class="brand-mark" aria-hidden="true">S</span>
         <span class="brand-name">SEOTUDIO</span>
       </a>
       <nav class="site-nav" aria-label="주요 링크">
-        <a href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
-        <a href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="nav-link" href="index.html" aria-current="page">Home</a>
+        <a class="nav-link" href="posts.html">Posts</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a class="nav-ext" href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+        <a class="nav-ext" href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="nav-ext" href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4.2"></circle>
@@ -67,7 +71,17 @@
         작업의 한 컷을, 이곳에는 더 길고 기술적인 이야기를 남깁니다.
       </p>
 
-      <div class="channels reveal" aria-label="연결된 채널">
+      <div class="hero-actions reveal">
+        <a class="btn-primary" href="posts.html">
+          글 보러 가기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 12h14"></path>
+            <path d="m13 6.5 5.5 5.5L13 17.5"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="channels reveal" id="channels" aria-label="연결된 채널">
         <a class="channel-card" href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">
           <span class="channel-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -134,19 +148,22 @@
       </div>
     </section>
 
-    <section class="posts wrap" aria-labelledby="posts-heading">
-      <div class="section-head">
-        <h2 id="posts-heading">글 <span class="count" id="post-count"></span></h2>
-        <div class="filters segmented" id="filters" role="group" aria-label="카테고리 필터">
-          <span class="segmented-thumb" aria-hidden="true"></span>
-        </div>
+    <section class="recent wrap" aria-labelledby="recent-heading">
+      <div class="recent-head">
+        <h2 id="recent-heading">Recent Writing</h2>
+        <a class="more-link" href="posts.html">
+          전체 글 보기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 12h14"></path>
+            <path d="m13 6.5 5.5 5.5L13 17.5"></path>
+          </svg>
+        </a>
       </div>
 
-      <div class="post-grid" id="post-grid"></div>
-      <p class="empty" id="post-empty" hidden>이 카테고리에는 아직 글이 없습니다.</p>
+      <ul class="recent-list" id="recent-list"></ul>
 
       <noscript>
-        <p class="load-error">글 목록을 보려면 브라우저의 JavaScript를 켜 주세요.</p>
+        <p class="load-error">최근 글을 보려면 브라우저의 JavaScript를 켜 주세요. <a href="posts.html">글 목록</a>에서도 볼 수 있습니다.</p>
       </noscript>
     </section>
   </main>
@@ -172,11 +189,11 @@
       <div class="footer-col">
         <h3>Browse</h3>
         <ul>
-          <li><a href="./">전체 글</a></li>
-          <li><a href="?cat=Engineering">Engineering</a></li>
-          <li><a href="?cat=AI">AI</a></li>
-          <li><a href="?cat=Projects">Projects</a></li>
-          <li><a href="?cat=Log">Log</a></li>
+          <li><a href="posts.html">전체 글</a></li>
+          <li><a href="posts.html?cat=Engineering">Engineering</a></li>
+          <li><a href="posts.html?cat=AI">AI</a></li>
+          <li><a href="posts.html?cat=Projects">Projects</a></li>
+          <li><a href="posts.html?cat=Log">Log</a></li>
         </ul>
       </div>
     </div>

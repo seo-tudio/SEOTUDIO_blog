@@ -1,7 +1,8 @@
 /* ==========================================================================
    SEOTUDIO — static blog runtime
    - theme toggle with localStorage persistence
-   - home: loads posts/posts.json, renders cards + sliding segmented filter
+   - home: loads posts/posts.json, renders the two latest posts as a preview
+   - posts: loads posts/posts.json, renders cards + sliding segmented filter
    - post: loads posts/<slug>.md, renders a small, safe Markdown subset
    - motion: scroll progress, scroll reveal, subtle card tilt, toast
    No dependencies, no build step.
@@ -318,190 +319,285 @@
     document.querySelectorAll(".channel-card").forEach(bindTilt);
   }
 
-  /* --------------------------------------------------------- home screen */
+  /* --------------------------------------------------------- shared pieces */
 
-  function buildCard(post) {
-    var cat = categoryOf(post);
+function buildCard(post) {
+  var cat = categoryOf(post);
 
-    var card = document.createElement("a");
-    card.className = "card reveal";
-    card.href = "post.html?slug=" + encodeURIComponent(post.slug);
-    card.dataset.cat = cat;
+  var card = document.createElement("a");
+  card.className = "card reveal";
+  card.href = "post.html?slug=" + encodeURIComponent(post.slug);
+  card.dataset.cat = cat;
 
-    var top = document.createElement("div");
-    top.className = "card-top";
+  var top = document.createElement("div");
+  top.className = "card-top";
 
-    var pill = document.createElement("span");
-    pill.className = "cat";
-    pill.dataset.cat = cat;
-    pill.textContent = cat;
+  var pill = document.createElement("span");
+  pill.className = "cat";
+  pill.dataset.cat = cat;
+  pill.textContent = cat;
 
-    var date = document.createElement("time");
-    date.className = "card-date";
-    date.dateTime = post.date || "";
-    date.textContent = formatDate(post.date);
+  var date = document.createElement("time");
+  date.className = "card-date";
+  date.dateTime = post.date || "";
+  date.textContent = formatDate(post.date);
 
-    top.appendChild(pill);
-    top.appendChild(date);
+  top.appendChild(pill);
+  top.appendChild(date);
 
-    var title = document.createElement("h3");
-    title.className = "card-title";
-    title.textContent = post.title;
+  var title = document.createElement("h3");
+  title.className = "card-title";
+  title.textContent = post.title;
 
-    var more = document.createElement("span");
-    more.className = "card-more";
-    more.textContent = "읽기";
+  var more = document.createElement("span");
+  more.className = "card-more";
+  more.textContent = "읽기";
 
-    card.appendChild(top);
-    card.appendChild(title);
-    if (post.summary) {
-      var summary = document.createElement("p");
-      summary.className = "card-summary";
-      summary.textContent = post.summary;
-      card.appendChild(summary);
-    }
-    card.appendChild(more);
-
-    return card;
+  card.appendChild(top);
+  card.appendChild(title);
+  if (post.summary) {
+    var summary = document.createElement("p");
+    summary.className = "card-summary";
+    summary.textContent = post.summary;
+    card.appendChild(summary);
   }
+  card.appendChild(more);
 
-  var segBar = null;
-  var segThumb = null;
-  var segActive = null;
+  return card;
+}
 
-  function moveSegThumb(btn, animate) {
-    if (!segBar || !segThumb || !btn) return;
-    if (animate === false) segBar.classList.remove("is-ready");
-    segThumb.style.width = btn.offsetWidth + "px";
-    segThumb.style.transform = "translateX(" + btn.offsetLeft + "px)";
+function buildRecentItem(post) {
+  var cat = categoryOf(post);
+
+  var item = document.createElement("a");
+  item.className = "recent-item reveal";
+  item.href = "post.html?slug=" + encodeURIComponent(post.slug);
+
+  var date = document.createElement("time");
+  date.className = "recent-date";
+  date.dateTime = post.date || "";
+  date.textContent = formatDate(post.date);
+
+  var title = document.createElement("span");
+  title.className = "recent-title";
+  title.textContent = post.title;
+
+  var pill = document.createElement("span");
+  pill.className = "cat recent-cat";
+  pill.dataset.cat = cat;
+  pill.textContent = cat;
+
+  var arrow = document.createElement("span");
+  arrow.className = "recent-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "\u2192";
+
+  item.appendChild(date);
+  item.appendChild(title);
+  item.appendChild(pill);
+  item.appendChild(arrow);
+
+  return item;
+}
+
+/* --------------------------------------------------------------- filters */
+
+function initFilters(posts, grid, emptyEl, countEl) {
+  var bar = document.getElementById("filters");
+  if (!bar) return;
+
+  var thumb = bar.querySelector(".segmented-thumb");
+  var available = {};
+  posts.forEach(function (p) {
+    available[categoryOf(p)] = true;
+  });
+
+  var params = new URLSearchParams(window.location.search);
+  var initial = params.get("cat");
+  if (CATEGORIES.indexOf(initial) === -1) initial = "All";
+
+  var activeBtn = null;
+
+  function moveThumb(btn, animate) {
+    if (!thumb || !btn) return;
+    if (animate === false) bar.classList.remove("is-ready");
+    thumb.style.width = btn.offsetWidth + "px";
+    thumb.style.transform = "translateX(" + btn.offsetLeft + "px)";
     if (animate === false) {
-      // force layout so the next class change does not animate from 0
-      void segThumb.offsetWidth;
-      segBar.classList.add("is-ready");
+      // force layout so the first paint does not slide in from the left edge
+      void thumb.offsetWidth;
+      bar.classList.add("is-ready");
     }
   }
 
-  function initFilters(posts, grid, emptyEl, countEl) {
-    segBar = document.getElementById("filters");
-    if (!segBar) return;
-    segThumb = segBar.querySelector(".segmented-thumb");
+  function apply(cat, updateUrl, animate) {
+    var visible = 0;
+    var active = null;
 
-    var available = {};
-    posts.forEach(function (p) {
-      available[categoryOf(p)] = true;
+    Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (card) {
+      var show = cat === "All" || card.dataset.cat === cat;
+      card.hidden = !show;
+      if (show) visible += 1;
     });
-    var cats = CATEGORIES.filter(function (c) {
-      return c === "All" || available[c];
-    });
+    grid.dataset.filtered = "true";
 
-    var params = new URLSearchParams(window.location.search);
-    var initial = params.get("cat");
-    if (CATEGORIES.indexOf(initial) === -1 || (initial !== "All" && !available[initial])) {
-      initial = "All";
-    }
-
-    function apply(cat, updateUrl, animate) {
-      var visible = 0;
-      var activeBtn = null;
-      Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (card) {
-        var show = cat === "All" || card.dataset.cat === cat;
-        card.hidden = !show;
-        if (show) visible += 1;
-      });
-      grid.dataset.filtered = "true";
+    if (emptyEl) {
       emptyEl.hidden = visible !== 0;
-      if (countEl) countEl.textContent = visible ? String(visible) : "0";
-
-      Array.prototype.forEach.call(segBar.querySelectorAll(".seg-btn"), function (btn) {
-        var active = btn.dataset.filter === cat;
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
-        if (active) activeBtn = btn;
-      });
-
-      segActive = activeBtn;
-      moveSegThumb(activeBtn, animate);
-
-      if (updateUrl && window.history && history.replaceState) {
-        var url = new URL(window.location.href);
-        if (cat === "All") url.searchParams.delete("cat");
-        else url.searchParams.set("cat", cat);
-        history.replaceState(null, "", url.pathname + (url.search ? url.search : "") + url.hash);
-      }
+      emptyEl.textContent =
+        cat === "All"
+          ? "아직 등록된 글이 없습니다."
+          : cat + " 카테고리에는 아직 글이 없습니다. 다음 글로 채워 둘게요.";
     }
 
-    // keep the sliding thumb, rebuild only the buttons
-    Array.prototype.forEach.call(segBar.querySelectorAll(".seg-btn"), function (btn) {
-      btn.remove();
-    });
-
-    cats.forEach(function (cat) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "seg-btn";
-      btn.dataset.filter = cat;
-      btn.setAttribute("aria-pressed", "false");
-      btn.textContent = cat === "All" ? "전체" : cat;
-      btn.addEventListener("click", function () {
-        apply(cat, true, true);
-      });
-      segBar.appendChild(btn);
-    });
-
-    apply(initial, false, false);
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        moveSegThumb(segActive, false);
-      });
+    if (countEl) {
+      countEl.textContent =
+        (cat === "All" ? "전체 " : cat + " \u00b7 ") + visible + "개의 글";
     }
 
-    var resizeTimer = null;
-    window.addEventListener("resize", function () {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(function () {
-        moveSegThumb(segActive, false);
-      }, 120);
+    Array.prototype.forEach.call(bar.querySelectorAll(".seg-btn"), function (btn) {
+      var on = btn.dataset.filter === cat;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on) active = btn;
+    });
+
+    activeBtn = active;
+    moveThumb(active, animate);
+
+    if (updateUrl && window.history && history.replaceState) {
+      var url = new URL(window.location.href);
+      if (cat === "All") url.searchParams.delete("cat");
+      else url.searchParams.set("cat", cat);
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }
+
+  // keep the sliding thumb, rebuild only the buttons
+  Array.prototype.forEach.call(bar.querySelectorAll(".seg-btn"), function (btn) {
+    btn.remove();
+  });
+
+  // All five tabs stay visible so the shape of the blog reads at a glance;
+  // tabs without posts show a calm empty state instead of a hole in the row.
+  CATEGORIES.forEach(function (cat) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "seg-btn";
+    btn.dataset.filter = cat;
+    btn.setAttribute("aria-pressed", "false");
+    btn.textContent = cat === "All" ? "전체" : cat;
+    if (cat !== "All" && !available[cat]) btn.classList.add("is-empty");
+    btn.addEventListener("click", function () {
+      apply(cat, true, true);
+    });
+    bar.appendChild(btn);
+  });
+
+  apply(initial, false, false);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      moveThumb(activeBtn, false);
     });
   }
 
-  async function initHome() {
-    var grid = document.getElementById("post-grid");
-    var emptyEl = document.getElementById("post-empty");
-    var countEl = document.getElementById("post-count");
-    if (!grid) return;
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () {
+      moveThumb(activeBtn, false);
+    }, 120);
+  });
+}
 
-    for (var i = 0; i < 3; i += 1) {
-      var sk = document.createElement("div");
-      sk.className = "skeleton-card";
-      sk.setAttribute("aria-hidden", "true");
-      grid.appendChild(sk);
-    }
+/* --------------------------------------------------------------- home page */
 
-    async function render() {
-      grid.textContent = "";
-      try {
-        var posts = await loadPosts();
-        if (!posts.length) {
-          grid.appendChild(errorBox("아직 등록된 글이 없습니다. posts/posts.json에 첫 글을 추가해 보세요."));
-          return;
-        }
-        posts.forEach(function (post) {
-          var card = buildCard(post);
-          grid.appendChild(card);
-          watchReveal(card);
-          bindTilt(card);
-          updateProgress();
-        });
-        initFilters(posts, grid, emptyEl, countEl);
-      } catch (err) {
-        grid.appendChild(errorBox(err.message || "글 목록을 불러오지 못했습니다.", render));
-      }
-    }
+async function initRecent() {
+  var listEl = document.getElementById("recent-list");
+  if (!listEl) return;
 
-    await render();
+  for (var i = 0; i < 2; i += 1) {
+    var sk = document.createElement("li");
+    sk.className = "skeleton-row";
+    sk.setAttribute("aria-hidden", "true");
+    listEl.appendChild(sk);
   }
 
-  /* ---------------------------------------------------- markdown renderer */
+  async function render() {
+    listEl.textContent = "";
+    try {
+      var posts = await loadPosts();
+      if (!posts.length) {
+        var emptyLi = document.createElement("li");
+        emptyLi.className = "recent-empty";
+        var p = document.createElement("p");
+        p.textContent = "아직 등록된 글이 없습니다. 첫 글을 기다리는 중입니다.";
+        emptyLi.appendChild(p);
+        listEl.appendChild(emptyLi);
+        return;
+      }
+      posts.slice(0, 2).forEach(function (post) {
+        var item = buildRecentItem(post);
+        listEl.appendChild(item);
+        watchReveal(item);
+      });
+    } catch (err) {
+      var errLi = document.createElement("li");
+      errLi.className = "recent-empty";
+      errLi.appendChild(errorBox(err.message || "최근 글을 불러오지 못했습니다.", render));
+      listEl.appendChild(errLi);
+    }
+  }
+
+  await render();
+}
+
+/* -------------------------------------------------------------- posts page */
+
+async function initPosts() {
+  var grid = document.getElementById("post-grid");
+  if (!grid) return;
+
+  var emptyEl = document.getElementById("post-empty");
+  var countEl = document.getElementById("feed-count");
+
+  for (var i = 0; i < 3; i += 1) {
+    var sk = document.createElement("div");
+    sk.className = "skeleton-card";
+    sk.setAttribute("aria-hidden", "true");
+    grid.appendChild(sk);
+  }
+
+  async function render() {
+    grid.textContent = "";
+    try {
+      var posts = await loadPosts();
+      if (!posts.length) {
+        grid.appendChild(
+          errorBox("아직 등록된 글이 없습니다. posts/posts.json에 첫 글을 추가해 보세요.")
+        );
+        if (countEl) countEl.textContent = "전체 0개의 글";
+        return;
+      }
+      posts.forEach(function (post) {
+        var card = buildCard(post);
+        grid.appendChild(card);
+        watchReveal(card);
+        bindTilt(card);
+        updateProgress();
+      });
+      initFilters(posts, grid, emptyEl, countEl);
+    } catch (err) {
+      grid.appendChild(
+        errorBox(err.message || "글 목록을 불러오지 못했습니다.", render)
+      );
+      if (countEl) countEl.textContent = "";
+    }
+  }
+
+  await render();
+}
+
+/* ---------------------------------------------------- markdown renderer */
 
   var inlineCodes = [];
 
@@ -683,7 +779,7 @@
 
     if (!slug) {
       bodyEl.innerHTML =
-        '<p class="load-error">글 주소에 <code>slug</code>가 없습니다. <a href="./">글 목록으로 돌아가기</a></p>';
+        '<p class="load-error">글 주소에 <code>slug</code>가 없습니다. <a href="posts.html">글 목록으로 돌아가기</a></p>';
       titleEl.textContent = "글을 찾을 수 없습니다";
       return;
     }
@@ -772,7 +868,7 @@
         addNav(posts[index - 1], "← 최신 글", "prev");
         addNav(posts[index + 1], "이전 글 →", "next");
 
-        if (backEl) backEl.href = "./";
+        if (backEl) backEl.href = "posts.html";
 
         var copyBtn = document.getElementById("copy-link");
         if (copyBtn) {
@@ -792,7 +888,7 @@
         bodyEl.innerHTML =
           '<p class="load-error">' +
           escapeHtml(err.message || "알 수 없는 오류") +
-          ' <a href="./">글 목록으로 돌아가기</a></p>';
+          ' <a href="posts.html">글 목록으로 돌아가기</a></p>';
       }
     }
 
@@ -809,7 +905,8 @@
     initEmailCopy();
 
     var page = document.body.getAttribute("data-page");
-    if (page === "home") initHome();
+    if (page === "home") initRecent();
+    if (page === "posts") initPosts();
     if (page === "post") initPost();
   });
 })();
