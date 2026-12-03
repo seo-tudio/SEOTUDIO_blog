@@ -791,6 +791,11 @@ a:hover {
   border-bottom: 1px solid var(--line);
 }
 
+.post-header-inner {
+  max-width: var(--readw);
+  margin: 0 auto;
+}
+
 .back-link {
   display: inline-flex;
   align-items: center;
