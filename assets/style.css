@@ -787,13 +787,14 @@ a:hover {
    -------------------------------------------------------------------------- */
 
 .post-header {
-  padding: 64px 0 36px;
-  border-bottom: 1px solid var(--line);
+  padding: 64px 0 0;
 }
 
 .post-header-inner {
   max-width: var(--readw);
   margin: 0 auto;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--line);
 }
 
 .back-link {
