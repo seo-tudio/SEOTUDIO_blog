@@ -151,19 +151,21 @@
         /* fall through to the legacy path */
       }
     }
+    var previousFocus = document.activeElement;
+    var ta = document.createElement("textarea");
     try {
-      var ta = document.createElement("textarea");
       ta.value = text;
       ta.setAttribute("readonly", "");
       ta.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0";
       document.body.appendChild(ta);
       ta.select();
       ta.setSelectionRange(0, text.length);
-      var ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      return ok;
+      return document.execCommand("copy");
     } catch (err) {
       return false;
+    } finally {
+      ta.remove();
+      if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true });
     }
   }
 
@@ -180,6 +182,27 @@
 
   var progressBar = null;
   var progressTicking = false;
+  var readingBody = null;
+  var tocHeadings = [];
+  var tocLinks = [];
+
+  function readingOffset() {
+    var header = document.querySelector(".site-header");
+    return (header ? header.getBoundingClientRect().height : 64) + 28;
+  }
+
+  function updateActiveSection() {
+    if (!tocHeadings.length) return;
+    var active = 0;
+    var offset = readingOffset();
+    tocHeadings.forEach(function (heading, index) {
+      if (heading.getBoundingClientRect().top <= offset + 4) active = index;
+    });
+    tocLinks.forEach(function (link, index) {
+      if (index === active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
 
   function paintProgress() {
     progressTicking = false;
@@ -191,7 +214,18 @@
     ) - window.innerHeight;
     var y = window.pageYOffset || doc.scrollTop || 0;
     var ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    if (document.body.dataset.page === "post") {
+      ratio = 0;
+      if (readingBody) {
+        var bounds = readingBody.getBoundingClientRect();
+        var start = bounds.top + y - readingOffset();
+        var end = bounds.bottom + y - window.innerHeight;
+        ratio = end > start ? (y - start) / (end - start) : (y >= end ? 1 : 0);
+        ratio = Math.min(1, Math.max(0, ratio));
+      }
+    }
     progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    updateActiveSection();
   }
 
   function updateProgress() {
@@ -281,8 +315,8 @@
       if (!r.width || !r.height) return;
       var px = Math.min(1, Math.max(0, (point.clientX - r.left) / r.width));
       var py = Math.min(1, Math.max(0, (point.clientY - r.top) / r.height));
-      var rx = (0.5 - py) * 4.5;
-      var ry = (px - 0.5) * 5.5;
+      var rx = (0.5 - py) * 2;
+      var ry = (px - 0.5) * 2.5;
       el.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
       el.style.setProperty("--my", (py * 100).toFixed(1) + "%");
       el.style.transform =
@@ -633,37 +667,42 @@ function buildCard(post) {
 }
 
 function buildRecentItem(post) {
-  var cat = categoryOf(post);
-
+  var entry = document.createElement("li");
+  entry.className = "recent-entry reveal";
   var item = document.createElement("a");
-  item.className = "recent-item reveal";
+  item.className = "recent-item";
   item.href = "post.html?slug=" + encodeURIComponent(post.slug);
 
+  var meta = document.createElement("div");
+  meta.className = "recent-meta";
+  var pill = document.createElement("span");
+  pill.className = "cat recent-cat";
+  pill.dataset.cat = categoryOf(post);
+  pill.textContent = categoryOf(post);
   var date = document.createElement("time");
   date.className = "recent-date";
   date.dateTime = post.date || "";
   date.textContent = formatDate(post.date);
+  meta.appendChild(pill);
+  meta.appendChild(date);
 
-  var title = document.createElement("span");
+  var title = document.createElement("h3");
   title.className = "recent-title";
   title.textContent = post.title;
-
-  var pill = document.createElement("span");
-  pill.className = "cat recent-cat";
-  pill.dataset.cat = cat;
-  pill.textContent = cat;
-
+  var summary = document.createElement("p");
+  summary.className = "recent-summary";
+  summary.textContent = post.summary || "";
   var arrow = document.createElement("span");
   arrow.className = "recent-arrow";
   arrow.setAttribute("aria-hidden", "true");
-  arrow.textContent = "\u2192";
+  arrow.textContent = "읽기 \u2197";
 
-  item.appendChild(date);
+  item.appendChild(meta);
   item.appendChild(title);
-  item.appendChild(pill);
+  if (post.summary) item.appendChild(summary);
   item.appendChild(arrow);
-
-  return item;
+  entry.appendChild(item);
+  return entry;
 }
 
 /* --------------------------------------------------------------- filters */
@@ -683,6 +722,15 @@ function initFilters(posts, grid, emptyEl, countEl) {
   if (CATEGORIES.indexOf(initial) === -1) initial = "All";
 
   var activeBtn = null;
+  var activeCategory = initial;
+  var search = document.getElementById("post-search");
+  var clear = document.getElementById("search-clear");
+  if (search) search.value = params.get("q") || "";
+  var searchText = posts.map(function (post) {
+    return [post.title || "", post.summary || ""]
+      .concat(Array.isArray(post.tags) ? post.tags : [])
+      .join(" ").normalize("NFKC").toLocaleLowerCase();
+  });
 
   function moveThumb(btn, animate) {
     if (!thumb || !btn) return;
@@ -697,11 +745,17 @@ function initFilters(posts, grid, emptyEl, countEl) {
   }
 
   function apply(cat, updateUrl, animate) {
+    activeCategory = cat;
     var visible = 0;
     var active = null;
+    var query = search ? search.value.trim() : "";
+    var terms = query.normalize("NFKC").toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    if (clear) clear.hidden = !query;
 
-    Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (card) {
-      var show = cat === "All" || card.dataset.cat === cat;
+    Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (card, index) {
+      var show = (cat === "All" || card.dataset.cat === cat) && terms.every(function (term) {
+        return searchText[index].indexOf(term) !== -1;
+      });
       card.hidden = !show;
       if (show) visible += 1;
     });
@@ -709,15 +763,16 @@ function initFilters(posts, grid, emptyEl, countEl) {
 
     if (emptyEl) {
       emptyEl.hidden = visible !== 0;
-      emptyEl.textContent =
-        cat === "All"
+      emptyEl.textContent = query
+        ? "검색 결과가 없습니다. 검색어를 바꾸거나 다른 카테고리를 선택해 보세요."
+        : cat === "All"
           ? "아직 등록된 글이 없습니다."
           : cat + " 카테고리에는 아직 글이 없습니다. 다음 글로 채워 둘게요.";
     }
 
     if (countEl) {
       countEl.textContent =
-        (cat === "All" ? "전체 " : cat + " \u00b7 ") + visible + "개의 글";
+        (cat === "All" ? "전체 " : cat + " \u00b7 ") + visible + "개의 글" + (query ? " · 검색 결과" : "");
     }
 
     Array.prototype.forEach.call(bar.querySelectorAll(".seg-btn"), function (btn) {
@@ -733,8 +788,11 @@ function initFilters(posts, grid, emptyEl, countEl) {
       var url = new URL(window.location.href);
       if (cat === "All") url.searchParams.delete("cat");
       else url.searchParams.set("cat", cat);
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
       history.replaceState(null, "", url.pathname + url.search + url.hash);
     }
+    updateProgress();
   }
 
   // keep the sliding thumb, rebuild only the buttons
@@ -756,6 +814,22 @@ function initFilters(posts, grid, emptyEl, countEl) {
       apply(cat, true, true);
     });
     bar.appendChild(btn);
+  });
+
+  if (search) {
+    search.addEventListener("input", function () { apply(activeCategory, true, false); });
+    search.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && search.value) {
+        event.preventDefault();
+        search.value = "";
+        apply(activeCategory, true, false);
+      }
+    });
+  }
+  if (clear) clear.addEventListener("click", function () {
+    search.value = "";
+    apply(activeCategory, true, false);
+    search.focus();
   });
 
   apply(initial, false, false);
@@ -837,13 +911,6 @@ async function initPosts() {
     grid.textContent = "";
     try {
       var posts = await loadPosts();
-      if (!posts.length) {
-        grid.appendChild(
-          errorBox("아직 등록된 글이 없습니다. posts/posts.json에 첫 글을 추가해 보세요.")
-        );
-        if (countEl) countEl.textContent = "전체 0개의 글";
-        return;
-      }
       posts.forEach(function (post) {
         var card = buildCard(post);
         grid.appendChild(card);
@@ -1029,6 +1096,105 @@ async function initPosts() {
     return out.join("\n");
   }
 
+  /* ------------------------------------------------------- reading tools */
+
+  function initCodeCopy(body) {
+    Array.prototype.forEach.call(body.querySelectorAll("pre"), function (pre, index) {
+      var code = pre.querySelector("code");
+      if (!code) return;
+      var block = document.createElement("div");
+      block.className = "code-block";
+      var toolbar = document.createElement("div");
+      toolbar.className = "code-toolbar";
+      var language = document.createElement("span");
+      language.className = "code-language";
+      var match = /(?:^|\s)language-([\w+-]+)/.exec(code.className);
+      language.textContent = match ? match[1] : "CODE";
+      var button = document.createElement("button");
+      button.className = "code-copy";
+      button.type = "button";
+      button.textContent = "복사";
+      button.setAttribute("aria-label", "코드 블록 " + (index + 1) + " 복사");
+      var timer;
+      button.addEventListener("click", async function () {
+        var ok = await copyText(code.textContent);
+        window.clearTimeout(timer);
+        button.textContent = ok ? "복사됨" : "다시 시도";
+        showToast(ok ? "코드를 복사했습니다" : "복사하지 못했습니다. 코드를 선택해 복사해 주세요.");
+        timer = window.setTimeout(function () { button.textContent = "복사"; }, 1800);
+      });
+      toolbar.appendChild(language);
+      toolbar.appendChild(button);
+      pre.parentNode.insertBefore(block, pre);
+      block.appendChild(toolbar);
+      block.appendChild(pre);
+    });
+  }
+
+  function initReadingTools(body) {
+    readingBody = body;
+    initCodeCopy(body);
+    var used = Object.create(null);
+    // Keep every anchor unique, including repeated headings and page chrome IDs.
+    Array.prototype.forEach.call(document.querySelectorAll("[id]"), function (element) {
+      if (element === body || !body.contains(element)) used[element.id] = true;
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("h1, h2, h3, h4, h5, h6"), function (heading) {
+      var base = headingId(heading.textContent) || "section";
+      var id = base;
+      var suffix = 2;
+      while (used[id]) id = base + "-" + suffix++;
+      used[id] = true;
+      heading.id = id;
+      heading.tabIndex = -1;
+    });
+
+    var aside = document.getElementById("post-toc");
+    var list = document.getElementById("toc-list");
+    tocHeadings = Array.prototype.slice.call(body.querySelectorAll("h2, h3"));
+    tocLinks = [];
+    if (aside && list) {
+      list.textContent = "";
+      aside.hidden = tocHeadings.length === 0;
+      tocHeadings.forEach(function (heading) {
+        var item = document.createElement("li");
+        if (heading.tagName === "H3") item.className = "toc-item--sub";
+        var link = document.createElement("a");
+        link.className = "toc-link";
+        link.href = "#" + encodeURIComponent(heading.id);
+        link.textContent = heading.textContent;
+        link.addEventListener("click", function (event) {
+          // Keep modified clicks and native new-tab behavior intact.
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          history.pushState(null, "", link.getAttribute("href"));
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          updateProgress();
+        });
+        item.appendChild(link);
+        list.appendChild(item);
+        tocLinks.push(link);
+      });
+    }
+
+    function followHash() {
+      var id;
+      try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { return; }
+      var target = id && document.getElementById(id);
+      if (target && body.contains(target)) target.scrollIntoView({ behavior: "instant", block: "start" });
+      updateProgress();
+    }
+    // Markdown is fetched after the browser's initial fragment navigation.
+    window.requestAnimationFrame(followHash);
+    window.addEventListener("hashchange", followHash);
+    Array.prototype.forEach.call(body.querySelectorAll("img"), function (img) {
+      img.addEventListener("load", updateProgress);
+    });
+    if ("ResizeObserver" in window) new ResizeObserver(updateProgress).observe(body);
+    updateProgress();
+  }
+
   /* --------------------------------------------------------- post screen */
 
   function initPost() {
@@ -1108,7 +1274,7 @@ async function initPosts() {
         }
 
         bodyEl.innerHTML = renderMarkdown(markdown);
-        updateProgress();
+        initReadingTools(bodyEl);
 
         navEl.textContent = "";
         function addNav(target, dirLabel, cls) {
@@ -1121,6 +1287,7 @@ async function initPosts() {
           var a = document.createElement("a");
           a.href = "post.html?slug=" + encodeURIComponent(target.slug);
           a.className = cls;
+          a.rel = cls;
           var d = document.createElement("span");
           d.className = "dir";
           d.textContent = dirLabel;
@@ -1131,8 +1298,8 @@ async function initPosts() {
           a.appendChild(name);
           navEl.appendChild(a);
         }
-        addNav(posts[index - 1], "← 최신 글", "prev");
-        addNav(posts[index + 1], "이전 글 →", "next");
+        addNav(posts[index + 1], "← 이전 글", "prev");
+        addNav(posts[index - 1], "다음 글 →", "next");
 
         if (backEl) backEl.href = "posts.html";
 

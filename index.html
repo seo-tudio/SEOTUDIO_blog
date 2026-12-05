@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SEOTUDIO — 한 컷 취향 자기개발</title>
-  <meta name="description" content="SEOTUDIO의 한 컷 취향 자기개발. 기계공학 설계, AI와 로봇, 직접 만든 프로젝트를 기록하는 공간입니다.">
+  <meta name="description" content="SEOTUDIO의 한 컷 취향 자기개발. 하드웨어 설계, AI와 사이드 프로젝트, 직접 만든 프로젝트를 기록하는 공간입니다.">
   <meta name="author" content="SEOTUDIO">
   <meta name="theme-color" content="#fafaf8">
   <meta name="theme-color" content="#0e1011" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SEOTUDIO">
   <meta property="og:title" content="SEOTUDIO — 한 컷 취향 자기개발">
-  <meta property="og:description" content="기계공학 설계, AI와 로봇, 직접 만든 프로젝트를 기록하는 공간.">
+  <meta property="og:description" content="하드웨어 설계, AI와 사이드 프로젝트, 직접 만든 프로젝트를 기록하는 공간.">
   <meta property="og:locale" content="ko_KR">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -61,26 +61,51 @@
 
   <main id="main">
     <section class="hero wrap">
-      <p class="eyebrow reveal">MECHANICAL ENGINEERING · AI · ROBOTICS · PROJECTS</p>
-      <h1 class="hero-title reveal">SEOTUDIO</h1>
-      <p class="tagline reveal">SEOTUDIO의 한 컷 취향 자기개발</p>
-      <p class="hero-bio reveal">
-        기계공학을 전공하며 <strong>설계</strong>하고, <strong>AI</strong>로 실험하고,
-        <strong>로봇과 사이드 프로젝트</strong>를 만듭니다. 머릿속에 있던 것을 손으로 꺼내
-        세상에 놓는 과정을 기록합니다. 네이버 블로그에는 일상과 리뷰를, 인스타그램에는
-        작업의 한 컷을, 이곳에는 더 길고 기술적인 이야기를 남깁니다.
-      </p>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow reveal">INDEPENDENT STUDIO · FIELD NOTES</p>
+          <h1 class="hero-title reveal">SEOTUDIO<span class="hero-title-dot">.</span></h1>
+          <p class="tagline reveal">한 컷의 취향,<br>한 걸음의 성장.</p>
+          <p class="hero-bio reveal">
+            <strong>하드웨어 설계와 AI, 사이드 프로젝트</strong>를 넘나들며
+            머릿속 아이디어를 손으로 꺼냅니다. 작게 실험하고, 직접 만들고,
+            그 과정에서 배운 것들을 이곳에 차곡차곡 남깁니다.
+          </p>
+          <div class="hero-actions reveal">
+            <a class="btn-primary" href="posts.html">기록 둘러보기
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h14m-5.5-5.5 5.5 5.5-5.5 5.5"></path></svg>
+            </a>
+            <a class="hero-secondary" href="#channels">다른 곳의 SEOTUDIO <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
 
-      <div class="hero-actions reveal">
-        <a class="btn-primary" href="posts.html">
-          글 보러 가기
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4.5 12h14"></path>
-            <path d="m13 6.5 5.5 5.5L13 17.5"></path>
-          </svg>
-        </a>
+        <aside class="studio-note reveal" aria-labelledby="note-title">
+          <div class="note-top"><span>THE STUDIO / 01</span><span class="note-label">작업 노트</span></div>
+          <div class="note-sketch" aria-hidden="true">
+            <svg viewBox="0 0 360 190" fill="none">
+              <path class="sketch-guide" d="M24 154h312M180 10v170M50 34l260 122M50 156 310 34" stroke="currentColor" stroke-dasharray="3 5"/>
+              <g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                <path class="sketch-face" d="m180 24 104 50-104 50L76 74Z"/>
+                <path d="M76 74v43l104 50 104-50V74M180 124v43"/>
+                <path class="sketch-detail" d="m180 49 53 25-53 25-53-25Z"/>
+                <path d="m180 62 25 12-25 12-25-12ZM91 115l37 18m104-3 35-17"/>
+                <circle cx="48" cy="140" r="4"/><circle cx="312" cy="48" r="4"/>
+                <path d="m52 140 23-12M288 60l20-10M31 82h22m-11-11v22"/>
+              </g>
+            </svg>
+            <span class="sketch-caption">IDEA → EXPERIMENT → MAKE</span>
+          </div>
+          <h2 id="note-title">호기심이 설계가 되고,<br>경험이 기록이 되는 곳.</h2>
+          <p class="note-description">완성된 결과 너머, 시도와 발견의 과정까지.</p>
+          <div class="note-topics" aria-label="주제별 기록">
+            <a href="posts.html?cat=Engineering">Design <span aria-hidden="true">↗</span></a>
+            <a href="posts.html?cat=AI">AI <span aria-hidden="true">↗</span></a>
+            <a href="posts.html?cat=Projects">Build <span aria-hidden="true">↗</span></a>
+          </div>
+        </aside>
       </div>
 
+      <div class="channels-heading"><span>ELSEWHERE</span><p>각자의 공간에 담긴, 서로 다른 한 컷.</p></div>
       <div class="channels reveal" id="channels" aria-label="연결된 채널">
         <a class="channel-card" href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">
           <span class="channel-icon" aria-hidden="true">
@@ -91,7 +116,7 @@
           </span>
           <span class="channel-text">
             <span class="channel-name">네이버 블로그</span>
-            <span class="channel-handle">blog.naver.com/seo_tudio_log</span>
+            <span class="channel-handle">일상과 취향을 길게 담는 곳</span>
           </span>
           <span class="channel-arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"></path></svg>
@@ -108,7 +133,7 @@
           </span>
           <span class="channel-text">
             <span class="channel-name">Instagram <span class="live-dot" aria-hidden="true"></span></span>
-            <span class="channel-handle">@__seotudio__</span>
+            <span class="channel-handle">작업과 일상의 한 컷</span>
           </span>
           <span class="channel-arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"></path></svg>
@@ -123,7 +148,7 @@
           </span>
           <span class="channel-text">
             <span class="channel-name">GitHub</span>
-            <span class="channel-handle">@seo-tudio</span>
+            <span class="channel-handle">아이디어가 코드가 되는 곳</span>
           </span>
           <span class="channel-arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"></path></svg>
@@ -200,7 +225,7 @@
 
     <section class="recent wrap" aria-labelledby="recent-heading">
       <div class="recent-head">
-        <h2 id="recent-heading">Recent Writing</h2>
+        <div><p class="section-kicker">NOTES &amp; DISCOVERIES</p><h2 id="recent-heading">Recent Writing<span class="heading-dot">.</span></h2></div>
         <a class="more-link" href="posts.html">
           전체 글 보기
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

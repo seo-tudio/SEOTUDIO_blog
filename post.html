@@ -71,16 +71,24 @@
         </div>
       </header>
 
-      <article class="article reveal" id="post-body">
-        <div class="skeleton-card" style="height:280px"></div>
-      </article>
+      <div class="reading-layout">
+        <article class="article reveal" id="post-body" aria-labelledby="post-title">
+          <div class="skeleton-card" style="height:280px"></div>
+        </article>
+        <aside class="post-toc" id="post-toc" hidden>
+          <nav class="toc-nav" aria-labelledby="toc-heading">
+            <p class="toc-heading" id="toc-heading">이 글의 목차</p>
+            <ol class="toc-list" id="toc-list"></ol>
+          </nav>
+        </aside>
+      </div>
 
       <div class="post-footer reveal">
         <div class="share-row">
           <span>이 글 공유하기</span>
           <button class="copy-btn" id="copy-link" type="button">링크 복사</button>
         </div>
-        <nav class="post-nav" id="post-nav" aria-label="다른 글"></nav>
+        <nav class="post-nav" id="post-nav" aria-label="이전 글과 다음 글"></nav>
         <a class="back-link post-footer-back" href="posts.html">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l-7 7 7 7"></path>
