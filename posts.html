@@ -71,11 +71,18 @@
     <section class="feed wrap" aria-labelledby="feed-heading">
       <h2 class="sr-only" id="feed-heading">글 목록</h2>
 
+      <div class="search-field reveal" role="search">
+        <label class="sr-only" for="post-search">제목, 요약, 태그로 글 검색</label>
+        <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <input id="post-search" type="search" placeholder="제목, 요약, 태그로 찾아보세요" autocomplete="off" aria-controls="post-grid" aria-describedby="feed-count">
+        <button class="search-clear" id="search-clear" type="button" aria-label="검색어 지우기" hidden>지우기</button>
+      </div>
+
       <div class="feed-bar reveal">
         <div class="filters segmented" id="filters" role="group" aria-label="카테고리 필터">
           <span class="segmented-thumb" aria-hidden="true"></span>
         </div>
-        <p class="feed-count" id="feed-count" aria-live="polite"></p>
+        <p class="feed-count" id="feed-count" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
 
       <div class="post-grid" id="post-grid"></div>
