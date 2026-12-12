@@ -83,9 +83,34 @@ posts/2026-12-10-robot-arm-gripper.md
 | `category` | ✅ | `Engineering` · `AI` · `Projects` · `Log` 중 하나 |
 | `summary` | – | 목록 카드와 글 상단에 표시되는 1~2문장 요약 |
 | `tags` | – | 태그 배열 (현재 화면에는 표시되지 않음, 추후 확장용) |
+| `filesTitle` | – | 글 아래 파일 스테이지의 제목 |
+| `files` | – | 글에 붙이는 파일 카드 목록 (아래 참고) |
 
 > JSON은 마지막 항목 뒤에 쉼표를 남기면 안 됩니다. 저장 후
 > <https://jsonlint.com> 같은 도구로 한 번 검사하면 안전합니다.
+
+#### 파일 첨부 (선택)
+
+파일은 `posts/files/` 아래에만 둘 수 있습니다. `..`나 외부 URL은 화면에서 걸러집니다.
+
+```json
+"filesTitle": "시험 전에 돌린 스크립트와 함체 스펙",
+"files": [
+  {
+    "label": "ipx7-compression-check.py",
+    "path": "posts/files/ipx7-compression-check.py",
+    "lang": "python",
+    "note": "시험 조건과 가스켓 압축량을 계산하는 스크립트"
+  }
+]
+```
+
+| 필드 | 필수 | 설명 |
+| --- | --- | --- |
+| `label` | – | 카드에 보이는 파일 이름 (없으면 경로의 마지막 이름) |
+| `path` | ✅ | `posts/files/`로 시작하는 경로 |
+| `lang` | – | 코드 강조에 쓰는 언어 (`python`, `json` 등) |
+| `note` | – | 카드에 한 줄로 붙는 설명 |
 
 ### 3. 커밋하고 푸시하기
 
