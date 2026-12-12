@@ -1093,14 +1093,14 @@ class GripperPanel extends Panel {
     const chain = { sign, mods: [] };
 
     for (let i = 0; i < C.segs; i += 1) {
-      const spine = new THREE.Mesh(slabGeometry(C.segLen + 2.6, 3, 6.4, 1.5), M.link);
+      const spine = new THREE.Mesh(slabGeometry(C.segLen + 2.8, 2.8, 6.4, 1.4), M.link);
       parent.add(spine);
 
       // 교차하는 짧은 링크는 길이가 마디마다 달라 x로 늘려 쓴다
-      const cross = new THREE.Mesh(slabGeometry(1, 2.4, 4.4, 1.1), M.link);
+      const cross = new THREE.Mesh(slabGeometry(1, 2.8, 4.4, 1.2), M.link);
       parent.add(cross);
 
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 7.6, 14), M.metal);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 8.2, 16), M.metal);
       pin.rotation.x = Math.PI / 2;
       parent.add(pin);
 
@@ -1154,10 +1154,10 @@ class GripperPanel extends Panel {
       const px = -dy / len;
       const py = dx / len;
       const side = i % 2 === 0 ? 1 : -1;
-      const ax = x + px * 2.1 * side;
-      const ay = y + py * 2.1 * side;
-      const bx = nx - px * 1.4 * side;
-      const by = ny - py * 1.4 * side;
+      const ax = x + px * 2.7 * side;
+      const ay = y + py * 2.7 * side;
+      const bx = nx - px * 1.8 * side;
+      const by = ny - py * 1.8 * side;
       mod.cross.position.set((ax + bx) / 2, (ay + by) / 2, 0);
       mod.cross.rotation.z = Math.atan2(by - ay, bx - ax);
       mod.cross.scale.x = Math.hypot(bx - ax, by - ay) || 1;
@@ -1215,7 +1215,7 @@ class GripperPanel extends Panel {
     mat.accent.color.copy(pal.accent).lerp(tone(0x2a3236, 0xffffff), flip ? 0.1 : 0.24);
     mat.accent.emissive.copy(pal.accent).multiplyScalar(flip ? 0.16 : 0.03);
     mat.pad.color.copy(pal.accent).lerp(tone(0x2a3236, 0xffffff), flip ? 0.14 : 0.26);
-    mat.sheet.color.copy(tone(0xd8e0dc, 0xffffff));
+    mat.sheet.color.copy(tone(0xb8c4bd, 0xf1f4ef));
     mat.rubber.color.copy(tone(0x232a2d, 0x39424a));
     mat.wire.color.copy(pal.text3);
     mat.edge.color.copy(pal.text3);
@@ -1285,10 +1285,10 @@ class GripperPanel extends Panel {
     if (this.startedAt < 0) this.startedAt = now;
 
     const phases = [
-      { dur: 1500, grip: 0 },
-      { dur: 1300, grip: 1 },
-      { dur: 1700, grip: 1 },
-      { dur: 1300, grip: 0 }
+      { dur: 1200, grip: 0 },
+      { dur: 1100, grip: 1 },
+      { dur: 2400, grip: 1 },
+      { dur: 1100, grip: 0 }
     ];
     const total = phases.reduce((sum, p) => sum + p.dur, 0);
     let t = (now - this.startedAt) % total;
@@ -1319,7 +1319,8 @@ class GripperPanel extends Panel {
     this.part.position.y = 4 + lift * 1.2;
 
     /* ---- 오른쪽: 링크 마디가 굽어 판을 눌러 쥔다 ---- */
-    this.updateChain(this.chain, g);
+    // 쉬는 자세에서도 살짝 굽어 있어, 링크 그리퍼로 바로 읽힌다
+    this.updateChain(this.chain, 0.3 + 0.7 * g);
     this.anvil.position.y = -lift * 0.8;
 
     /* ---- 회전 ---- */
