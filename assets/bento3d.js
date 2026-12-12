@@ -1093,14 +1093,14 @@ class GripperPanel extends Panel {
     const chain = { sign, mods: [] };
 
     for (let i = 0; i < C.segs; i += 1) {
-      const spine = new THREE.Mesh(slabGeometry(C.segLen + 2.8, 2.8, 6.4, 1.4), M.link);
+      const spine = new THREE.Mesh(slabGeometry(C.segLen + 2.8, 2.8, 5, 1.4), M.link);
       parent.add(spine);
 
       // 교차하는 짧은 링크는 길이가 마디마다 달라 x로 늘려 쓴다
-      const cross = new THREE.Mesh(slabGeometry(1, 2.8, 4.4, 1.2), M.link);
+      const cross = new THREE.Mesh(slabGeometry(1, 2.6, 3.6, 1.2), M.link);
       parent.add(cross);
 
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 8.2, 16), M.metal);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 8.6, 16), M.metal);
       pin.rotation.x = Math.PI / 2;
       parent.add(pin);
 
@@ -1144,7 +1144,7 @@ class GripperPanel extends Panel {
       const ny = y + Math.sin(a) * C.segLen;
       const mod = chain.mods[i];
 
-      mod.spine.position.set((x + nx) / 2, (y + ny) / 2, 0);
+      mod.spine.position.set((x + nx) / 2, (y + ny) / 2, -1.6);
       mod.spine.rotation.z = a;
 
       // 마디마다 짧은 링크가 반대쪽으로 비껴 걸려 X자로 교차한다
@@ -1158,7 +1158,7 @@ class GripperPanel extends Panel {
       const ay = y + py * 2.7 * side;
       const bx = nx - px * 1.8 * side;
       const by = ny - py * 1.8 * side;
-      mod.cross.position.set((ax + bx) / 2, (ay + by) / 2, 0);
+      mod.cross.position.set((ax + bx) / 2, (ay + by) / 2, 1.9);
       mod.cross.rotation.z = Math.atan2(by - ay, bx - ax);
       mod.cross.scale.x = Math.hypot(bx - ax, by - ay) || 1;
 
