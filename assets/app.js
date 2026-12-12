@@ -17,6 +17,20 @@
   var CLAP_KEY = "seotudio-claps";
   var CATEGORIES = ["All", "Engineering", "AI", "Projects", "Log"];
   var EMAIL = "seo_tudio_0@naver.com";
+  var SITE_URL = "https://seo-tudio.github.io/SEOTUDIO_blog/";
+  var SITE_NAME = "SEOTUDIO";
+
+  /* Giscus 근로 설정 — 값은 gh api / GraphQL로 직접 조회한 것만 넣는다.
+     categoryId가 비어 있으면 저장소의 Discussions가 꺼져 있다는 뜻이라
+     댓글 위젯을 마운트하지 않는다(가짜 ID 금지). */
+  var GISCUS = {
+    repo: "seo-tudio/SEOTUDIO_blog",
+    repoId: "R_kgDOWE-2Tw",
+    category: "",
+    categoryId: "",
+    termPrefix: "seotudio/posts/",
+    theme: { light: "light", dark: "dark_dimmed" }
+  };
 
   var reduceMotion =
     typeof window.matchMedia === "function" &&
@@ -46,6 +60,7 @@
     }
 
     paint();
+    syncGiscusTheme();
 
     if (btn) {
       btn.addEventListener("click", function () {
@@ -57,6 +72,7 @@
           /* private mode: theme still applies for this page */
         }
         paint();
+        syncGiscusTheme();
         updateProgress();
       });
     }
@@ -102,6 +118,84 @@
   function categoryOf(post) {
     var cat = post && post.category ? String(post.category) : "Log";
     return CATEGORIES.indexOf(cat) > -1 && cat !== "All" ? cat : "Log";
+  }
+
+  /* ------------------------------------------------------------ meta (SEO) */
+
+  var META_SELECTORS = [
+    'meta[name="description"]',
+    'meta[property="og:title"]',
+    'meta[property="og:description"]',
+    'meta[property="og:url"]',
+    'meta[property="og:type"]',
+    'meta[name="twitter:title"]',
+    'meta[name="twitter:description"]'
+  ];
+  var CANONICAL_SELECTOR = 'link[rel="canonical"]';
+  var pageMeta = null;
+
+  function metaNode(selector) {
+    return document.head.querySelector(selector);
+  }
+
+  function readMeta(selector) {
+    var el = metaNode(selector);
+    return el ? el.getAttribute("content") || "" : "";
+  }
+
+  function setMeta(selector, value) {
+    var el = metaNode(selector);
+    if (!el || value == null) return;
+    el.setAttribute("content", String(value));
+  }
+
+  function setCanonical(href) {
+    var el = metaNode(CANONICAL_SELECTOR);
+    if (el) el.setAttribute("href", href);
+  }
+
+  function capturePageMeta() {
+    if (pageMeta) return pageMeta;
+    pageMeta = { title: document.title, meta: {}, canonical: "" };
+    META_SELECTORS.forEach(function (selector) {
+      pageMeta.meta[selector] = readMeta(selector);
+    });
+    var link = metaNode(CANONICAL_SELECTOR);
+    pageMeta.canonical = link ? link.getAttribute("href") || "" : "";
+    return pageMeta;
+  }
+
+  function postUrl(slug) {
+    return SITE_URL + "post.html?slug=" + encodeURIComponent(slug);
+  }
+
+  /* 글을 화면에 올릴 때 <title>·description·OG·canonical을 그 글 값으로 맞춘다. */
+  function applyPostMeta(post) {
+    if (!post || !post.slug) return;
+    var base = capturePageMeta();
+    var heading = post.title + " \u2014 " + SITE_NAME;
+    var desc = post.summary || base.meta['meta[name="description"]'] || "";
+    var url = postUrl(post.slug);
+
+    document.title = heading;
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:type"]', "article");
+    setMeta('meta[property="og:title"]', heading);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[property="og:url"]', url);
+    setMeta('meta[name="twitter:title"]', heading);
+    setMeta('meta[name="twitter:description"]', desc);
+    setCanonical(url);
+  }
+
+  /* 시트를 닫으면 페이지 원래 메타로 돌린다. */
+  function resetPageMeta() {
+    var base = capturePageMeta();
+    document.title = base.title;
+    META_SELECTORS.forEach(function (selector) {
+      setMeta(selector, base.meta[selector]);
+    });
+    if (base.canonical) setCanonical(base.canonical);
   }
 
   async function loadPosts() {
@@ -633,6 +727,107 @@
     initClap();
   }
 
+  /* ---------------------------------------------------- tags & related posts */
+
+  function postTags(post) {
+    if (!post || !Array.isArray(post.tags)) return [];
+    return post.tags
+      .filter(function (tag) {
+        return typeof tag === "string" && tag.trim();
+      })
+      .map(function (tag) {
+        return tag.trim();
+      });
+  }
+
+  // "|엔지니어링|방수|" — dataset.tags에서 태그 경계를 구분해 검색한다.
+  function tagKey(post) {
+    var list = postTags(post);
+    return list.length ? "|" + list.join("|") + "|" : "";
+  }
+
+  /* 태그가 겹치는 글을 앞세우고, 비면 최신 글로 채운다. */
+  function relatedPosts(post, posts, limit) {
+    var mine = Object.create(null);
+    postTags(post).forEach(function (tag) {
+      mine[tag] = true;
+    });
+
+    var scored = [];
+    posts.forEach(function (other) {
+      if (!other || other.slug === post.slug) return;
+      var shared = 0;
+      postTags(other).forEach(function (tag) {
+        if (mine[tag]) shared += 1;
+      });
+      scored.push({ post: other, shared: shared });
+    });
+
+    scored.sort(function (a, b) {
+      if (b.shared !== a.shared) return b.shared - a.shared;
+      return String(b.post.date || "").localeCompare(String(a.post.date || ""));
+    });
+
+    return scored.slice(0, limit || 3).map(function (entry) {
+      return entry.post;
+    });
+  }
+
+  function buildRelatedCard(post) {
+    var card = document.createElement("a");
+    card.className = "related-card";
+    card.href = "post.html?slug=" + encodeURIComponent(post.slug);
+    card.dataset.postSlug = post.slug;
+
+    var top = document.createElement("div");
+    top.className = "related-top";
+
+    var pill = document.createElement("span");
+    pill.className = "cat";
+    pill.dataset.cat = categoryOf(post);
+    pill.textContent = categoryOf(post);
+
+    var date = document.createElement("time");
+    date.className = "related-date";
+    date.dateTime = post.date || "";
+    date.textContent = formatDate(post.date);
+
+    top.appendChild(pill);
+    top.appendChild(date);
+
+    var title = document.createElement("h3");
+    title.className = "related-title";
+    title.textContent = post.title;
+
+    card.appendChild(top);
+    card.appendChild(title);
+
+    var tags = postTags(post).slice(0, 3);
+    if (tags.length) {
+      var row = document.createElement("div");
+      row.className = "related-tags";
+      tags.forEach(function (tag) {
+        var chip = document.createElement("span");
+        chip.className = "related-tag";
+        chip.textContent = "#" + tag;
+        row.appendChild(chip);
+      });
+      card.appendChild(row);
+    }
+
+    return card;
+  }
+
+  function paintRelated(section, grid, post, posts) {
+    if (!section || !grid) return;
+    grid.textContent = "";
+    var list = relatedPosts(post, posts, 3);
+    section.hidden = list.length === 0;
+    list.forEach(function (entry) {
+      grid.appendChild(buildRelatedCard(entry));
+    });
+  }
+
   /* --------------------------------------------------------- shared pieces */
 
 function buildCard(post) {
@@ -643,6 +838,7 @@ function buildCard(post) {
   card.href = "post.html?slug=" + encodeURIComponent(post.slug);
   card.dataset.cat = cat;
   card.dataset.postSlug = post.slug;
+  card.dataset.tags = tagKey(post);
 
   var top = document.createElement("div");
   top.className = "card-top";
@@ -739,6 +935,7 @@ function initFilters(posts, grid, emptyEl, countEl) {
 
   var activeBtn = null;
   var activeCategory = initial;
+  var activeTag = "";
   var search = document.getElementById("post-search");
   var clear = document.getElementById("search-clear");
   if (search) search.value = params.get("q") || "";
@@ -747,6 +944,26 @@ function initFilters(posts, grid, emptyEl, countEl) {
       .concat(Array.isArray(post.tags) ? post.tags : [])
       .join(" ").normalize("NFKC").toLocaleLowerCase();
   });
+
+  /* posts.json의 태그를 중복 없이 모아, 많이 쓰인 태그를 먼저 놓는다. */
+  var tagBar = document.getElementById("tag-bar");
+  var tagCounts = Object.create(null);
+  var tagOrder = [];
+  posts.forEach(function (post) {
+    postTags(post).forEach(function (tag) {
+      if (!(tag in tagCounts)) {
+        tagCounts[tag] = 0;
+        tagOrder.push(tag);
+      }
+      tagCounts[tag] += 1;
+    });
+  });
+  var allTags = tagOrder.slice().sort(function (a, b) {
+    if (tagCounts[b] !== tagCounts[a]) return tagCounts[b] - tagCounts[a];
+    return tagOrder.indexOf(a) - tagOrder.indexOf(b);
+  });
+  var wanted = params.get("tag");
+  if (wanted && allTags.indexOf(wanted) > -1) activeTag = wanted;
 
   function moveThumb(btn, animate) {
     if (!thumb || !btn) return;
@@ -769,7 +986,8 @@ function initFilters(posts, grid, emptyEl, countEl) {
     if (clear) clear.hidden = !query;
 
     Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (card, index) {
-      var show = (cat === "All" || card.dataset.cat === cat) && terms.every(function (term) {
+      var tagOk = !activeTag || String(card.dataset.tags || "").indexOf("|" + activeTag + "|") !== -1;
+      var show = tagOk && (cat === "All" || card.dataset.cat === cat) && terms.every(function (term) {
         return searchText[index].indexOf(term) !== -1;
       });
       card.hidden = !show;
@@ -781,14 +999,18 @@ function initFilters(posts, grid, emptyEl, countEl) {
       emptyEl.hidden = visible !== 0;
       emptyEl.textContent = query
         ? "검색 결과가 없습니다. 검색어를 바꾸거나 다른 카테고리를 선택해 보세요."
-        : cat === "All"
-          ? "아직 등록된 글이 없습니다."
-          : cat + " 카테고리에는 아직 글이 없습니다. 다음 글로 채워 둘게요.";
+        : activeTag
+          ? "#" + activeTag + " 태그의 글을 이 조합에서는 찾지 못했습니다."
+          : cat === "All"
+            ? "아직 등록된 글이 없습니다."
+            : cat + " 카테고리에는 아직 글이 없습니다. 다음 글로 채워 둘게요.";
     }
 
     if (countEl) {
       countEl.textContent =
-        (cat === "All" ? "전체 " : cat + " \u00b7 ") + visible + "개의 글" + (query ? " · 검색 결과" : "");
+        (cat === "All" ? "전체 " : cat + " \u00b7 ") + visible + "개의 글" +
+        (activeTag ? " · #" + activeTag : "") +
+        (query ? " · 검색 결과" : "");
     }
 
     Array.prototype.forEach.call(bar.querySelectorAll(".seg-btn"), function (btn) {
@@ -800,10 +1022,18 @@ function initFilters(posts, grid, emptyEl, countEl) {
     activeBtn = active;
     moveThumb(active, animate);
 
+    if (tagBar) {
+      Array.prototype.forEach.call(tagBar.querySelectorAll(".tag-chip"), function (chip) {
+        chip.setAttribute("aria-pressed", chip.dataset.tag === activeTag ? "true" : "false");
+      });
+    }
+
     if (updateUrl && window.history && history.replaceState) {
       var url = new URL(window.location.href);
       if (cat === "All") url.searchParams.delete("cat");
       else url.searchParams.set("cat", cat);
+      if (activeTag) url.searchParams.set("tag", activeTag);
+      else url.searchParams.delete("tag");
       if (query) url.searchParams.set("q", query);
       else url.searchParams.delete("q");
       history.replaceState(null, "", url.pathname + url.search + url.hash);
@@ -831,6 +1061,32 @@ function initFilters(posts, grid, emptyEl, countEl) {
     });
     bar.appendChild(btn);
   });
+
+  if (tagBar) {
+    tagBar.textContent = "";
+    if (!allTags.length) {
+      tagBar.hidden = true;
+    } else {
+      tagBar.hidden = false;
+      var addChip = function (label, value) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "tag-chip";
+        chip.dataset.tag = value;
+        chip.setAttribute("aria-pressed", value === activeTag ? "true" : "false");
+        chip.textContent = label;
+        chip.addEventListener("click", function () {
+          activeTag = value;
+          apply(activeCategory, true, false);
+        });
+        tagBar.appendChild(chip);
+      };
+      addChip("전체 태그", "");
+      allTags.forEach(function (tag) {
+        addChip("#" + tag, tag);
+      });
+    }
+  }
 
   if (search) {
     search.addEventListener("input", function () { apply(activeCategory, true, false); });
@@ -1215,6 +1471,187 @@ async function initPosts() {
     updateProgress();
   }
 
+  /* --------------------------------------------------------------- lightbox */
+
+  var lightbox = null;
+
+  function isLightboxOpen() {
+    return !!(lightbox && lightbox.open);
+  }
+
+  function ensureLightbox() {
+    if (lightbox) return lightbox;
+
+    var root = document.createElement("div");
+    root.className = "lightbox";
+    root.id = "lightbox";
+    root.hidden = true;
+    root.innerHTML =
+      '<div class="lightbox-scrim" data-lightbox-close></div>' +
+      '<figure class="lightbox-figure" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">' +
+      '<img class="lightbox-img" id="lightbox-img" alt="">' +
+      '<figcaption class="lightbox-cap" id="lightbox-cap" hidden></figcaption>' +
+      '</figure>' +
+      '<button type="button" class="lightbox-close" data-lightbox-close aria-label="닫기 (Esc)" title="닫기 (Esc)">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>' +
+      '</button>';
+
+    document.body.appendChild(root);
+
+    lightbox = {
+      root: root,
+      img: root.querySelector("#lightbox-img"),
+      cap: root.querySelector("#lightbox-cap"),
+      open: false,
+      lastFocus: null,
+      closeTimer: 0
+    };
+
+    root.addEventListener("click", function (e) {
+      var closer = e.target && e.target.closest ? e.target.closest("[data-lightbox-close]") : null;
+      if (!closer) return;
+      e.preventDefault();
+      closeLightbox();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!lightbox || !lightbox.open) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeLightbox();
+      }
+    });
+
+    return lightbox;
+  }
+
+  function openLightbox(source) {
+    var src = source && (source.currentSrc || source.src);
+    if (!src) return;
+
+    var view = ensureLightbox();
+    var alt = source.getAttribute("alt") || "";
+
+    view.img.src = src;
+    view.img.alt = alt;
+    view.cap.textContent = alt;
+    view.cap.hidden = !alt;
+    view.lastFocus = document.activeElement;
+    view.open = true;
+
+    window.clearTimeout(view.closeTimer);
+    view.root.hidden = false;
+    void view.root.offsetWidth;
+    view.root.classList.add("is-open");
+    document.documentElement.classList.add("lightbox-open");
+
+    window.setTimeout(function () {
+      if (!lightbox || !lightbox.open) return;
+      var btn = lightbox.root.querySelector(".lightbox-close");
+      if (btn) btn.focus({ preventScroll: true });
+    }, 40);
+  }
+
+  function closeLightbox() {
+    var view = lightbox;
+    if (!view || !view.open) return;
+
+    view.open = false;
+    view.root.classList.remove("is-open");
+    document.documentElement.classList.remove("lightbox-open");
+
+    window.clearTimeout(view.closeTimer);
+    view.closeTimer = window.setTimeout(function () {
+      if (lightbox && !lightbox.open) {
+        lightbox.root.hidden = true;
+        lightbox.img.removeAttribute("src");
+      }
+    }, 260);
+
+    var back = view.lastFocus;
+    view.lastFocus = null;
+    if (back && back.focus) {
+      try {
+        back.focus({ preventScroll: true });
+      } catch (e) {
+        /* focus target may be gone */
+      }
+    }
+  }
+
+  /* 본문(글 화면·시트 가리지 않고) 안의 이미지를 누르면 크게 본다. */
+  function initLightbox() {
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      var target = e.target;
+      if (!target || target.tagName !== "IMG") return;
+      if (!target.closest) return;
+      if (!target.closest(".article")) return;
+      if (target.closest(".lightbox")) return;
+      e.preventDefault();
+      openLightbox(target);
+    });
+  }
+
+  /* ---------------------------------------------------------------- giscus */
+
+  function giscusTheme() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    return dark ? GISCUS.theme.dark : GISCUS.theme.light;
+  }
+
+  /* 라이트/다크를 바꾸면 이미 뜬 댓글 iframe에도 같은 테마를 보낸다. */
+  function syncGiscusTheme() {
+    var frames = document.querySelectorAll("iframe.giscus-frame");
+    Array.prototype.forEach.call(frames, function (frame) {
+      try {
+        frame.contentWindow.postMessage(
+          { giscus: { setConfig: { theme: giscusTheme() } } },
+          "https://giscus.app"
+        );
+      } catch (e) {
+        /* iframe이 아직 자기 창을 갖기 전 */
+      }
+    });
+  }
+
+  function mountGiscus(host, slug) {
+    if (!host) return;
+    host.textContent = "";
+
+    // 저장소 Discussions가 꺼져 있으면 카테고리 ID가 없다 —
+    // 그때는 위젯도, 가짜 ID도 없는 깔끔한 상태로 둔다.
+    if (!GISCUS.repoId || !GISCUS.categoryId || !slug) {
+      host.hidden = true;
+      return;
+    }
+
+    host.hidden = false;
+
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.setAttribute("data-repo", GISCUS.repo);
+    script.setAttribute("data-repo-id", GISCUS.repoId);
+    script.setAttribute("data-category", GISCUS.category);
+    script.setAttribute("data-category-id", GISCUS.categoryId);
+    script.setAttribute("data-mapping", "specific");
+    script.setAttribute("data-term", GISCUS.termPrefix + slug);
+    script.setAttribute("data-strict", "0");
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", "top");
+    script.setAttribute("data-theme", giscusTheme());
+    script.setAttribute("data-lang", "ko");
+    script.setAttribute("data-loading", "lazy");
+    host.appendChild(script);
+
+    // iframe이 붙은 뒤 현재 테마를 한 번 더 밀어 준다.
+    window.setTimeout(syncGiscusTheme, 1600);
+  }
+
   /* --------------------------------------------------------- post screen */
 
   function initPost() {
@@ -1256,9 +1693,7 @@ async function initPosts() {
         if (!res.ok) throw new Error("글 본문을 불러오지 못했습니다 (" + res.status + ")");
         var markdown = await res.text();
 
-        document.title = post.title + " — SEOTUDIO";
-        var desc = document.querySelector('meta[name="description"]');
-        if (desc && post.summary) desc.setAttribute("content", post.summary);
+        applyPostMeta(post);
 
         titleEl.textContent = post.title;
 
@@ -1298,6 +1733,14 @@ async function initPosts() {
 
         var fileBlock = buildFileViewer(post);
         if (fileBlock) bodyEl.appendChild(fileBlock);
+
+        mountGiscus(document.getElementById("post-comments"), slug);
+        paintRelated(
+          document.getElementById("post-related"),
+          document.getElementById("related-grid"),
+          post,
+          posts
+        );
 
         navEl.textContent = "";
         function addNav(target, dirLabel, cls) {
@@ -2043,7 +2486,9 @@ async function initPosts() {
     var post = bundle.post;
     var cat = categoryOf(post);
 
-    document.title = post.title + " — SEOTUDIO";
+    if (isLightboxOpen()) closeLightbox();
+
+    applyPostMeta(post);
     view.crumb.textContent = "posts / " + post.slug;
     view.title.textContent = post.title;
 
@@ -2087,6 +2532,8 @@ async function initPosts() {
     var viewer = buildFileViewer(post);
     if (viewer) view.body.appendChild(viewer);
 
+    mountGiscus(view.comments, post.slug);
+
     view.nav.textContent = "";
     loadPostsShared().then(function (posts) {
       var index = -1;
@@ -2097,6 +2544,7 @@ async function initPosts() {
         }
       }
       if (index === -1 || !reader || reader.slug !== post.slug) return;
+      paintRelated(view.related, view.relatedGrid, post, posts);
       reader.nav.textContent = "";
       addReaderNav(reader.nav, posts[index + 1], "← 이전 글", "prev");
       addReaderNav(reader.nav, posts[index - 1], "다음 글 →", "next");
@@ -2157,7 +2605,7 @@ async function initPosts() {
     view.slug = null;
     view.root.classList.remove("is-open");
     lockScroll(false);
-    document.title = pageTitle;
+    resetPageMeta();
 
     window.clearTimeout(view.closeTimer);
     view.closeTimer = window.setTimeout(function () {
@@ -2243,6 +2691,11 @@ async function initPosts() {
       '<article class="article reader-body" id="reader-body"></article>' +
       '<footer class="reader-foot">' +
       '<div class="share-row"><span>이 글 공유하기</span><button class="copy-btn" id="reader-copy-bottom" type="button">링크 복사</button></div>' +
+      '<div class="giscus-host" id="reader-comments" hidden></div>' +
+      '<section class="related related--reader" id="reader-related" hidden>' +
+      '<h2 class="related-heading">이어서 읽기</h2>' +
+      '<div class="related-grid" id="reader-grid"></div>' +
+      '</section>' +
       '<nav class="post-nav" id="reader-nav" aria-label="다른 글"></nav>' +
       '</footer>' +
       '</div>' +
@@ -2262,6 +2715,9 @@ async function initPosts() {
       lead: root.querySelector("#reader-lead"),
       body: root.querySelector("#reader-body"),
       nav: root.querySelector("#reader-nav"),
+      related: root.querySelector("#reader-related"),
+      relatedGrid: root.querySelector("#reader-grid"),
+      comments: root.querySelector("#reader-comments"),
       loading: root.querySelector(".reader-loading"),
       open: false,
       slug: null,
@@ -2401,6 +2857,7 @@ async function initPosts() {
 
     document.addEventListener("keydown", function (e) {
       if (!reader || !reader.open) return;
+      if (isLightboxOpen()) return;
       if (e.key === "Escape") {
         e.preventDefault();
         requestClose();
@@ -2431,12 +2888,14 @@ async function initPosts() {
   /* ----------------------------------------------------------------- boot */
 
   document.addEventListener("DOMContentLoaded", function () {
+    capturePageMeta();
     initTheme();
     initProgress();
     initReveal();
     initTilt();
     initEmailCopy();
     initStudio();
+    initLightbox();
 
     var page = document.body.getAttribute("data-page");
     window.addEventListener("resize", function () {

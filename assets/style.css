@@ -3184,3 +3184,313 @@ html.vt-reader::view-transition-new(root) {
     animation-duration: 0.001ms;
   }
 }
+
+/* ==========================================================================
+   Tags, related posts, lightbox, comments (2차 성장 패키지)
+   ========================================================================== */
+
+/* 태그 필터 — 검색창 아래 가로 칩 줄 */
+.tag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -6px 0 20px;
+}
+
+.tag-bar[hidden] {
+  display: none;
+}
+
+.tag-chip {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease,
+    transform 0.2s var(--ease-out);
+}
+
+.tag-chip:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.tag-chip[aria-pressed="true"] {
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
+  background: var(--accent-soft);
+}
+
+.tag-chip[aria-pressed="true"]:hover {
+  color: var(--accent-text);
+}
+
+/* 관련 글 — 글 하단·시트 하단에서 이어 읽기 */
+.related {
+  margin-top: 34px;
+}
+
+.related[hidden] {
+  display: none;
+}
+
+.related-heading {
+  margin: 0 0 14px;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+  gap: 12px;
+}
+
+.related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  color: var(--text);
+  transition: border-color 0.22s ease, box-shadow 0.28s ease,
+    transform 0.28s var(--ease-out);
+}
+
+.related-card:hover {
+  text-decoration: none;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.related-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.related-date {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+}
+
+.related-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.related-card:hover .related-title {
+  color: var(--accent-text);
+}
+
+.related-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.related-tag {
+  color: var(--text-3);
+  font-size: 0.6875rem;
+}
+
+.related--reader {
+  margin-top: 28px;
+}
+
+.reader-foot .related-heading {
+  font-size: 0.6875rem;
+}
+
+/* 댓글 자리 — Giscus 설정이 끝난 글에서만 보인다 */
+.giscus-host {
+  margin: 30px 0 4px;
+}
+
+.giscus-host[hidden] {
+  display: none;
+}
+
+.giscus-host .giscus,
+.giscus-host .giscus-frame {
+  width: 100%;
+  border: 0;
+}
+
+.reading-shell {
+  max-width: var(--readw);
+  margin: 0 auto;
+}
+
+.reader-foot .giscus-host {
+  margin-top: 26px;
+}
+
+/* 이미지 라이트박스 */
+html.lightbox-open,
+html.lightbox-open body {
+  overflow: hidden;
+}
+
+.article img {
+  cursor: zoom-in;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 4vw, 56px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 11, 0.8);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+}
+
+.lightbox-figure {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: min(1180px, 100%);
+  max-height: 100%;
+  margin: 0;
+  opacity: 0;
+  transform: scale(0.965) translateY(6px);
+  transition: opacity 0.28s ease, transform 0.34s var(--ease-out);
+}
+
+.lightbox.is-open .lightbox-figure {
+  opacity: 1;
+  transform: none;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 78vh;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: var(--bg-elev);
+  box-shadow: 0 36px 90px -32px rgba(0, 0, 0, 0.75);
+}
+
+.lightbox-cap {
+  max-width: 62ch;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.lightbox-cap[hidden] {
+  display: none;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: clamp(12px, 3vw, 24px);
+  right: clamp(12px, 3vw, 24px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(18, 20, 23, 0.55);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.lightbox-close:hover {
+  background: rgba(18, 20, 23, 0.82);
+  transform: scale(1.05);
+}
+
+@media (max-width: 560px) {
+  .tag-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .tag-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tag-chip {
+    flex: none;
+  }
+
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lightbox-img {
+    max-height: 72vh;
+    border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox,
+  .lightbox-figure,
+  .related-card,
+  .tag-chip {
+    transition-duration: 0.001ms;
+    transform: none;
+  }
+}

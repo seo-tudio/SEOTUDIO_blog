@@ -16,12 +16,17 @@
 ```
 .
 ├── index.html                          # Home — 브랜드 소개 + 채널 허브 + Live Pulse 위젯 + 최근 글
-├── posts.html                          # Posts — 글 목록 + 카테고리 필터 (?cat=카테고리)
+├── posts.html                          # Posts — 글 목록 + 카테고리·태그 필터 (?cat= · ?tag=)
 ├── post.html                           # 글 읽기 화면 (?slug=글주소)
+├── robots.txt                          # 크롤러 안내 + sitemap 위치
+├── sitemap.xml                         # 검색엔진용 주소 목록
+├── rss.xml                             # RSS 2.0 피드
 ├── assets/
 │   ├── style.css                       # 디자인, 라이트/다크 테마, 반응형
 │   ├── app.js                          # 최근 글·글 목록 로딩, 마크다운 렌더러, 테마 토글
 │   └── favicon.svg
+├── scripts/
+│   └── gen-seo.py                      # posts.json → sitemap.xml · rss.xml
 ├── posts/
 │   ├── posts.json                      # 글 목록(메타데이터)
 │   └── 2026-12-03-hello-seotudio.md    # 첫 글
@@ -34,12 +39,15 @@
 | 페이지 | 역할 |
 | --- | --- |
 | `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, Live Pulse 위젯 스트립, 최신 글 2편 미리보기 |
-| `posts.html` (Posts) | 전체 글 그리드, `전체 · Engineering · AI · Projects · Log` 필터, 글 개수 |
-| `post.html` | 글 본문. 상단 `← 글 목록으로`는 `posts.html`로 돌아갑니다 |
+| `posts.html` (Posts) | 전체 글 그리드, `전체 · Engineering · AI · Projects · Log` 필터, 태그 필터 줄, 글 개수 |
+| `post.html` | 글 본문, 이미지 라이트박스, 이어서 읽기(관련 글), 댓글 자리. 상단 `← 글 목록으로`는 `posts.html`로 돌아갑니다 |
 
 필터는 주소에 남습니다. `posts.html?cat=AI`로 들어오면 AI 탭이 선택된 채로 열리고,
 탭을 누를 때마다 주소도 함께 바뀝니다. 아직 글이 없는 카테고리는 비어 있다는 안내가
 나옵니다.
+
+태그 필터는 `posts.json`의 `tags`에서 자동으로 만들어집니다. 카테고리·검색어와 겹쳐서
+걸리며(AND), 선택한 태그도 `?tag=방수`처럼 주소에 남습니다.
 
 ## 새 글 추가하기 (3단계)
 
@@ -115,10 +123,18 @@ posts/2026-12-10-robot-arm-gripper.md
 ### 3. 커밋하고 푸시하기
 
 ```bash
-git add posts/
+git add posts/ sitemap.xml rss.xml
 git commit -m "post: 로봇 암 그리퍼를 다시 설계한 이유"
 git push origin main
 ```
+
+`posts.json`에 글을 더했으면 `sitemap.xml`·`rss.xml`도 함께 맞춰 줍니다.
+
+```bash
+python3 scripts/gen-seo.py
+```
+
+빠뜨려도 사이트는 그대로 돌아가고, 검색엔진·피드에만 그 글이 늦게 잡힙니다.
 
 ## 로컬에서 미리보기
 
@@ -181,6 +197,54 @@ Posts 화면입니다.
 누르면 `localStorage`의 `seotudio-theme` 키에 저장되어 다음 방문에도 유지됩니다.
 저장된 값이 없으면 운영체제(OS)의 다크 모드 설정을 따릅니다.
 
+## 검색엔진·공유 (SEO)
+
+| 파일 | 내용 |
+| --- | --- |
+| `robots.txt` | 전체 허용 + `sitemap.xml` 위치 |
+| `sitemap.xml` | 홈, 글 목록, 각 글의 주소·`lastmod`·우선순위 |
+| `rss.xml` | RSS 2.0 피드 (제목·링크·날짜·요약) |
+
+세 파일 모두 `posts/posts.json`을 기준으로 만들어집니다. 손으로 고쳐도 되지만,
+글을 자주 올린다면 `python3 scripts/gen-seo.py`를 쓰는 편이 안전합니다.
+
+공유 카드(OG·Twitter Card) 메타태그는 세 HTML 파일의 `<head>`에 들어 있고,
+`post.html`은 글을 불러온 뒤 `document.title`·`og:title`·`og:url`·`link[rel=canonical]`을
+그 글 값으로 바꿉니다. 주소 기준은 `assets/app.js`의 `SITE_URL` 상수입니다.
+도메인을 바꾸면 이 값과 `robots.txt`·`scripts/gen-seo.py`의 `SITE_BASE`도 함께 바꿉니다.
+
+## 댓글 (Giscus)
+
+댓글은 GitHub Discussions를 저장소로 쓰는 Giscus입니다. `assets/app.js` 맨 위
+`GISCUS` 객체가 유일한 설정 지점입니다.
+
+```js
+var GISCUS = {
+  repo: "seo-tudio/SEOTUDIO_blog",
+  repoId: "R_kgDOWE-2Tw",   // GraphQL repository.id
+  category: "General",      // Discussions 카테고리 이름
+  categoryId: "DIC_...",    // GraphQL discussionCategories.id
+  termPrefix: "seotudio/posts/"
+};
+```
+
+- 글 하나가 토론 하나와 이어지도록 `mapping`은 `specific`, `term`은 `seotudio/posts/<slug>`를
+  씁니다. `post.html`과 목록의 시트 뷰어 어느 쪽에서 열어도 같은 토론으로 모입니다.
+- 라이트/다크를 바꾸면 떠 있는 iframe에 `postMessage`로 테마(`light` / `dark_dimmed`)를
+  다시 보냅니다.
+- `categoryId`가 비어 있으면 위젯을 아예 그리지 않습니다. 값은 추측해서 넣지 말고
+  실제 조회값만 넣으세요.
+
+준비 순서:
+
+1. 저장소 **Settings → General → Features → Discussions** 체크
+2. <https://github.com/apps/giscus> 에서 이 저장소에 앱 설치
+3. 카테고리 이름·ID 조회
+
+```bash
+gh api graphql -f query='query{repository(owner:"seo-tudio",name:"SEOTUDIO_blog"){id discussionCategories(first:20){nodes{id name}}}}'
+```
+
 ## 모션과 인터랙션
 
 빌드 도구 없이 CSS와 바닐라 JS로만 만든, 가볍고 조용한 모션입니다.
@@ -195,6 +259,8 @@ Posts 화면입니다.
 | Live Pulse · 숫자 | 화면에 들어올 때 0부터 목표값까지 부드럽게 카운트업 (Channels는 카드 수, Posts는 `posts.json`에서 계산) | `.pulse-count` · `initStats()` |
 | Live Pulse · 모드 | `집중 / 탐색` 세그먼트를 누르면 썸이 미끄러지고 문구가 바뀜 (`localStorage`에 저장) | `#vibe` · `initVibe()` |
 | Live Pulse · 응원 | 잎사귀 버튼을 누르면 그린 파티클이 터지고 횟수가 쌓임 (`localStorage`에 저장) | `.clap-btn` · `initClap()` · `burst()` |
+| 이미지 라이트박스 | 본문 이미지를 누르면 어두운 배경 위로 확대. `Esc`·X·배경 클릭으로 닫히고 `alt`가 캡션으로 붙음 | `.lightbox` · `initLightbox()` |
+| 이어서 읽기 | 태그가 겹치는 글을 앞세워 최대 3개. 시트 안에서 누르면 시트가 그대로 다음 글로 넘어감 | `.related` · `relatedPosts()` |
 
 - 운영체제에서 **동작 줄이기(prefers-reduced-motion)** 를 켠 방문자에게는 틸트·페이드·
   펄스가 모두 꺼지고 내용이 바로 보입니다.

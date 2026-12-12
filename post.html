@@ -9,6 +9,15 @@
   <meta name="theme-color" content="#0e1011" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="SEOTUDIO">
+  <meta property="og:title" content="글 — SEOTUDIO">
+  <meta property="og:description" content="SEOTUDIO의 글. 기계공학 설계, AI, 로봇, 프로젝트 기록.">
+  <meta property="og:url" content="https://seo-tudio.github.io/SEOTUDIO_blog/post.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="글 — SEOTUDIO">
+  <meta name="twitter:description" content="SEOTUDIO의 글. 기계공학 설계, AI, 로봇, 프로젝트 기록.">
+  <link rel="canonical" href="https://seo-tudio.github.io/SEOTUDIO_blog/post.html">
+  <link rel="alternate" type="application/rss+xml" title="SEOTUDIO RSS" href="rss.xml">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -83,11 +92,19 @@
         </aside>
       </div>
 
+      <div class="reading-shell">
+        <div class="giscus-host" id="post-comments" hidden></div>
+      </div>
+
       <div class="post-footer reveal">
         <div class="share-row">
           <span>이 글 공유하기</span>
           <button class="copy-btn" id="copy-link" type="button">링크 복사</button>
         </div>
+        <section class="related" id="post-related" hidden aria-labelledby="related-heading">
+          <h2 class="related-heading" id="related-heading">이어서 읽기</h2>
+          <div class="related-grid" id="related-grid"></div>
+        </section>
         <nav class="post-nav" id="post-nav" aria-label="이전 글과 다음 글"></nav>
         <a class="back-link post-footer-back" href="posts.html">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
