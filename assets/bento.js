@@ -184,11 +184,11 @@
     [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
   ];
   var FACES = [
-    { v: [4, 5, 6, 7], n: [0, 0, 1], tone: 0.07 },
+    { v: [4, 5, 6, 7], n: [0, 0, 1], tone: 0.09 },
     { v: [1, 0, 3, 2], n: [0, 0, -1], tone: 0.03 },
-    { v: [0, 4, 7, 3], n: [-1, 0, 0], tone: 0.1 },
-    { v: [5, 1, 2, 6], n: [1, 0, 0], tone: 0.08 },
-    { v: [3, 7, 6, 2], n: [0, 1, 0], tone: 0.17 },
+    { v: [0, 4, 7, 3], n: [-1, 0, 0], tone: 0.12 },
+    { v: [5, 1, 2, 6], n: [1, 0, 0], tone: 0.1 },
+    { v: [3, 7, 6, 2], n: [0, 1, 0], tone: 0.2 },
     { v: [0, 1, 5, 4], n: [0, -1, 0], tone: 0.04 }
   ];
   // vertex, vertex, neighbouring face, neighbouring face
@@ -341,7 +341,7 @@
     ctx.setLineDash([]);
 
     // O-ring groove: a dashed seam on the visible side walls
-    var sealY = BOX.hh * 0.72;
+    var sealY = BOX.hh * 0.62;
     var ss = 0.965;
     var w6 = BOX.hw * ss;
     var d6 = BOX.hd * ss;
@@ -829,6 +829,7 @@
 
   PipelineScene.prototype.layout = function () {
     var w = this.w;
+    this.layoutKey = w + "x" + this.h;
     var pad = Math.max(26, w * 0.06);
     var boxW = Math.max(52, Math.min(80, (w - pad * 2) / 4 - 10));
     var boxH = 38;
@@ -850,7 +851,7 @@
 
   PipelineScene.prototype.draw = function (t, dt) {
     if (!this.w || !this.h) return;
-    if (!this.nodes.length) this.layout();
+    if (!this.nodes.length || this.layoutKey !== this.w + "x" + this.h) this.layout();
     var ctx = this.ctx;
     var pal = this.pal;
     var w = this.w;
