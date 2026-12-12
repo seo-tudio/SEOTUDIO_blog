@@ -579,8 +579,8 @@
     var railY = 118;
     var jawTop = 66;
     var jawBottom = 120;
-    var hx = 25.5 + this.open * 28.5; // half the jaw spread
-    var linkLen = 58;
+    var hx = 22 + this.open * 32; // half the jaw spread
+    var linkLen = 60;
     var nutY = 72 - Math.sqrt(Math.max(16, linkLen * linkLen - hx * hx));
     var lift = contact * 4;
 
@@ -650,11 +650,11 @@
       ctx.stroke();
     });
 
-    // the part being picked up
-    var partTop = 74 - lift;
+    // the part being picked up, resting on a small stand
+    var partTop = 76 - lift;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(cx - 20, partTop, 40, 30, 5);
-    else ctx.rect(cx - 20, partTop, 40, 30);
+    if (ctx.roundRect) ctx.roundRect(cx - 17, partTop, 34, 28, 4);
+    else ctx.rect(cx - 17, partTop, 34, 28);
     ctx.fillStyle = rgba(pal.accent, pal.dark ? 0.2 : 0.14);
     ctx.fill();
     ctx.lineWidth = 1.2;
@@ -662,14 +662,21 @@
     ctx.stroke();
     if (contact > 0.25) {
       ctx.beginPath();
-      ctx.moveTo(cx - 11, partTop + 8);
-      ctx.lineTo(cx + 11, partTop + 8);
-      ctx.moveTo(cx - 11, partTop + 15);
-      ctx.lineTo(cx + 6, partTop + 15);
+      ctx.moveTo(cx - 9, partTop + 8);
+      ctx.lineTo(cx + 9, partTop + 8);
+      ctx.moveTo(cx - 9, partTop + 14);
+      ctx.lineTo(cx + 5, partTop + 14);
       ctx.lineWidth = 1;
       ctx.strokeStyle = rgba(pal.accent, 0.45);
       ctx.stroke();
     }
+
+    // stand under the part
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - 25, 108, 50, 5, 2.5);
+    else ctx.rect(cx - 25, 108, 50, 5);
+    ctx.fillStyle = rgba(pal.sunken, 1);
+    ctx.fill();
 
     // jaws
     [-1, 1].forEach(function (side) {
@@ -743,7 +750,7 @@
     ctx.textAlign = "right";
     ctx.fillText(this.force.toFixed(1) + " N", gx + gw, gy - 5);
 
-    var mm = Math.round((hx * 2 - 10) * 0.78);
+    var mm = Math.round((hx * 2 - 10) * 0.88);
     ctx.textAlign = "left";
     ctx.fillText("OPEN " + mm + " mm", gx, 14);
     if (this.pointer || this.holdUntil > 0) {
