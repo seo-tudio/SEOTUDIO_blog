@@ -1092,7 +1092,7 @@ class GripperPanel extends Panel {
       const cross = new THREE.Mesh(slabGeometry(1, 4.2, 4, 1.8), M.jaw);
       parent.add(cross);
 
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 9.4, 18), M.metal);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 9.4, 18), M.dark);
       pin.rotation.x = Math.PI / 2;
       parent.add(pin);
 
