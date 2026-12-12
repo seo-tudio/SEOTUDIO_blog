@@ -4,10 +4,11 @@
    01 enclosure  IPX7 housing, 96 × 64 × 34 mm
                  translucent PETG shell + lid, O-ring seam on the split line,
                  8 × M3 heads, USB-C plug, gauge window, and the boards inside.
-   02 gripper    asymmetric scissor-lift hybrid gripper
-                 four X links driven by a pulley wire lift the upper jaw down to
-                 a 3 mm paper gap; two 13° side pads carry the 5 kg head.
-                 The two loads take turns, so one small stage shows both.
+   02 gripper    two grippers, one wrist — side by side
+                 left:  a plain two-finger gripper, parallel fingers with a bent
+                        two-stage jaw, closing straight onto a round part.
+                 right: the asymmetric X-link (scissor) finger, wire-driven, that
+                        bows inward and curls under a block to hold it.
 
    Drag to turn (pointer + touch), press to work the gripper once. Both panels
    share one frame loop, stop off-screen and in a hidden tab, and paint a
@@ -93,6 +94,33 @@ function extrudeUp(shape, height) {
 function edgesOf(geo, material, threshold = 22) {
   const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo, threshold), material);
   return line;
+}
+
+/** Rounded rectangle in the XY plane, centred — the outline of every machined bar. */
+function slabGeometry(w, h, depth, radius = 1.4) {
+  const hw = w / 2;
+  const hh = h / 2;
+  const r = Math.min(radius, hw, hh);
+  const s = new THREE.Shape();
+  s.moveTo(-hw + r, -hh);
+  s.lineTo(hw - r, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  s.lineTo(hw, hh - r);
+  s.quadraticCurveTo(hw, hh, hw - r, hh);
+  s.lineTo(-hw + r, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  s.lineTo(-hw, -hh + r);
+  s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: Math.min(0.3, depth / 4),
+    bevelSize: 0.26,
+    bevelSegments: 2,
+    curveSegments: 6
+  });
+  geo.translate(0, 0, -depth / 2);
+  return geo;
 }
 
 /** Closed loop of points around a rounded rectangle, for the O-ring. */
@@ -849,40 +877,47 @@ class EnclosurePanel extends Panel {
 
 /* ---------------------------------------------------------- 02 gripper --- */
 
-const G = {
-  // 왼쪽 — 가위승강기
-  baseY: 10.4,      // 하부 핀 높이
-  link: 58,         // 링크 길이
-  plane: 5.5,       // 두 링크 평면의 간격 절반
-  riseMin: 28,      // 접혔을 때 (용지 3 mm 위)
-  riseMax: 44,      // 펴졌을 때
-  hang: 28.1,       // 상부 핀 → 누름판 밑면
-  paperTop: 7.3,
-  // 오른쪽 — 2핑거·13° 사이드 그리퍼
-  travel: 4.6       // 죠 개폐 거리
+/*
+   02 카드는 "같은 손목, 다른 두 손가락"의 비교다.
+   왼쪽  — 누구나 아는 2핑거 그리퍼. 평행하게 내려온 두 손가락 끝이 안쪽으로 꺾여
+            원통 부품을 곧게 물고, 물면 부품이 살짝 들린다.
+   오른쪽 — 비대칭 X자 링크가 이어진 가위형 손가락. 와이어를 당기면 마디가 한쪽으로
+            활처럼 굽어 내려와, 고정 죠와 함께 얇은 판을 눌러 쥔다.
+*/
+
+const GRIP = {
+  std: {
+    fingerX: 10.6,   // 닫혔을 때 손가락 중심
+    openX: 5.2,      // 열릴 때 바깥으로 미는 거리
+    knuckleY: 22.5,
+    distal: 6.6,
+    distalDeg: 30
+  },
+  link: {
+    rootX: 10,
+    rootY: 35.5,
+    segLen: 4.8,
+    segs: 6,
+    bend: [0, 0, 0, 8, 14, 18]  // 관절마다 더해지는 굽힘(도)
+  }
 };
 
 class GripperPanel extends Panel {
   constructor(canvas) {
-    super(canvas, { fov: 25, focus: 0.94, pad: 1 });
+    super(canvas, { fov: 25, focus: 0.95, pad: 1 });
     this.host = canvas.closest(".bento-stage") || canvas;
-    this.view.set(0.18, 0.24, 0.95).normalize();
-    this.stateEl = document.getElementById("gripper-state");
-    this.gapEl = document.getElementById("lift-gap");
-    this.forceEl = document.getElementById("grip-force");
+    this.view.set(0.14, 0.22, 0.96).normalize();
 
-    this.yaw = -0.05;
+    this.yaw = -0.04;
     this.pitch = 0.02;
     this.aimYaw = this.yaw;
     this.aimPitch = this.pitch;
     this.dragging = false;
     this.lastTouch = -1e9;
 
-    this.lift = REDUCE.matches ? 0 : 1;  // 0 → 용지 3 mm 위로 눌림, 1 → 들림
-    this.grip = REDUCE.matches ? 1 : 0;  // 0 → 열림, 1 → 13° 패드로 물림
+    this.grip = REDUCE.matches ? 1 : 0;
     this.manualUntil = 0;
     this.startedAt = -1;
-    this.lastText = "";
 
     this.build();
     this.applyTheme();
@@ -891,272 +926,277 @@ class GripperPanel extends Panel {
 
   build() {
     const g = this.model;
-    const Z = G;
-
-    this.mats = {
-      body: new THREE.MeshStandardMaterial({ metalness: 0.18, roughness: 0.58 }),
-      metal: new THREE.MeshStandardMaterial({ metalness: 0.82, roughness: 0.28 }),
+    const M = (this.mats = {
+      body: new THREE.MeshStandardMaterial({ metalness: 0.18, roughness: 0.56 }),
+      metal: new THREE.MeshStandardMaterial({ metalness: 0.84, roughness: 0.26 }),
       dark: new THREE.MeshStandardMaterial({ metalness: 0.3, roughness: 0.6 }),
-      link: new THREE.MeshStandardMaterial({ metalness: 0.52, roughness: 0.32 }),
-      jaw: new THREE.MeshStandardMaterial({ metalness: 0.34, roughness: 0.44 }),
-      pad: new THREE.MeshStandardMaterial({ metalness: 0.04, roughness: 0.74 }),
-      paper: new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.92 }),
-      rubber: new THREE.MeshStandardMaterial({ metalness: 0.08, roughness: 0.78 }),
-      edge: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 }),
-      wire: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.8 })
+      link: new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.34 }),
+      jaw: new THREE.MeshStandardMaterial({ metalness: 0.36, roughness: 0.42 }),
+      part: new THREE.MeshStandardMaterial({ metalness: 0.72, roughness: 0.3 }),
+      accent: new THREE.MeshStandardMaterial({ metalness: 0.24, roughness: 0.5 }),
+      pad: new THREE.MeshStandardMaterial({ metalness: 0.04, roughness: 0.76 }),
+      sheet: new THREE.MeshStandardMaterial({ metalness: 0.1, roughness: 0.66 }),
+      rubber: new THREE.MeshStandardMaterial({ metalness: 0.06, roughness: 0.82 }),
+      edge: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.45 }),
+      wire: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.85 })
+    });
+
+    const at = (mesh, x, y, z) => {
+      mesh.position.set(x, y, z);
+      return mesh;
     };
 
-    /* ================= 왼쪽: 가위승강기 ================= */
+    /* ================= 공통: 손목 플랜지 + 손바닥 ================= */
+    const wrist = (parent) => {
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 12.2, 2.6, 44), M.metal);
+      parent.add(at(flange, 0, 53, 0));
+      for (let i = 0; i < 6; i += 1) {
+        const a = (i / 6) * Math.PI * 2 + 0.26;
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.9, 12), M.dark);
+        parent.add(at(bolt, Math.cos(a) * 9.1, 54.6, Math.sin(a) * 9.1));
+      }
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(9, 9.4, 7, 40), M.body);
+      parent.add(at(neck, 0, 48.2, 0));
+      const palmGeo = slabGeometry(33, 9, 21, 3.2);
+      const palm = new THREE.Mesh(palmGeo, M.body);
+      parent.add(at(palm, 0, 40.5, 0));
+      parent.add(at(edgesOf(palmGeo, M.edge, 40), 0, 40.5, 0));
+    };
+
+    /* ================= 왼쪽: 표준 2핑거 그리퍼 ================= */
     const L = new THREE.Group();
-    L.position.x = -31;
+    L.position.x = -32;
     g.add(L);
 
-    // 검은 스테이지 위 흰 용지 — 눌림 동작이 대비로 읽히게
-    const plinthGeo = extrudeUp(planShape(54, 38, 3), 7);
-    const plinth = new THREE.Mesh(plinthGeo, this.mats.rubber);
-    L.add(plinth);
-    L.add(edgesOf(plinthGeo, this.mats.edge, 26));
+    const plinthGeo = extrudeUp(planShape(50, 38, 5), 4);
+    L.add(new THREE.Mesh(plinthGeo, M.rubber));
+    L.add(edgesOf(plinthGeo, M.edge, 26));
 
-    const paperGeo = new THREE.BoxGeometry(44, 0.3, 24);
-    const paper = new THREE.Mesh(paperGeo, this.mats.paper);
-    paper.position.set(0, 7.15, 6);
-    L.add(paper);
-    const paperEdges = edgesOf(paperGeo, this.mats.edge, 30);
-    paperEdges.position.copy(paper.position);
-    L.add(paperEdges);
-    for (let i = 0; i < 3; i += 1) {
-      const rule = new THREE.Mesh(new THREE.BoxGeometry(30, 0.08, 0.5), this.mats.dark);
-      rule.position.set(0, 7.33, 0 + i * 5);
-      L.add(rule);
-    }
+    // 집히는 부품: 원통 + 초록 링 + 캡
+    this.part = new THREE.Group();
+    this.part.position.set(0, 4, 0);
+    L.add(this.part);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 21, 40), M.part);
+    this.part.add(at(barrel, 0, 10.5, 0));
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(5.55, 5.55, 2.4, 40), M.accent);
+    this.part.add(at(ring, 0, 17.3, 0));
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 2.2, 32), M.dark);
+    this.part.add(at(cap, 0, 22.1, 0));
+    const capRing = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.32, 8, 30), M.metal);
+    capRing.rotation.x = Math.PI / 2;
+    this.part.add(at(capRing, 0, 23.2, 0));
 
-    // 하부 레일 (핀이 미끄러지는 홈)
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(50, 3.4, 14), this.mats.body);
-    rail.position.set(0, 8.7, -11);
-    L.add(rail);
-    for (const s of [-1, 1]) {
-      const slot = new THREE.Mesh(new THREE.BoxGeometry(44, 0.6, 2.2), this.mats.metal);
-      slot.position.set(0, 10.45, -11 + s * 4.6);
-      L.add(slot);
-    }
+    wrist(L);
 
-    // X자 링크 4개 + 핀
-    this.links = [];
-    this.pins = [];
-    const linkGeo = new THREE.BoxGeometry(Z.link, 7, 3.4);
-    const pinGeo = new THREE.CylinderGeometry(2.9, 2.9, 6.4, 14);
-    for (const pz of [-Z.plane, Z.plane]) {
-      for (const sign of [-1, 1]) {
-        const link = new THREE.Mesh(linkGeo, this.mats.link);
-        link.position.z = -11 + pz;
-        L.add(link);
-        this.links.push({ mesh: link, sign, z: -11 + pz });
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(29, 2.4, 15), M.dark);
+    L.add(at(rail, 0, 34, 0));
+
+    this.std = [];
+    for (const k of [-1, 1]) {
+      const finger = new THREE.Group();
+      L.add(finger);
+
+      const carriage = new THREE.Mesh(new THREE.BoxGeometry(9.4, 4.6, 14.4), M.dark);
+      finger.add(at(carriage, 0, 31.4, 0));
+
+      const proxGeo = slabGeometry(6.6, GRIP.std.knuckleY - 12, 13, 2.6);
+      const proxY = GRIP.std.knuckleY + (GRIP.std.knuckleY - 12) / 2;
+      const prox = new THREE.Mesh(proxGeo, M.jaw);
+      finger.add(at(prox, 0, proxY, 0));
+      finger.add(at(edgesOf(proxGeo, M.edge, 42), 0, proxY, 0));
+
+      const proxPad = new THREE.Mesh(new THREE.BoxGeometry(2, 6.4, 9.6), M.pad);
+      finger.add(at(proxPad, -k * 4.3, proxY, 0));
+
+      const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 14.8, 18), M.dark);
+      knuckle.rotation.x = Math.PI / 2;
+      finger.add(at(knuckle, 0, GRIP.std.knuckleY, 0));
+      for (const z of [-7.6, 7.6]) {
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.8, 14), M.metal);
+        hub.rotation.x = Math.PI / 2;
+        finger.add(at(hub, 0, GRIP.std.knuckleY, z));
       }
-      for (const side of [-1, 1]) {
-        for (const end of [0, 1]) {
-          const pin = new THREE.Mesh(pinGeo, this.mats.metal);
-          pin.rotation.x = Math.PI / 2;
-          pin.position.z = -11 + pz;
-          L.add(pin);
-          this.pins.push({ mesh: pin, z: -11 + pz, side, end });
-        }
-      }
+
+      const distal = new THREE.Group();
+      distal.position.y = GRIP.std.knuckleY;
+      distal.rotation.z = -k * THREE.MathUtils.degToRad(GRIP.std.distalDeg);
+      finger.add(distal);
+
+      const dGeo = slabGeometry(5.4, GRIP.std.distal, 10.6, 2.4);
+      distal.add(at(new THREE.Mesh(dGeo, M.jaw), 0, -GRIP.std.distal / 2, 0));
+      distal.add(at(edgesOf(dGeo, M.edge, 42), 0, -GRIP.std.distal / 2, 0));
+
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.8, 9.2), M.pad);
+      distal.add(at(tip, 0, -GRIP.std.distal + 0.5, 0));
+
+      this.std.push({ k, group: finger });
     }
 
-    // 중앙 조인트 축
-    const joint = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 14, 16), this.mats.metal);
-    joint.rotation.x = Math.PI / 2;
-    joint.position.z = -11;
-    L.add(joint);
-    this.joint = joint;
-
-    // 도르래 · 와이어 · 복귀 스프링
-    const pulley = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.4, 4.4, 22), this.mats.dark);
-    pulley.rotation.x = Math.PI / 2;
-    pulley.position.set(-18, 15, -16);
-    L.add(pulley);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 5.2, 14), this.mats.metal);
-    hub.rotation.x = Math.PI / 2;
-    hub.position.copy(pulley.position);
-    L.add(hub);
-
-    const wireGeo = new THREE.BufferGeometry();
-    wireGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3));
-    this.wire = new THREE.Line(wireGeo, this.mats.wire);
-    L.add(this.wire);
-
-    const springGeo = helixGeometry(2.6, 12, 6, 0.55);
-    this.spring = new THREE.Mesh(springGeo, this.mats.metal);
-    this.spring.position.set(16, Z.baseY, -16);
-    L.add(this.spring);
-
-    // 상판 + 캔틸레버 누름 헤드
-    this.carriage = new THREE.Group();
-    L.add(this.carriage);
-    const beamGeo = new THREE.BoxGeometry(48, 4.4, 12);
-    const beam = new THREE.Mesh(beamGeo, this.mats.jaw);
-    beam.position.set(0, 2.2, -9);
-    this.carriage.add(beam);
-    const beamEdges = edgesOf(beamGeo, this.mats.edge, 30);
-    beamEdges.position.copy(beam.position);
-    this.carriage.add(beamEdges);
-    for (const s of [-1, 1]) {
-      const gusset = new THREE.Mesh(new THREE.BoxGeometry(4, 7, 11), this.mats.jaw);
-      gusset.position.set(s * 20, -2.8, -7);
-      this.carriage.add(gusset);
-    }
-
-    this.head = new THREE.Group();
-    this.carriage.add(this.head);
-    this.bracket = new THREE.Mesh(new THREE.BoxGeometry(10, 1, 8), this.mats.jaw);
-    this.head.add(this.bracket);
-    const rib = new THREE.Mesh(new THREE.BoxGeometry(5, 1, 12), this.mats.metal);
-    rib.rotation.x = -0.62;
-    this.rib = rib;
-    this.head.add(rib);
-
-    const plateGeo = new THREE.BoxGeometry(28, 3, 16);
-    const plate = new THREE.Mesh(plateGeo, this.mats.jaw);
-    plate.position.set(0, -1.5, 0);
-    this.head.add(plate);
-    const plateEdges = edgesOf(plateGeo, this.mats.edge, 30);
-    plateEdges.position.copy(plate.position);
-    this.head.add(plateEdges);
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(24, 1.2, 13), this.mats.pad);
-    pad.position.set(0, -3.6, 0);
-    this.head.add(pad);
-
-    // 헤드가 내려올 때 용지에 드리우는 그림자
-    this.headShadow = contactShadow(30, 22, 0.3);
-    this.headShadow.position.set(0, 7.36, 6);
-    L.add(this.headShadow);
-
-    /* ================= 오른쪽: 2핑거 사이드 그리퍼 ================= */
+    /* ================= 오른쪽: 비대칭 X자 링크 그리퍼 ================= */
     const R = new THREE.Group();
-    R.position.x = 31;
-    R.rotation.y = -0.22;
+    R.position.x = 32;
     g.add(R);
 
-    // 얇은 받침판
-    const baseGeo = extrudeUp(planShape(60, 26, 3), 2.4);
-    const base = new THREE.Mesh(baseGeo, this.mats.rubber);
-    R.add(base);
-    R.add(edgesOf(baseGeo, this.mats.edge, 26));
+    R.add(new THREE.Mesh(extrudeUp(planShape(50, 38, 5), 3.2), M.rubber));
 
-    // 5 kg 아령은 눕혀 두고, 두 죠가 가운데 봉을 위에서 집는다
-    this.dumbbell = new THREE.Group();
-    R.add(this.dumbbell);
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 40, 20), this.mats.metal);
-    bar.rotation.z = Math.PI / 2;
-    bar.position.y = 11.4;
-    this.dumbbell.add(bar);
-    for (const x of [-17, 17]) {
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 7, 28), this.mats.rubber);
-      disc.rotation.z = Math.PI / 2;
-      disc.position.set(x, 11.4, 0);
-      this.dumbbell.add(disc);
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 7.8, 22), this.mats.metal);
-      hub.rotation.z = Math.PI / 2;
-      hub.position.set(x, 11.4, 0);
-      this.dumbbell.add(hub);
-    }
+    // 판을 받쳐 둔 지그
+    const jig = new THREE.Mesh(new THREE.BoxGeometry(16, 5.6, 14), M.dark);
+    R.add(at(jig, -8, 6.8, 0));
 
-    // 손바닥 판 — 두 죠가 여기서 내려온다
-    const palmGeo = new THREE.BoxGeometry(26, 4, 16);
-    const palm = new THREE.Mesh(palmGeo, this.mats.metal);
-    palm.position.set(0, 34, 0);
-    R.add(palm);
-    const palmEdges = edgesOf(palmGeo, this.mats.edge, 30);
-    palmEdges.position.copy(palm.position);
-    R.add(palmEdges);
+    // 눌려 쥐이는 얇은 판
+    this.sheet = new THREE.Mesh(new THREE.BoxGeometry(30, 0.8, 20), M.sheet);
+    this.sheet.position.set(-9, 10, 0);
+    R.add(this.sheet);
+    const sheetEdge = edgesOf(new THREE.BoxGeometry(30, 0.8, 20), M.edge, 40);
+    sheetEdge.position.copy(this.sheet.position);
+    R.add(sheetEdge);
 
-    // 손목 몸체 (얇게 — 두꺼운 박스로 보이지 않게)
-    const bodyGeo = new THREE.BoxGeometry(18, 12, 18);
-    const body = new THREE.Mesh(bodyGeo, this.mats.rubber);
-    body.position.set(0, 42, -1);
-    R.add(body);
-    const bodyEdges = edgesOf(bodyGeo, this.mats.edge, 30);
-    bodyEdges.position.copy(body.position);
-    R.add(bodyEdges);
-    const shoulder = new THREE.Mesh(new THREE.BoxGeometry(22, 4, 20), this.mats.jaw);
-    shoulder.position.set(0, 48, -1);
-    R.add(shoulder);
-    const flange = new THREE.Mesh(new THREE.BoxGeometry(28, 3, 22), this.mats.metal);
-    flange.position.set(0, 51.5, -1);
-    R.add(flange);
+    wrist(R);
 
-    // 웜 · 헬리컬 기어
-    const gear = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 4.4, 26), this.mats.metal);
-    gear.rotation.x = Math.PI / 2;
-    gear.position.set(0, 42, -12);
-    R.add(gear);
-    const teeth = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 3.4, 2), this.mats.metal, 14);
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < 14; i += 1) {
-      const a = (i / 14) * Math.PI * 2;
-      dummy.position.set(Math.cos(a) * 5.6, 42 + Math.sin(a) * 5.6, -12);
-      dummy.rotation.set(0, 0, a + 0.22);
-      dummy.updateMatrix();
-      teeth.setMatrixAt(i, dummy.matrix);
-    }
-    R.add(teeth);
-    const worm = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 11, 14), this.mats.metal);
-    worm.rotation.z = Math.PI / 2;
-    worm.position.set(0, 46, -9.5);
-    R.add(worm);
-    const wormThread = new THREE.Mesh(helixGeometry(2.8, 9, 5, 0.45), this.mats.dark);
-    wormThread.rotation.z = Math.PI / 2;
-    wormThread.position.set(-4.5, 46, -9.5);
-    R.add(wormThread);
+    const root = new THREE.Mesh(new THREE.BoxGeometry(26, 4, 12), M.dark);
+    R.add(at(root, 0, 35, 0));
 
-    // 배선
-    const loomPts = [
-      new THREE.Vector3(8, 49, -8),
-      new THREE.Vector3(13, 54, -12),
-      new THREE.Vector3(10, 58, -15)
-    ];
-    R.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loomPts), 24, 0.8, 6, false), this.mats.dark));
+    // 고정 죠 — 링크 손가락과 마주 보는 짧은 쪽
+    this.anvil = new THREE.Group();
+    R.add(this.anvil);
+    const anvilGeo = slabGeometry(5.6, 23, 12, 2.4);
+    this.anvil.add(at(new THREE.Mesh(anvilGeo, M.jaw), -10, 23.5, 0));
+    this.anvil.add(at(edgesOf(anvilGeo, M.edge, 42), -10, 23.5, 0));
+    const anvilPad = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2, 9.4), M.pad);
+    this.anvil.add(at(anvilPad, -10, 11.5, 0));
 
-    // 두 죠가 달린 캐리지
-    const carriage = new THREE.Mesh(new THREE.BoxGeometry(21, 3.4, 14), this.mats.dark);
-    carriage.position.set(0, 32.3, 0);
-    R.add(carriage);
+    // 와이어를 감는 드럼
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 5.4, 24), M.metal);
+    drum.rotation.x = Math.PI / 2;
+    R.add(at(drum, 0, 43, 8.4));
+    const drumHub = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 6, 14), M.dark);
+    drumHub.rotation.x = Math.PI / 2;
+    R.add(at(drumHub, 0, 43, 8.4));
 
-    // 두 죠: 세로 핑거 + 13° 패드가 봉을 양쪽에서 문다
-    this.jaws = [];
-    for (const k of [-1, 1]) {
-      const jaw = new THREE.Group();
-      R.add(jaw);
+    this.chain = this.buildChain(R, 1);
 
-      const finger = new THREE.Mesh(new THREE.BoxGeometry(6, 28, 13), this.mats.jaw);
-      finger.position.set(k * 8, 20, 0);
-      jaw.add(finger);
-      const fingerEdges = edgesOf(new THREE.BoxGeometry(6, 28, 13), this.mats.edge, 30);
-      fingerEdges.position.copy(finger.position);
-      jaw.add(fingerEdges);
-
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(5, 15, 11), this.mats.pad);
-      pad.position.set(k * 5.6, 19, 0);
-      pad.rotation.z = k * THREE.MathUtils.degToRad(-13);
-      jaw.add(pad);
-
-      const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 14, 12), this.mats.metal);
-      knuckle.rotation.x = Math.PI / 2;
-      knuckle.position.set(k * 8, 33, 0);
-      jaw.add(knuckle);
-
-      this.jaws.push({ group: jaw, k });
-    }
-
-    /* ---------- 바닥 그림자 */
-    this.shadow = contactShadow(180, 120, 0.46);
-    this.shadow.position.y = -0.8;
+    /* ---------- 그림자 ---------- */
+    this.shadow = contactShadow(118, 92, 0.4);
+    this.shadow.position.y = -0.6;
     g.add(this.shadow);
 
     this.bounds.set(
-      new THREE.Vector3(-60, -3, -22),
-      new THREE.Vector3(54, 62, 20)
+      new THREE.Vector3(-60, -2, -20),
+      new THREE.Vector3(60, 57, 22)
     );
+  }
+
+  /** 비대칭 X자 링크 여섯 마디가 이어진 손가락 하나. */
+  buildChain(parent, sign) {
+    const C = GRIP.link;
+    const M = this.mats;
+    const chain = { sign, mods: [] };
+
+    for (let i = 0; i < C.segs; i += 1) {
+      const spine = new THREE.Mesh(slabGeometry(C.segLen + 2.6, 3, 6.4, 1.5), M.link);
+      parent.add(spine);
+
+      // 교차하는 짧은 링크는 길이가 마디마다 달라 x로 늘려 쓴다
+      const cross = new THREE.Mesh(slabGeometry(1, 2.4, 4.4, 1.1), M.link);
+      parent.add(cross);
+
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 7.6, 14), M.metal);
+      pin.rotation.x = Math.PI / 2;
+      parent.add(pin);
+
+      const mod = { spine, cross, pin };
+      if (i === C.segs - 2) {
+        const pad = new THREE.Mesh(slabGeometry(5.2, 1.6, 8.4, 0.8), M.pad);
+        parent.add(pad);
+        mod.pad = pad;
+      }
+      if (i === C.segs - 1) {
+        const tip = new THREE.Mesh(slabGeometry(4.8, 2.6, 7.4, 1.3), M.pad);
+        parent.add(tip);
+        mod.tip = tip;
+      }
+      chain.mods.push(mod);
+    }
+
+    const wireGeo = new THREE.BufferGeometry();
+    wireGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(36), 3));
+    const wire = new THREE.Line(wireGeo, this.mats.wire);
+    parent.add(wire);
+    chain.wire = wire;
+
+    return chain;
+  }
+
+  /** 이번 프레임의 굽힘(grip 0~1)만큼 마디를 접어 다시 세운다. */
+  updateChain(chain, bend) {
+    const C = GRIP.link;
+    const sign = chain.sign;
+    let x = sign * C.rootX;
+    let y = C.rootY;
+    let acc = 0;
+    const joints = [{ x, y }];
+    const normals = [null];
+
+    for (let i = 0; i < C.segs; i += 1) {
+      acc += C.bend[i] * bend;
+      const a = -Math.PI / 2 - sign * THREE.MathUtils.degToRad(acc);
+      const nx = x + Math.cos(a) * C.segLen;
+      const ny = y + Math.sin(a) * C.segLen;
+      const mod = chain.mods[i];
+
+      mod.spine.position.set((x + nx) / 2, (y + ny) / 2, 0);
+      mod.spine.rotation.z = a;
+
+      // 마디마다 짧은 링크가 반대쪽으로 비껴 걸려 X자로 교차한다
+      const dx = nx - x;
+      const dy = ny - y;
+      const len = Math.hypot(dx, dy) || 1;
+      const px = -dy / len;
+      const py = dx / len;
+      const side = i % 2 === 0 ? 1 : -1;
+      const ax = x + px * 2.1 * side;
+      const ay = y + py * 2.1 * side;
+      const bx = nx - px * 1.4 * side;
+      const by = ny - py * 1.4 * side;
+      mod.cross.position.set((ax + bx) / 2, (ay + by) / 2, 0);
+      mod.cross.rotation.z = Math.atan2(by - ay, bx - ax);
+      mod.cross.scale.x = Math.hypot(bx - ax, by - ay) || 1;
+
+      mod.pin.position.set(x, y, 0);
+
+      // 판 쪽(안쪽)으로만 패드를 붙인다
+      const inw = px * sign < 0 ? 1 : -1;
+      if (mod.pad) {
+        mod.pad.position.set((x + nx) / 2 + px * inw * 2.2, (y + ny) / 2 + py * inw * 2.2, 0);
+        mod.pad.rotation.z = a;
+      }
+      if (mod.tip) {
+        mod.tip.position.set(nx + Math.cos(a) * 1.4, ny + Math.sin(a) * 1.4, 0);
+        mod.tip.rotation.z = a;
+      }
+
+      x = nx;
+      y = ny;
+      joints.push({ x, y });
+      normals.push({ x: -px * inw, y: -py * inw });
+    }
+
+    // 와이어: 드럼에서 마디 바깥 모서리를 타고 손끝까지
+    const pos = chain.wire.geometry.attributes.position;
+    let n = 0;
+    const put = (px, py, pz) => {
+      pos.setXYZ(n, px, py, pz);
+      n += 1;
+    };
+    put(sign * 1.4, 43, 8.8);
+    put(sign * 5.6, 38, 6.4);
+    for (let i = 1; i < joints.length; i += 1) {
+      const nrm = normals[i] || normals[i - 1];
+      put(joints[i].x + nrm.x * 2.9, joints[i].y + nrm.y * 2.9, 3.4);
+    }
+    put(joints[joints.length - 1].x, joints[joints.length - 1].y, 3.4);
+    pos.needsUpdate = true;
+    chain.wire.geometry.setDrawRange(0, n);
   }
 
   applyTheme() {
@@ -1167,20 +1207,22 @@ class GripperPanel extends Panel {
 
     mat.body.color.copy(tone(0x3a444a, 0xdfe6df));
     mat.metal.color.copy(tone(0x9dabaf, 0xaebbb6));
-    mat.dark.color.copy(tone(0x1b2124, 0x9dada5));
+    mat.dark.color.copy(tone(0x1b2124, 0x8d9b94));
     mat.link.color.copy(tone(0x4ade80, 0x2f9e63));
     mat.link.emissive.copy(pal.accent).multiplyScalar(flip ? 0.22 : 0.05);
     mat.jaw.color.copy(tone(0x8d9c9f, 0xc3cfc9));
-    mat.pad.color.copy(pal.accent).lerp(tone(0x2a3236, 0xffffff), flip ? 0.12 : 0.22);
-    mat.paper.color.copy(tone(0xd8e0dc, 0xffffff));
+    mat.part.color.copy(tone(0x8ea6a6, 0xd7e0da));
+    mat.accent.color.copy(pal.accent).lerp(tone(0x2a3236, 0xffffff), flip ? 0.1 : 0.24);
+    mat.accent.emissive.copy(pal.accent).multiplyScalar(flip ? 0.16 : 0.03);
+    mat.pad.color.copy(pal.accent).lerp(tone(0x2a3236, 0xffffff), flip ? 0.14 : 0.26);
+    mat.sheet.color.copy(tone(0xd8e0dc, 0xffffff));
     mat.rubber.color.copy(tone(0x232a2d, 0x39424a));
     mat.wire.color.copy(pal.text3);
     mat.edge.color.copy(pal.text3);
-    mat.edge.opacity = flip ? 0.55 : 0.42;
+    mat.edge.opacity = flip ? 0.5 : 0.4;
 
     this.shadow.material.color.copy(pal.text);
-    this.shadow.material.opacity = flip ? 0.5 : 0.2;
-    this.headShadow.material.color.copy(pal.text);
+    this.shadow.material.opacity = flip ? 0.5 : 0.22;
 
     this.ambient.intensity = flip ? 0.5 : 0.72;
     this.key.intensity = flip ? 3 : 2.5;
@@ -1232,115 +1274,66 @@ class GripperPanel extends Panel {
 
     host.addEventListener("click", () => {
       if (travel > 8) return;
-      this.manualUntil = performance.now() + 2400;
+      this.manualUntil = performance.now() + 2600;
       wake();
     });
   }
 
-  /** 두 메커니즘을 한 호흡으로: 눌렀다 물고, 놓고, 다시 든다. */
-  targets(now) {
-    if (now < this.manualUntil) return { lift: 0, grip: 1 };
+  /** 열고 → 물고 → 잠시 쥐고 → 놓는 한 호흡. */
+  target(now) {
+    if (now < this.manualUntil) return 1;
     if (this.startedAt < 0) this.startedAt = now;
 
     const phases = [
-      { dur: 1500, lift: 1, grip: 0 },
-      { dur: 1400, lift: 0, grip: 0 },
-      { dur: 900, lift: 0, grip: 1 },
-      { dur: 1900, lift: 0, grip: 1 },
-      { dur: 900, lift: 0, grip: 0 },
-      { dur: 1200, lift: 1, grip: 0 },
-      { dur: 1200, lift: 1, grip: 0 }
+      { dur: 1500, grip: 0 },
+      { dur: 1300, grip: 1 },
+      { dur: 1700, grip: 1 },
+      { dur: 1300, grip: 0 }
     ];
-    let t = (now - this.startedAt) % phases.reduce((sum, p) => sum + p.dur, 0);
+    const total = phases.reduce((sum, p) => sum + p.dur, 0);
+    let t = (now - this.startedAt) % total;
     for (let i = 0; i < phases.length; i += 1) {
       const phase = phases[i];
       if (t < phase.dur) {
         const prev = phases[(i - 1 + phases.length) % phases.length];
         const k = smooth(t / Math.min(phase.dur, 900));
-        return {
-          lift: prev.lift + (phase.lift - prev.lift) * k,
-          grip: prev.grip + (phase.grip - prev.grip) * k
-        };
+        return prev.grip + (phase.grip - prev.grip) * k;
       }
       t -= phase.dur;
     }
-    return { lift: 1, grip: 0 };
+    return 0;
   }
 
   frame(now, dt) {
     if (this.startedAt < 0) this.startedAt = now;
-    const target = REDUCE.matches
-      ? { lift: this.lift, grip: this.grip }
-      : this.targets(now);
+    const goal = REDUCE.matches ? 1 : this.target(now);
+    this.grip += (goal - this.grip) * (REDUCE.matches ? 1 : damp(dt, 120));
 
-    const ease = REDUCE.matches ? 1 : damp(dt, 150);
-    this.lift += (target.lift - this.lift) * ease;
-    this.grip += (target.grip - this.grip) * (REDUCE.matches ? 1 : damp(dt, 110));
+    const g = this.grip;
+    const lift = smooth((g - 0.55) / 0.45);
 
-    /* ---- 왼쪽: 가위 링크 */
-    const rise = G.riseMin + (G.riseMax - G.riseMin) * this.lift;
-    const pinY = G.baseY + rise;
-    const halfSpan = Math.sqrt(Math.max(36, G.link * G.link - rise * rise)) / 2;
-    const angle = Math.atan2(rise, halfSpan * 2);
-
-    for (const link of this.links) {
-      link.mesh.position.set(0, G.baseY + rise / 2, link.z);
-      link.mesh.rotation.z = link.sign * angle;
+    /* ---- 왼쪽: 두 죠가 나란히 여닫힌다 ---- */
+    for (const f of this.std) {
+      f.group.position.x = f.k * (GRIP.std.fingerX + GRIP.std.openX * (1 - g));
     }
-    for (const pin of this.pins) {
-      pin.mesh.position.set(pin.side * halfSpan, pin.end === 0 ? G.baseY : pinY, pin.z);
-    }
-    this.joint.position.y = G.baseY + rise / 2;
+    this.part.position.y = 4 + lift * 1.2;
 
-    this.carriage.position.y = pinY;
-    const headBottom = pinY - G.hang;
-    this.head.position.set(0, headBottom + 3, 4);
-    const bracketTop = pinY - 2;
-    const bracketH = Math.max(2, bracketTop - (headBottom + 3));
-    this.bracket.scale.y = bracketH;
-    this.bracket.position.set(0, -bracketH / 2, -2.6);
-    this.rib.scale.y = Math.max(0.4, bracketH / 7);
-    this.rib.position.set(0, -bracketH * 0.62, -2.4);
+    /* ---- 오른쪽: 링크 마디가 굽어 판을 눌러 쥔다 ---- */
+    this.updateChain(this.chain, g);
+    this.anvil.position.y = -lift * 0.8;
 
-    const wire = this.wire.geometry.attributes.position;
-    wire.setXYZ(0, -18, 15, -16);
-    wire.setXYZ(1, -11, G.baseY + rise * 0.55, -14);
-    wire.setXYZ(2, halfSpan, G.baseY + 0.4, -14);
-    wire.needsUpdate = true;
-    this.spring.scale.y = clamp(1.1 - this.lift * 0.35, 0.6, 1.1);
-
-    const gap = Math.max(0, headBottom - 7.3);
-    const closeness = clamp(1 - gap / 20, 0, 1);
-    this.headShadow.material.opacity = 0.3 * closeness;
-
-    /* ---- 오른쪽: 두 죠 */
-    for (const jaw of this.jaws) {
-      jaw.group.position.x = jaw.k * (1 - this.grip) * G.travel;
-    }
-    this.dumbbell.position.y = this.grip * 3.2;
-
-    /* ---- 회전 */
+    /* ---- 회전 ---- */
     const idle = !this.dragging && now - this.lastTouch > 2400;
     let targetYaw = this.aimYaw;
     let targetPitch = this.aimPitch;
     if (idle && !REDUCE.matches) {
-      targetYaw += Math.sin(now * 0.00028) * 0.12;
-      targetPitch += Math.sin(now * 0.00022 + 0.6) * 0.02;
+      targetYaw += Math.sin(now * 0.00028) * 0.1;
+      targetPitch += Math.sin(now * 0.00022 + 0.6) * 0.016;
     }
     const rot = REDUCE.matches ? 1 : damp(dt, this.dragging ? 90 : 240);
     this.yaw += (targetYaw - this.yaw) * rot;
     this.pitch += (targetPitch - this.pitch) * rot;
     this.model.rotation.set(this.pitch, this.yaw, 0, "YXZ");
-
-    /* ---- 수치 */
-    const force = this.grip * 19.6;
-    const text = gap.toFixed(1) + " mm|" + force.toFixed(1) + " N";
-    if (text !== this.lastText) {
-      this.lastText = text;
-      if (this.gapEl) this.gapEl.textContent = gap.toFixed(1) + " mm";
-      if (this.forceEl) this.forceEl.textContent = force.toFixed(1) + " N";
-    }
-    if (this.stateEl) this.stateEl.classList.toggle("is-hot", this.grip > 0.55 && this.lift < 0.3);
 
     this.render();
   }

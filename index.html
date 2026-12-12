@@ -22,8 +22,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/bento.css?v=12">
+  <link rel="stylesheet" href="assets/style.css?v=13">
+  <link rel="stylesheet" href="assets/bento.css?v=13">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -232,33 +232,31 @@
         <article class="bento-card bento-card--gripper reveal">
           <div class="bento-card-head">
             <p class="bento-kicker"><span class="bento-num">02</span> ROBOTICS · HYBRID GRIPPER</p>
-            <span class="bento-chip" id="gripper-state">3 mm · 13°</span>
+            <span class="bento-chip">RIGID + BENDING</span>
           </div>
-          <button class="bento-stage bento-stage--gripper" id="gripper-stage" type="button" aria-label="왼쪽 가위승강기가 용지를 누르고, 오른쪽 두 죠가 5 kg 아령을 물어 올리는 동작 한 번">
+          <button class="bento-stage bento-stage--gripper" id="gripper-stage" type="button" aria-label="왼쪽 2핑거 그리퍼가 원통을 곧게 물고, 오른쪽 비대칭 링크 그리퍼가 굽어 판을 눌러 쥐는 동작 한 번">
             <canvas class="bento-canvas" id="bento-gripper" aria-hidden="true"></canvas>
             <span class="bento-split-line" aria-hidden="true"></span>
             <span class="bento-fallback" aria-hidden="true">
               <svg viewBox="0 0 300 168" fill="none">
                 <g stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
-                  <path d="M54 140h60M50 140v7h68v-7M62 140l24-24M108 140l-24-24M70 140l24-24M100 140l-24-24" opacity="0.85"/>
-                  <path d="M58 112h52M64 112v-5h40v5M86 112v13M72 125h28M76 129h20M64 132h44"/>
-                  <path d="M194 142h42M190 142v6h50v-6"/>
-                  <path d="M215 138v-36M215 96v-6"/>
-                  <ellipse cx="215" cy="134" rx="9" ry="3.6"/>
-                  <ellipse cx="215" cy="98" rx="9" ry="3.6"/>
-                  <path d="M198 52h34v16h-34z"/>
-                  <path d="M205 68v30M225 68v30M205 98l5-12M225 98l-5-12"/>
+                  <path d="M52 18h34v8H52zM61 26h16v8H61zM52 34h34v9H52z"/>
+                  <path d="M57 43v22h7V43M74 43v22h-7V43"/>
+                  <path d="M57 65l5 13M81 65l-5 13"/>
+                  <path d="M64 86h12v20H64z"/>
+                  <path d="M62 90h16"/>
+                  <path d="M212 18h34v8h-34zM221 26h16v8h-16zM212 34h34v9h-34z"/>
+                  <path d="M212 43v18l-2 8-4 9 4 7 7 4"/>
+                  <path d="M246 43v18l2 8 4 9-4 7-7 4"/>
+                  <path d="M212 49l34 9M246 49l-34 9M210 61l36 9M248 61l-36 9M207 73l34 9M251 73l-34 9"/>
+                  <path d="M217 78h18v11h-18z"/>
                 </g>
               </svg>
             </span>
           </button>
           <div class="bento-card-body">
-            <h3 class="bento-title">가위승강기와 두 죠 그리퍼</h3>
-            <p class="bento-desc">왼쪽 X자 링크가 상판을 내려 0.1 mm 용지를 3 mm 틈으로 누르고, 오른쪽 두 죠가 13° 패드로 5 kg 아령을 옆에서 물어 올립니다.</p>
-            <dl class="bento-pair">
-              <div><dt>SCISSOR LIFT</dt><dd id="lift-gap">3.0 mm</dd></div>
-              <div><dt>2-FINGER · 13°</dt><dd id="grip-force">19.6 N</dd></div>
-            </dl>
+            <h3 class="bento-title">같은 손목, 다른 두 손가락</h3>
+            <p class="bento-desc">왼쪽은 누구나 아는 2핑거 그리퍼가 부품을 곧게 물고, 오른쪽은 비대칭 X자 링크가 와이어를 따라 활처럼 굽어 얇은 판을 눌러 쥡니다.</p>
           </div>
         </article>
 
@@ -374,9 +372,9 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/app.js" defer></script>
+  <script src="assets/app.js?v=13" defer></script>
   <script src="assets/bento.js?v=9" defer></script>
-  <script type="module" src="assets/bento3d.js?v=2"></script>
+  <script type="module" src="assets/bento3d.js?v=3"></script>
   <script>
     // Three.js 로드는 성공했는데 그리는 데 실패한 경우까지: 8초 안에 ready가 아니면 도면으로 대체
     window.setTimeout(function () {

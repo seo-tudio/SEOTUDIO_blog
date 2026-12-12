@@ -396,47 +396,6 @@ html[data-bento3d="fallback"] .bento-canvas {
   background: linear-gradient(to bottom, transparent 0%, var(--line-strong) 18%, var(--line-strong) 82%, transparent 100%);
 }
 
-/* 양옆 두 메커니즘의 수치를 나란히 */
-.bento-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0;
-  margin: 4px 0 0;
-  padding-top: 9px;
-  border-top: 1px solid var(--line);
-}
-
-.bento-pair > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.bento-pair > div + div {
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
-}
-
-.bento-pair dt {
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.07em;
-  color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.bento-pair dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.02em;
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-
 /* 03 archive ------------------------------------------------------------- */
 
 .bento-blueprint {
