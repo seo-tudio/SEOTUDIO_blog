@@ -1207,7 +1207,7 @@ class GripperPanel extends Panel {
     mat.accent.color.copy(pal.accent).lerp(tone(0x2a3236, 0xffffff), flip ? 0.1 : 0.24);
     mat.accent.emissive.copy(pal.accent).multiplyScalar(flip ? 0.16 : 0.03);
     mat.pad.color.copy(pal.accent).lerp(tone(0x2a3236, 0xffffff), flip ? 0.14 : 0.26);
-    mat.sheet.color.copy(tone(0xb8c4bd, 0xf1f4ef));
+    mat.sheet.color.copy(tone(0x9aa8a1, 0xf1f4ef));
     mat.rubber.color.copy(tone(0x232a2d, 0x39424a));
     mat.wire.color.copy(pal.text3);
     mat.edge.color.copy(pal.text3);
