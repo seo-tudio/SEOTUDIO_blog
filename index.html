@@ -23,6 +23,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/bento.css">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -179,54 +180,109 @@
       </div>
     </section>
 
-    <section class="studio wrap reveal" id="studio" aria-labelledby="studio-heading">
-      <div class="studio-head">
-        <h2 id="studio-heading">Live Pulse <span class="studio-tag">INTERACTIVE</span></h2>
-        <p class="studio-status"><span class="live-dot" aria-hidden="true"></span>지금 이 순간의 SEOTUDIO</p>
-      </div>
-
-      <div class="studio-grid">
-        <article class="studio-card studio-card--stats">
-          <p class="studio-kicker">SEOTUDIO NOW</p>
-          <dl class="stat-row">
-            <div class="stat">
-              <dt>Channels</dt>
-              <dd><span class="pulse-count" id="stat-channels" data-count-to="3">3</span></dd>
-            </div>
-            <div class="stat">
-              <dt>Posts</dt>
-              <dd><span class="pulse-count" id="stat-posts" data-count-to="2">2</span></dd>
-            </div>
-            <div class="stat stat--open">
-              <dt>Status</dt>
-              <dd><span class="live-dot" aria-hidden="true"></span>OPEN</dd>
-            </div>
-          </dl>
-        </article>
-
-        <article class="studio-card studio-card--vibe" id="vibe-card">
-          <p class="studio-kicker">오늘의 작업 모드</p>
-          <div class="segmented vibe-switch" id="vibe" role="group" aria-label="오늘의 작업 모드">
-            <span class="segmented-thumb" aria-hidden="true"></span>
-            <button class="seg-btn" type="button" data-vibe="focus" aria-pressed="true">집중</button>
-            <button class="seg-btn" type="button" data-vibe="explore" aria-pressed="false">탐색</button>
-          </div>
-          <p class="vibe-note" id="vibe-note" aria-live="polite">한 가지에만 집중하는 모드 · 오늘은 설계 한 장을 끝냅니다.</p>
-        </article>
-
-        <article class="studio-card studio-card--clap">
-          <p class="studio-kicker">한 컷 응원</p>
-          <button class="clap-btn" id="clap-btn" type="button" aria-describedby="clap-count-line">
+    <section class="bento wrap" id="bento" aria-labelledby="bento-heading">
+      <div class="bento-head reveal">
+        <div class="bento-head-copy">
+          <p class="section-kicker">SHOWCASE · LIVE</p>
+          <h2 id="bento-heading">네 칸, 네 가지 움직임<span class="heading-dot">.</span></h2>
+          <p class="bento-sub">함체는 돌려 보고, 그리퍼는 벌려 보고, 데이터는 흘려보내고, 기록은 쌓아 둡니다. 손을 대면 칸마다 다른 방식으로 답합니다.</p>
+        </div>
+        <div class="bento-tools">
+          <button class="clap-btn bento-clap" id="clap-btn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 19c0-7 5-12 14-13-1 9-6 13-13 13Z"></path>
               <path d="M5 19c3-4 6-6 10-7"></path>
             </svg>
-            응원 한 번
+            한 컷 응원 <strong id="clap-count" aria-live="polite">0</strong>
           </button>
-          <p class="clap-line" id="clap-count-line" aria-live="polite"><strong id="clap-count">0</strong>번의 응원이 쌓였습니다</p>
-          <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+      <div class="bento-grid">
+        <a class="bento-card bento-card--enclosure reveal" href="post.html?slug=2026-12-03-ipx7-waterproof-enclosure" data-post-slug="2026-12-03-ipx7-waterproof-enclosure">
+          <canvas class="bento-canvas" id="bento-enclosure" aria-hidden="true"></canvas>
+          <span class="bento-veil" aria-hidden="true"></span>
+          <div class="bento-card-head">
+            <p class="bento-kicker"><span class="bento-num">01</span> MECHANICAL · ENCLOSURE</p>
+            <span class="bento-chip">IPX7 · IP6X</span>
+          </div>
+          <div class="bento-card-body">
+            <h3 class="bento-title">돌려 보는 IPX7 함체</h3>
+            <p class="bento-desc">실링 라인과 치수 콜아웃이 함체와 함께 기웁니다. 두 번의 누수 실패 뒤에 잡은 rev.C 도면입니다.</p>
+            <span class="bento-cta">방수 설계 기록 열기
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+            </span>
+            <p class="bento-foot">96 × 64 × 34 mm · M3 × 8 · O-RING NBR 70A</p>
+          </div>
+        </a>
+
+        <article class="bento-card bento-card--gripper reveal">
+          <div class="bento-card-head">
+            <p class="bento-kicker"><span class="bento-num">02</span> ROBOTICS · GRIPPER</p>
+            <span class="bento-chip" id="gripper-state">AUTO</span>
+          </div>
+          <button class="bento-stage bento-stage--gripper" id="gripper-stage" type="button" aria-label="그리퍼로 한 번 집었다 놓기">
+            <canvas class="bento-canvas" id="bento-gripper" aria-hidden="true"></canvas>
+          </button>
+          <div class="bento-card-body">
+            <h3 class="bento-title">두 손가락 링크 기구학</h3>
+            <p class="bento-desc">리드 스크류가 벌린 폭만큼 링크가 접히고, 파지 힘 게이지가 따라 오릅니다.</p>
+            <p class="bento-readout" id="grip-readout">OPEN 96 mm · GRIP 0.0 N</p>
+          </div>
+        </article>
+
+        <a class="bento-card bento-card--archive reveal" href="posts.html">
+          <div class="bento-blueprint" aria-hidden="true">
+            <div class="file-mini file-mini--a"><div class="file-mini-inner">
+              <span class="file-mini-top"><span class="file-mini-ext">PY</span><span class="file-mini-dot"></span></span>
+              <span class="file-mini-name">ipx7-check.py</span>
+            </div></div>
+            <div class="file-mini file-mini--b"><div class="file-mini-inner">
+              <span class="file-mini-top"><span class="file-mini-ext">JSON</span><span class="file-mini-dot"></span></span>
+              <span class="file-mini-name">enclosure-spec.json</span>
+            </div></div>
+            <div class="file-mini file-mini--c"><div class="file-mini-inner">
+              <span class="file-mini-top"><span class="file-mini-ext">MD</span><span class="file-mini-dot"></span></span>
+              <span class="file-mini-name">posts.json</span>
+            </div></div>
+          </div>
+          <div class="bento-card-head">
+            <p class="bento-kicker"><span class="bento-num">03</span> ARCHIVE · FILES</p>
+            <span class="bento-chip">WORKBENCH</span>
+          </div>
+          <div class="bento-card-body">
+            <h3 class="bento-title">도면 옆에 두는 파일 상자</h3>
+            <p class="bento-counts"><strong id="archive-posts">2</strong> 글 · <strong id="archive-tags">8</strong> 태그 · <strong id="archive-files">2</strong> 파일</p>
+            <p class="bento-tagrow" id="archive-tagrow"></p>
+            <span class="bento-cta">전체 기록 열기
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+            </span>
+          </div>
+        </a>
+
+        <article class="bento-card bento-card--pipeline reveal">
+          <div class="bento-card-head">
+            <p class="bento-kicker"><span class="bento-num">04</span> AI · MANUFACTURING DX</p>
+            <span class="bento-chip" id="pipeline-mode">LIVE</span>
+          </div>
+          <button class="bento-stage bento-stage--pipeline" id="pipeline-stage" type="button" aria-label="파이프라인에 패킷 한 묶음 보내기">
+            <canvas class="bento-canvas" id="bento-pipeline" aria-hidden="true"></canvas>
+          </button>
+          <div class="bento-card-body bento-card-body--row">
+            <div class="bento-pipeline-copy">
+              <h3 class="bento-title">센서에서 판정까지</h3>
+              <p class="bento-desc">패킷이 노드를 지날 때마다 판정 카운터가 하나씩 올라갑니다.</p>
+            </div>
+            <dl class="bento-counter">
+              <div><dt>JUDGED</dt><dd id="pipeline-count">0</dd></div>
+              <div><dt>NG</dt><dd id="pipeline-ng" class="is-ng">0</dd></div>
+            </dl>
+          </div>
         </article>
       </div>
+
+      <p class="bento-note">네 칸 모두 마우스와 손가락에 반응합니다 · 움직임 줄이기 설정이 켜져 있으면 정지 화면으로 보입니다.</p>
     </section>
 
     <section class="recent wrap" aria-labelledby="recent-heading">
@@ -286,5 +342,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="assets/app.js" defer></script>
+  <script src="assets/bento.js" defer></script>
 </body>
 </html>
