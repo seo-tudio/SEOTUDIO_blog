@@ -680,7 +680,7 @@ class EnclosurePanel extends Panel {
         const u = dir.clone().multiplyScalar(1.9).addScaledVector(n, 1.9);
         dim.push(p.x - u.x, p.y - u.y, p.z - u.z, p.x + u.x, p.y + u.y, p.z + u.z);
       }
-      const sprite = textSprite(label, 4.2);
+      const sprite = textSprite(label, 5.2);
       sprite.position.copy(na.clone().add(nb).multiplyScalar(0.5)).add(labelOffset);
       sprite.material.color.copy(readPalette().text3);
       this.parts.labels.push(sprite);
@@ -709,8 +709,8 @@ class EnclosurePanel extends Panel {
 
     /* ---------- 카메라가 담을 범위 (치수 콜아웃 포함) */
     this.bounds.set(
-      new THREE.Vector3(-54, -16, -36),
-      new THREE.Vector3(70, 55, 48)
+      new THREE.Vector3(-52, -11, -34),
+      new THREE.Vector3(68, 54, 46)
     );
   }
 
