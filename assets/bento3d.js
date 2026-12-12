@@ -1089,7 +1089,7 @@ class GripperPanel extends Panel {
       parent.add(spine);
 
       // 교차하는 짧은 링크는 길이가 마디마다 달라 x로 늘려 쓴다
-      const cross = new THREE.Mesh(slabGeometry(1, 4.2, 4, 1.8), M.jaw);
+      const cross = new THREE.Mesh(slabGeometry(1, 4.2, 4, 1.8), M.link);
       parent.add(cross);
 
       const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 9.4, 18), M.dark);
@@ -1200,7 +1200,7 @@ class GripperPanel extends Panel {
     mat.body.color.copy(tone(0x3a444a, 0xd2dcd4));
     mat.metal.color.copy(tone(0x9dabaf, 0x9fada7));
     mat.dark.color.copy(tone(0x1b2124, 0x8d9b94));
-    mat.link.color.copy(tone(0x4ade80, 0x2b9160));
+    mat.link.color.copy(tone(0x45d67c, 0x27995f));
     mat.link.emissive.copy(pal.accent).multiplyScalar(flip ? 0.22 : 0.05);
     mat.jaw.color.copy(tone(0x8d9c9f, 0xb4c2b9));
     mat.part.color.copy(tone(0x8ea6a6, 0xc4d2c9));
