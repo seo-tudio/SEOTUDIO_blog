@@ -366,6 +366,10 @@ html[data-bento3d="fallback"] .bento-canvas {
 
 /* 02 gripper ------------------------------------------------------------- */
 
+.bento-card--gripper {
+  padding: 20px 18px 16px;
+}
+
 .bento-card--gripper .bento-kicker {
   font-size: 0.5rem;
   letter-spacing: 0.055em;
@@ -373,10 +377,64 @@ html[data-bento3d="fallback"] .bento-canvas {
 }
 
 .bento-card--gripper .bento-stage {
-  height: 150px;
-  margin: -2px 0 -4px;
+  position: relative;
+  height: 200px;
+  margin: 0 -2px -2px;
   overflow: hidden;
   border-radius: 12px;
+}
+
+/* 두 메커니즘이 갈리는 자리: 가는 세로 헤어라인 */
+.bento-split-line {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  bottom: 12%;
+  z-index: 2;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, var(--line-strong) 18%, var(--line-strong) 82%, transparent 100%);
+}
+
+/* 양옆 두 메커니즘의 수치를 나란히 */
+.bento-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  margin: 4px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.bento-pair > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bento-pair > div + div {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.bento-pair dt {
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.07em;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bento-pair dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 
 /* 03 archive ------------------------------------------------------------- */
@@ -638,7 +696,7 @@ html[data-bento3d="fallback"] .bento-canvas {
   .bento-card--archive { grid-area: arc; min-height: 288px; }
   .bento-card--pipeline { grid-area: pipe; min-height: 250px; }
 
-  .bento-card--gripper .bento-stage { height: 190px; }
+  .bento-card--gripper .bento-stage { height: 210px; }
 
   .bento-card--pipeline .bento-stage { height: 132px; }
 }
@@ -697,7 +755,7 @@ html[data-bento3d="fallback"] .bento-canvas {
 
   .bento-card--archive .bento-blueprint { height: 56%; }
 
-  .bento-card--gripper .bento-stage { height: 190px; }
+  .bento-card--gripper .bento-stage { height: 220px; }
   .bento-card--pipeline .bento-stage { height: 112px; }
 
   .bento-card-body--row {
