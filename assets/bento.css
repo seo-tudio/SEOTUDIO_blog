@@ -619,10 +619,10 @@ a.bento-card:hover .bento-cta svg {
 
   .bento-card--enclosure { min-height: 400px; }
   .bento-card--gripper { min-height: 0; }
-  .bento-card--archive { min-height: 252px; }
+  .bento-card--archive { min-height: 300px; }
   .bento-card--pipeline { min-height: 0; }
 
-  .bento-card--archive .bento-blueprint { height: 50%; }
+  .bento-card--archive .bento-blueprint { height: 56%; }
 
   .bento-card--gripper .bento-stage { height: 150px; }
   .bento-card--pipeline .bento-stage { height: 112px; }
@@ -636,9 +636,9 @@ a.bento-card:hover .bento-cta svg {
     gap: 22px;
   }
 
-  .file-mini { width: 128px; }
-  .file-mini--a { left: 12px; top: 54px; }
-  .file-mini--b { right: 10px; top: 62px; }
+  .file-mini { width: 150px; }
+  .file-mini--a { left: 10px; top: 54px; }
+  .file-mini--b { left: 66px; right: auto; top: 102px; }
   .file-mini--c { display: none; }
 }
 
