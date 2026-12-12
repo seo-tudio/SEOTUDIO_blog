@@ -19,7 +19,6 @@
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
-  var MONO = '600 10px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace';
 
   /* ---------------------------------------------------------------- colour */
 

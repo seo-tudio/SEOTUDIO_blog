@@ -15,7 +15,7 @@
 
 ```
 .
-├── index.html                          # Home — 브랜드 소개 + 채널 허브 + Live Pulse 위젯 + 최근 글
+├── index.html                          # Home — 브랜드 소개 + 채널 허브 + 모션 벤토 쇼케이스 + 최근 글
 ├── posts.html                          # Posts — 글 목록 + 카테고리·태그 필터 (?cat= · ?tag=)
 ├── post.html                           # 글 읽기 화면 (?slug=글주소)
 ├── robots.txt                          # 크롤러 안내 + sitemap 위치
@@ -24,6 +24,8 @@
 ├── assets/
 │   ├── style.css                       # 디자인, 라이트/다크 테마, 반응형
 │   ├── app.js                          # 최근 글·글 목록 로딩, 마크다운 렌더러, 테마 토글
+│   ├── bento.css                       # Home 쇼케이스 칸 배치·반응형
+│   ├── bento.js                        # Home 쇼케이스 캔버스 4종(함체·그리퍼·아카이브·파이프라인)
 │   └── favicon.svg
 ├── scripts/
 │   └── gen-seo.py                      # posts.json → sitemap.xml · rss.xml
@@ -38,7 +40,7 @@
 
 | 페이지 | 역할 |
 | --- | --- |
-| `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, Live Pulse 위젯 스트립, 최신 글 2편 미리보기 |
+| `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, 모션 벤토 쇼케이스(함체·그리퍼·아카이브·파이프라인), 최신 글 2편 미리보기 |
 | `posts.html` (Posts) | 전체 글 그리드, `전체 · Engineering · AI · Projects · Log` 필터, 태그 필터 줄, 글 개수 |
 | `post.html` | 글 본문, 이미지 라이트박스, 이어서 읽기(관련 글), 댓글 자리. 상단 `← 글 목록으로`는 `posts.html`로 돌아갑니다 |
 
@@ -256,14 +258,17 @@ gh api graphql -f query='query{repository(owner:"seo-tudio",name:"SEOTUDIO_blog"
 | 글 카드 | 커서를 따라 최대 ~5° 기울고, 스포트라이트와 얇은 셔머가 지나감 | `.card` · `bindTilt()` |
 | 스크롤 등장 | 화면에 들어올 때 아래에서 살짝 페이드업 (카드끼리 순차 지연) | `.reveal` · `initReveal()` |
 | 채널 카드 | 호버 리프트, 아이콘 색 반전, Instagram 라이브 도트, 이메일 클릭 시 복사 + 토스트 | `.channel-card` · `initEmailCopy()` |
-| Live Pulse · 숫자 | 화면에 들어올 때 0부터 목표값까지 부드럽게 카운트업 (Channels는 카드 수, Posts는 `posts.json`에서 계산) | `.pulse-count` · `initStats()` |
-| Live Pulse · 모드 | `집중 / 탐색` 세그먼트를 누르면 썸이 미끄러지고 문구가 바뀜 (`localStorage`에 저장) | `#vibe` · `initVibe()` |
-| Live Pulse · 응원 | 잎사귀 버튼을 누르면 그린 파티클이 터지고 횟수가 쌓임 (`localStorage`에 저장) | `.clap-btn` · `initClap()` · `burst()` |
+| 쇼케이스 · 함체 | 커서 방향으로 와이어프레임이 기울고 실링 라인·치수 콜아웃이 함께 돎. 누르면 IPX7 글이 시트로 열림 | `#bento-enclosure` · `EnclosureScene` |
+| 쇼케이스 · 그리퍼 | 리드 스크류·링크가 열고 닫히고 파지 힘 게이지가 따라 오름. hover로 폭 조절, 탭하면 한 번 집기 | `#bento-gripper` · `GripperScene` |
+| 쇼케이스 · 아카이브 | 모눈 위 파일 카드가 떠 있고 커서를 따라 조금씩 밀림. 글 수·태그는 `posts.json`에서 계산 | `.file-mini` · `initArchive()` |
+| 쇼케이스 · 파이프라인 | 센서→필터→모델→판정으로 패킷이 흐르고 판정 카운터가 올라감. 탭하면 6개 묶음 | `#bento-pipeline` · `PipelineScene` |
+| 한 컷 응원 | 잎사귀 버튼을 누르면 그린 파티클이 터지고 횟수가 쌓임 (`localStorage`에 저장) | `.clap-btn` · `initClap()` · `burst()` |
 | 이미지 라이트박스 | 본문 이미지를 누르면 어두운 배경 위로 확대. `Esc`·X·배경 클릭으로 닫히고 `alt`가 캡션으로 붙음 | `.lightbox` · `initLightbox()` |
 | 이어서 읽기 | 태그가 겹치는 글을 앞세워 최대 3개. 시트 안에서 누르면 시트가 그대로 다음 글로 넘어감 | `.related` · `relatedPosts()` |
 
 - 운영체제에서 **동작 줄이기(prefers-reduced-motion)** 를 켠 방문자에게는 틸트·페이드·
-  펄스가 모두 꺼지고 내용이 바로 보입니다.
+  펄스가 모두 꺼지고 내용이 바로 보입니다. 쇼케이스 캔버스도 정지 프레임 한 장으로 그립니다.
+- 쇼케이스 캔버스는 화면 밖으로 나가거나 탭이 가려지면 애니메이션을 멈춥니다.
 - 모션을 통째로 끄려면 HTML에서 `progress` 요소와 `reveal` 클래스만 지우면 됩니다.
 - 속도와 세기는 `style.css`의 `--ease`, `bindTilt()` 안의 각도(4.5 / 5.5)와
   `finishReveal()`의 시간으로 조정합니다.
