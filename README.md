@@ -223,7 +223,7 @@ var GISCUS = {
   repo: "seo-tudio/SEOTUDIO_blog",
   repoId: "R_kgDOWE-2Tw",   // GraphQL repository.id
   category: "General",      // Discussions 카테고리 이름
-  categoryId: "DIC_...",    // GraphQL discussionCategories.id
+  categoryId: "DIC_kwDOWE-2T84DNT2F", // GraphQL discussionCategories.id
   termPrefix: "seotudio/posts/"
 };
 ```
@@ -235,7 +235,7 @@ var GISCUS = {
 - `categoryId`가 비어 있으면 위젯을 아예 그리지 않습니다. 값은 추측해서 넣지 말고
   실제 조회값만 넣으세요.
 
-준비 순서:
+이 저장소는 위 값으로 이미 연결돼 있습니다. 새 저장소로 옮길 때는:
 
 1. 저장소 **Settings → General → Features → Discussions** 체크
 2. <https://github.com/apps/giscus> 에서 이 저장소에 앱 설치
