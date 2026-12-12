@@ -1827,6 +1827,7 @@ async function initPosts() {
     }
 
     view.body.innerHTML = renderMarkdown(bundle.markdown);
+    if (typeof initCodeCopy === "function") initCodeCopy(view.body);
 
     var viewer = buildFileViewer(post);
     if (viewer) view.body.appendChild(viewer);
@@ -1842,8 +1843,8 @@ async function initPosts() {
       }
       if (index === -1 || !reader || reader.slug !== post.slug) return;
       reader.nav.textContent = "";
-      addReaderNav(reader.nav, posts[index - 1], "← 최신 글", "prev");
-      addReaderNav(reader.nav, posts[index + 1], "이전 글 →", "next");
+      addReaderNav(reader.nav, posts[index + 1], "← 이전 글", "prev");
+      addReaderNav(reader.nav, posts[index - 1], "다음 글 →", "next");
     });
 
     view.scroll.scrollTop = 0;
