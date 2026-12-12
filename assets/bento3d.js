@@ -887,18 +887,18 @@ class EnclosurePanel extends Panel {
 
 const GRIP = {
   std: {
-    fingerX: 10.6,   // 닫혔을 때 손가락 중심
-    openX: 5.2,      // 열릴 때 바깥으로 미는 거리
-    knuckleY: 22.5,
-    distal: 6.6,
-    distalDeg: 30
+    fingerX: 11.4,   // 닫혔을 때 손가락 중심
+    openX: 5.0,      // 열릴 때 바깥으로 미는 거리
+    knuckleY: 21.5,
+    distal: 7.4,
+    distalDeg: 32
   },
   link: {
     rootX: 10,
     rootY: 35.5,
     segLen: 4.8,
     segs: 6,
-    bend: [0, 0, 0, 8, 14, 18]  // 관절마다 더해지는 굽힘(도)
+    bend: [0, 0, 4, 10, 18, 24]  // 관절마다 더해지는 굽힘(도)
   }
 };
 
@@ -957,7 +957,7 @@ class GripperPanel extends Panel {
       }
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(9, 9.4, 7, 40), M.body);
       parent.add(at(neck, 0, 48.2, 0));
-      const palmGeo = slabGeometry(33, 9, 21, 3.2);
+      const palmGeo = slabGeometry(30, 9, 21, 3.2);
       const palm = new THREE.Mesh(palmGeo, M.body);
       parent.add(at(palm, 0, 40.5, 0));
       parent.add(at(edgesOf(palmGeo, M.edge, 40), 0, 40.5, 0));
@@ -976,19 +976,19 @@ class GripperPanel extends Panel {
     this.part = new THREE.Group();
     this.part.position.set(0, 4, 0);
     L.add(this.part);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 21, 40), M.part);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(6.1, 6.1, 21, 44), M.part);
     this.part.add(at(barrel, 0, 10.5, 0));
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(5.55, 5.55, 2.4, 40), M.accent);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(6.65, 6.65, 2.4, 44), M.accent);
     this.part.add(at(ring, 0, 17.3, 0));
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 2.2, 32), M.dark);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 2.2, 36), M.dark);
     this.part.add(at(cap, 0, 22.1, 0));
-    const capRing = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.32, 8, 30), M.metal);
+    const capRing = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.32, 8, 34), M.metal);
     capRing.rotation.x = Math.PI / 2;
     this.part.add(at(capRing, 0, 23.2, 0));
 
     wrist(L);
 
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(29, 2.4, 15), M.dark);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(26, 2.4, 15), M.dark);
     L.add(at(rail, 0, 34, 0));
 
     this.std = [];
@@ -999,14 +999,14 @@ class GripperPanel extends Panel {
       const carriage = new THREE.Mesh(new THREE.BoxGeometry(9.4, 4.6, 14.4), M.dark);
       finger.add(at(carriage, 0, 31.4, 0));
 
-      const proxGeo = slabGeometry(6.6, GRIP.std.knuckleY - 12, 13, 2.6);
+      const proxGeo = slabGeometry(6.2, GRIP.std.knuckleY - 12, 13, 2.6);
       const proxY = GRIP.std.knuckleY + (GRIP.std.knuckleY - 12) / 2;
       const prox = new THREE.Mesh(proxGeo, M.jaw);
       finger.add(at(prox, 0, proxY, 0));
       finger.add(at(edgesOf(proxGeo, M.edge, 42), 0, proxY, 0));
 
       const proxPad = new THREE.Mesh(new THREE.BoxGeometry(2, 6.4, 9.6), M.pad);
-      finger.add(at(proxPad, -k * 4.3, proxY, 0));
+      finger.add(at(proxPad, -k * 4.1, proxY, 0));
 
       const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 14.8, 18), M.dark);
       knuckle.rotation.x = Math.PI / 2;
@@ -1026,7 +1026,7 @@ class GripperPanel extends Panel {
       distal.add(at(new THREE.Mesh(dGeo, M.jaw), 0, -GRIP.std.distal / 2, 0));
       distal.add(at(edgesOf(dGeo, M.edge, 42), 0, -GRIP.std.distal / 2, 0));
 
-      const tip = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.8, 9.2), M.pad);
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(5, 2.8, 9.2), M.pad);
       distal.add(at(tip, 0, -GRIP.std.distal + 0.5, 0));
 
       this.std.push({ k, group: finger });
@@ -1040,12 +1040,12 @@ class GripperPanel extends Panel {
     R.add(new THREE.Mesh(extrudeUp(planShape(50, 38, 5), 3.2), M.rubber));
 
     // 판을 받쳐 둔 지그
-    const jig = new THREE.Mesh(new THREE.BoxGeometry(16, 5.6, 14), M.dark);
-    R.add(at(jig, -8, 6.8, 0));
+    const jig = new THREE.Mesh(new THREE.BoxGeometry(16, 4, 14), M.dark);
+    R.add(at(jig, -8, 6, 0));
 
     // 눌려 쥐이는 얇은 판
     this.sheet = new THREE.Mesh(new THREE.BoxGeometry(30, 0.8, 20), M.sheet);
-    this.sheet.position.set(-9, 10, 0);
+    this.sheet.position.set(-9, 8.4, 0);
     R.add(this.sheet);
     const sheetEdge = edgesOf(new THREE.BoxGeometry(30, 0.8, 20), M.edge, 40);
     sheetEdge.position.copy(this.sheet.position);
@@ -1059,11 +1059,11 @@ class GripperPanel extends Panel {
     // 고정 죠 — 링크 손가락과 마주 보는 짧은 쪽
     this.anvil = new THREE.Group();
     R.add(this.anvil);
-    const anvilGeo = slabGeometry(5.6, 23, 12, 2.4);
-    this.anvil.add(at(new THREE.Mesh(anvilGeo, M.jaw), -10, 23.5, 0));
-    this.anvil.add(at(edgesOf(anvilGeo, M.edge, 42), -10, 23.5, 0));
+    const anvilGeo = slabGeometry(5.6, 25.5, 12, 2.4);
+    this.anvil.add(at(new THREE.Mesh(anvilGeo, M.jaw), -10, 22.75, 0));
+    this.anvil.add(at(edgesOf(anvilGeo, M.edge, 42), -10, 22.75, 0));
     const anvilPad = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2, 9.4), M.pad);
-    this.anvil.add(at(anvilPad, -10, 11.5, 0));
+    this.anvil.add(at(anvilPad, -10, 9.8, 0));
 
     // 와이어를 감는 드럼
     const drum = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 5.4, 24), M.metal);
