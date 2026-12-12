@@ -394,7 +394,7 @@
     }
 
     // dimension callouts, placed on the edges facing the viewer
-    ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.font = '500 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.fillStyle = rgba(pal.text3, 0.95);
     ctx.strokeStyle = rgba(pal.text3, 0.4);
     ctx.lineWidth = 1;
@@ -460,9 +460,8 @@
     }
 
     var widthEdge = nearer([4, 5], [1, 0]);
-    var depthEdge = nearer([5, 1], [0, 4]);
     drawDim(widthEdge[0], widthEdge[1], "96.0", compact ? 15 : 19);
-    drawDim(depthEdge[0], depthEdge[1], "64.0", compact ? 13 : 17);
+    drawDim(0, 4, "64.0", compact ? 13 : 17);
 
     var heightEdges = [[4, 7], [5, 6], [1, 2], [0, 3]];
     var tallest = null;
@@ -579,26 +578,26 @@
 
     var cx = 150;
     var railY = 118;
-    var barTop = 60;
-    var barH = 58;
-    var hx = 24 + this.open * 44; // half the finger spread
-    var linkLen = 78;
-    var nutY = railY - 4 - Math.sqrt(Math.max(16, linkLen * linkLen - hx * hx));
+    var jawTop = 66;
+    var jawBottom = 120;
+    var hx = 25.5 + this.open * 28.5; // half the jaw spread
+    var linkLen = 58;
+    var nutY = 72 - Math.sqrt(Math.max(16, linkLen * linkLen - hx * hx));
     var lift = contact * 4;
 
     var line = rgba(pal.line, 0.95);
 
-    // guide rail the fingers ride on
+    // base plate the jaws pivot on
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(cx - 72, railY + 2, 144, 8, 4);
-    else ctx.rect(cx - 72, railY + 2, 144, 8);
+    if (ctx.roundRect) ctx.roundRect(cx - 62, railY, 124, 7, 3.5);
+    else ctx.rect(cx - 62, railY, 124, 7);
     ctx.fillStyle = rgba(pal.sunken, 1);
     ctx.fill();
 
     // lead screw
     ctx.beginPath();
-    ctx.moveTo(cx, 16);
-    ctx.lineTo(cx, 92);
+    ctx.moveTo(cx, 10);
+    ctx.lineTo(cx, 58);
     ctx.lineWidth = 6;
     ctx.lineCap = "round";
     ctx.strokeStyle = rgba(pal.sunken, 1);
@@ -608,7 +607,7 @@
     ctx.stroke();
 
     var phase = reduceMotion ? 0 : (this.open * 30) % 6;
-    for (var ty = 24 + phase; ty < 90; ty += 6) {
+    for (var ty = 16 + phase; ty < 58; ty += 6) {
       ctx.beginPath();
       ctx.moveTo(cx - 8, ty + 2.4);
       ctx.lineTo(cx + 8, ty);
@@ -619,15 +618,15 @@
 
     // knob at the top of the screw
     ctx.beginPath();
-    ctx.arc(cx, 14, 5.5, 0, Math.PI * 2);
+    ctx.arc(cx, 8, 5.5, 0, Math.PI * 2);
     ctx.fillStyle = rgba(pal.sunken, 1);
     ctx.fill();
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = line;
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(cx - 3.4, 14);
-    ctx.lineTo(cx + 3.4, 14);
+    ctx.moveTo(cx - 3.4, 8);
+    ctx.lineTo(cx + 3.4, 8);
     ctx.strokeStyle = rgba(pal.text3, 0.55);
     ctx.stroke();
 
@@ -641,11 +640,11 @@
     ctx.strokeStyle = line;
     ctx.stroke();
 
-    // links from the nut to each finger heel
+    // links from the nut down to the jaw tops, above the part
     [-1, 1].forEach(function (side) {
       ctx.beginPath();
       ctx.moveTo(cx, nutY);
-      ctx.lineTo(cx + side * hx, railY - 4);
+      ctx.lineTo(cx + side * hx, jawTop + 6);
       ctx.lineWidth = 3.4;
       ctx.lineCap = "round";
       ctx.strokeStyle = rgba(pal.accent, 0.8);
@@ -653,7 +652,7 @@
     });
 
     // the part being picked up
-    var partTop = 78 - lift;
+    var partTop = 74 - lift;
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(cx - 20, partTop, 40, 30, 5);
     else ctx.rect(cx - 20, partTop, 40, 30);
@@ -673,20 +672,13 @@
       ctx.stroke();
     }
 
-    // pedestal
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(cx - 26, 110, 52, 5, 2.5);
-    else ctx.rect(cx - 26, 110, 52, 5);
-    ctx.fillStyle = rgba(pal.sunken, 1);
-    ctx.fill();
-
-    // fingers
+    // jaws
     [-1, 1].forEach(function (side) {
       var x = cx + side * hx;
 
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x - 5, barTop, 10, barH, 5);
-      else ctx.rect(x - 5, barTop, 10, barH);
+      if (ctx.roundRect) ctx.roundRect(x - 5, jawTop, 10, jawBottom - jawTop, 5);
+      else ctx.rect(x - 5, jawTop, 10, jawBottom - jawTop);
       ctx.fillStyle = rgba(pal.sunken, 1);
       ctx.fill();
       ctx.lineWidth = 1.2;
@@ -694,22 +686,27 @@
       ctx.stroke();
 
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x + side * 4 - 1.8, barTop + 20 - lift, 3.6, 22, 1.8);
-      else ctx.rect(x + side * 4 - 1.8, barTop + 20 - lift, 3.6, 22);
+      if (ctx.roundRect) ctx.roundRect(x + side * 4 - 1.8, 78 - lift, 3.6, 22, 1.8);
+      else ctx.rect(x + side * 4 - 1.8, 78 - lift, 3.6, 22);
       ctx.fillStyle = rgba(pal.accent, 0.85);
       ctx.fill();
 
+      // link joint at the jaw top
       ctx.beginPath();
-      ctx.arc(x, barTop + 10, 2.4, 0, Math.PI * 2);
-      ctx.fillStyle = rgba(pal.text3, 0.45);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(x, railY - 4, 3.6, 0, Math.PI * 2);
+      ctx.arc(x, jawTop + 6, 3.4, 0, Math.PI * 2);
       ctx.fillStyle = rgba(pal.elev, 1);
       ctx.fill();
       ctx.lineWidth = 1.4;
       ctx.strokeStyle = rgba(pal.accent, 0.9);
+      ctx.stroke();
+
+      // pivot on the base plate
+      ctx.beginPath();
+      ctx.arc(x, jawBottom - 2, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(pal.elev, 1);
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = rgba(pal.text3, 0.6);
       ctx.stroke();
     });
 
@@ -747,7 +744,7 @@
     ctx.textAlign = "right";
     ctx.fillText(this.force.toFixed(1) + " N", gx + gw, gy - 5);
 
-    var mm = Math.round((hx * 2 - 10) * 0.75);
+    var mm = Math.round((hx * 2 - 10) * 0.78);
     ctx.textAlign = "left";
     ctx.fillText("OPEN " + mm + " mm", gx, 14);
     if (this.pointer || this.holdUntil > 0) {

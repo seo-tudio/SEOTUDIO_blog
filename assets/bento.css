@@ -376,7 +376,7 @@ a.bento-card:hover .bento-cta svg {
 
 .file-mini--a { left: 14px; top: 62px; --rot: -7deg; --depth: 15; }
 .file-mini--b { right: 12px; top: 52px; --rot: 5deg; --depth: 26; }
-.file-mini--c { left: 62px; top: 116px; --rot: -2deg; --depth: 6; }
+.file-mini--c { left: 62px; top: 110px; --rot: -2deg; --depth: 6; }
 
 .file-mini-inner {
   animation: file-float 7.2s ease-in-out infinite;
