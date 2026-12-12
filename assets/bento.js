@@ -968,12 +968,15 @@
       ctx.fill();
 
       ctx.textAlign = "center";
-      ctx.font = '600 8.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      var narrow = node.w < 70;
+      ctx.font = (narrow ? '600 7.5px ' : '600 8.5px ') + 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
       ctx.fillStyle = rgba(pal.text, 0.92);
-      ctx.fillText(node.name, 0, 2);
-      ctx.font = '500 6.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillStyle = rgba(pal.text3, 0.9);
-      ctx.fillText(node.sub, 0, 12);
+      ctx.fillText(node.name, 0, narrow ? 3 : 2);
+      if (!narrow) {
+        ctx.font = '500 6.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.fillStyle = rgba(pal.text3, 0.9);
+        ctx.fillText(node.sub, 0, 12);
+      }
       ctx.restore();
     }
 

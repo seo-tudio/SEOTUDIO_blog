@@ -565,7 +565,7 @@ a.bento-card:hover .bento-cta svg {
   .bento-card--archive { grid-area: arc; min-height: 288px; }
   .bento-card--pipeline { grid-area: pipe; min-height: 250px; }
 
-  .bento-card--gripper .bento-stage { height: 138px; }
+  .bento-card--gripper .bento-stage { height: 146px; }
 
   .bento-card--pipeline .bento-stage { height: 132px; }
 }
@@ -624,7 +624,7 @@ a.bento-card:hover .bento-cta svg {
 
   .bento-card--archive .bento-blueprint { height: 50%; }
 
-  .bento-card--gripper .bento-stage { height: 116px; }
+  .bento-card--gripper .bento-stage { height: 150px; }
   .bento-card--pipeline .bento-stage { height: 112px; }
 
   .bento-card-body--row {
