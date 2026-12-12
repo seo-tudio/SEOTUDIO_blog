@@ -26,8 +26,8 @@
   var GISCUS = {
     repo: "seo-tudio/SEOTUDIO_blog",
     repoId: "R_kgDOWE-2Tw",
-    category: "",
-    categoryId: "",
+    category: "General",
+    categoryId: "DIC_kwDOWE-2T84DNT2F",
     termPrefix: "seotudio/posts/",
     theme: { light: "light", dark: "dark_dimmed" }
   };
