@@ -896,9 +896,9 @@ const GRIP = {
   link: {
     rootX: 10,
     rootY: 35.5,
-    segLen: 7.2,
+    segLen: 6.6,
     segs: 4,
-    bend: [0, 5, 12, 20]  // 관절마다 더해지는 굽힘(도)
+    bend: [0, 4, 10, 18]  // 관절마다 더해지는 굽힘(도)
   }
 };
 
@@ -1041,11 +1041,11 @@ class GripperPanel extends Panel {
 
     // 판을 받쳐 둔 지그
     const jig = new THREE.Mesh(new THREE.BoxGeometry(16, 4, 14), M.dark);
-    R.add(at(jig, -8, 6, 0));
+    R.add(at(jig, 0, 6, 0));
 
     // 눌려 쥐이는 얇은 판
     this.sheet = new THREE.Mesh(new THREE.BoxGeometry(30, 0.8, 20), M.sheet);
-    this.sheet.position.set(-9, 8.4, 0);
+    this.sheet.position.set(0, 8.6, 0);
     R.add(this.sheet);
     const sheetEdge = edgesOf(new THREE.BoxGeometry(30, 0.8, 20), M.edge, 40);
     sheetEdge.position.copy(this.sheet.position);
@@ -1056,16 +1056,6 @@ class GripperPanel extends Panel {
     const root = new THREE.Mesh(new THREE.BoxGeometry(26, 4, 12), M.dark);
     R.add(at(root, 0, 35, 0));
 
-    // 고정 죠 — 링크 손가락과 마주 보는 짧은 쪽
-    this.anvil = new THREE.Group();
-    this.anvil.position.set(-10, 35.5, 0);
-    this.anvil.rotation.z = 0.1;   // 판 쪽으로 살짝 모이는 고정 죠
-    R.add(this.anvil);
-    const anvilGeo = slabGeometry(4.8, 26.4, 12, 2.4);
-    this.anvil.add(at(new THREE.Mesh(anvilGeo, M.jaw), 0, -13.2, 0));
-    this.anvil.add(at(edgesOf(anvilGeo, M.edge, 42), 0, -13.2, 0));
-    const anvilPad = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2, 9.4), M.pad);
-    this.anvil.add(at(anvilPad, 0, -25.4, 0));
 
     // 와이어를 감는 드럼
     const drum = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 5.4, 24), M.metal);
@@ -1075,7 +1065,7 @@ class GripperPanel extends Panel {
     drumHub.rotation.x = Math.PI / 2;
     R.add(at(drumHub, 0, 43, 8.4));
 
-    this.chain = this.buildChain(R, 1);
+    this.chains = [this.buildChain(R, 1), this.buildChain(R, -1)];
 
     /* ---------- 그림자 ---------- */
     this.shadow = contactShadow(118, 92, 0.4);
@@ -1322,8 +1312,7 @@ class GripperPanel extends Panel {
 
     /* ---- 오른쪽: 링크 마디가 굽어 판을 눌러 쥔다 ---- */
     // 쉬는 자세에서도 살짝 굽어 있어, 링크 그리퍼로 바로 읽힌다
-    this.updateChain(this.chain, 0.3 + 0.7 * g);
-    this.anvil.position.y = 35.5 - lift * 0.8;
+    for (const chain of this.chains) this.updateChain(chain, 0.3 + 0.7 * g);
 
     /* ---- 회전 ---- */
     const idle = !this.dragging && now - this.lastTouch > 2400;
