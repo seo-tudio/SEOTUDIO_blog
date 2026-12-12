@@ -234,6 +234,39 @@ a.bento-card:hover .bento-cta svg {
   height: 100%;
 }
 
+/* drawn schematic, only when WebGL is unavailable ----------------------- */
+
+.bento-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  color: var(--text-3);
+}
+
+.bento-fallback svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+}
+
+.bento-card--enclosure .bento-fallback svg {
+  inset: 6% 8% 40%;
+  width: 84%;
+  height: 54%;
+}
+
+html[data-bento3d="fallback"] .bento-fallback {
+  display: block;
+}
+
+html[data-bento3d="fallback"] .bento-canvas {
+  display: none;
+}
+
 .bento-stage {
   position: relative;
   z-index: 2;
@@ -333,9 +366,17 @@ a.bento-card:hover .bento-cta svg {
 
 /* 02 gripper ------------------------------------------------------------- */
 
+.bento-card--gripper .bento-kicker {
+  font-size: 0.5rem;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+
 .bento-card--gripper .bento-stage {
-  height: 128px;
+  height: 150px;
   margin: -2px 0 -4px;
+  overflow: hidden;
+  border-radius: 12px;
 }
 
 /* 03 archive ------------------------------------------------------------- */
@@ -348,6 +389,36 @@ a.bento-card:hover .bento-cta svg {
   z-index: 1;
   height: 68%;
   pointer-events: none;
+  perspective: 900px;
+  perspective-origin: 40% 20%;
+  transform-style: preserve-3d;
+}
+
+/* a slow sheen across the archive glass, so the plane reads as a surface */
+.bento-card--archive::after,
+.bento-card--pipeline::after {
+  content: "";
+  position: absolute;
+  inset: -30% -35%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 40%,
+    color-mix(in srgb, var(--sheen) 70%, transparent) 50%,
+    transparent 60%
+  );
+  transform: translateX(-34%);
+  opacity: 0.55;
+  transition: transform 1.1s var(--ease-out), opacity 0.6s ease;
+}
+
+.bento-card--archive:hover::after,
+.bento-card--pipeline:hover::after,
+.bento-card--archive:focus-within::after,
+.bento-card--pipeline:focus-within::after {
+  transform: translateX(30%);
+  opacity: 0.9;
 }
 
 .bento-blueprint::before {
@@ -374,15 +445,17 @@ a.bento-card:hover .bento-cta svg {
   transform: translate3d(
       calc(var(--mx, 0) * var(--depth, 10) * 1px),
       calc(var(--my, 0) * var(--depth, 10) * 1px),
-      0
+      calc(var(--depth, 10) * 1px)
     )
+    rotateY(calc(var(--mx, 0) * var(--tilt, 8) * 1deg))
+    rotateX(calc(var(--my, 0) * var(--tilt, 8) * -1deg))
     rotate(var(--rot, 0deg));
   transition: transform 0.18s ease-out;
 }
 
-.file-mini--a { left: 14px; top: 72px; --rot: -7deg; --depth: 15; }
-.file-mini--b { right: 12px; top: 62px; --rot: 5deg; --depth: 26; }
-.file-mini--c { left: 62px; top: 120px; --rot: -2deg; --depth: 6; }
+.file-mini--a { left: 18px; top: 72px; --rot: -7deg; --depth: 15; --tilt: 7; }
+.file-mini--b { right: 18px; top: 62px; --rot: 5deg; --depth: 26; --tilt: 11; }
+.file-mini--c { left: 62px; top: 120px; --rot: -2deg; --depth: 6; --tilt: 4; }
 
 .file-mini-inner {
   animation: file-float 7.2s ease-in-out infinite;
@@ -565,7 +638,7 @@ a.bento-card:hover .bento-cta svg {
   .bento-card--archive { grid-area: arc; min-height: 288px; }
   .bento-card--pipeline { grid-area: pipe; min-height: 250px; }
 
-  .bento-card--gripper .bento-stage { height: 146px; }
+  .bento-card--gripper .bento-stage { height: 190px; }
 
   .bento-card--pipeline .bento-stage { height: 132px; }
 }
@@ -624,7 +697,7 @@ a.bento-card:hover .bento-cta svg {
 
   .bento-card--archive .bento-blueprint { height: 56%; }
 
-  .bento-card--gripper .bento-stage { height: 150px; }
+  .bento-card--gripper .bento-stage { height: 190px; }
   .bento-card--pipeline .bento-stage { height: 112px; }
 
   .bento-card-body--row {
@@ -650,5 +723,12 @@ a.bento-card:hover .bento-cta svg {
   .bento-card,
   a.bento-card {
     transition: none;
+  }
+
+  .bento-card--archive::after,
+  .bento-card--pipeline::after {
+    transition: none;
+    transform: none;
+    opacity: 0.35;
   }
 }

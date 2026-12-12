@@ -25,7 +25,10 @@
 │   ├── style.css                       # 디자인, 라이트/다크 테마, 반응형
 │   ├── app.js                          # 최근 글·글 목록 로딩, 마크다운 렌더러, 테마 토글
 │   ├── bento.css                       # Home 쇼케이스 칸 배치·반응형
-│   ├── bento.js                        # Home 쇼케이스 캔버스 4종(함체·그리퍼·아카이브·파이프라인)
+│   ├── bento.js                        # Home 쇼케이스 평면 칸 2종(아카이브·파이프라인)
+│   ├── bento3d.js                      # Home 쇼케이스 3D 칸 2종(함체·가위승강기 그리퍼), Three.js
+│   ├── vendor/
+│   │   └── three.module.min.js         # Three.js r169 (MIT), 고정 버전 로컬 번들
 │   └── favicon.svg
 ├── scripts/
 │   └── gen-seo.py                      # posts.json → sitemap.xml · rss.xml
@@ -40,7 +43,7 @@
 
 | 페이지 | 역할 |
 | --- | --- |
-| `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, 모션 벤토 쇼케이스(함체·그리퍼·아카이브·파이프라인), 최신 글 2편 미리보기 |
+| `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, 벤토 쇼케이스(3D 함체·3D 가위승강기 그리퍼·아카이브·파이프라인), 최신 글 2편 미리보기 |
 | `posts.html` (Posts) | 전체 글 그리드, `전체 · Engineering · AI · Projects · Log` 필터, 태그 필터 줄, 글 개수 |
 | `post.html` | 글 본문, 이미지 라이트박스, 이어서 읽기(관련 글), 댓글 자리. 상단 `← 글 목록으로`는 `posts.html`로 돌아갑니다 |
 
@@ -249,7 +252,7 @@ gh api graphql -f query='query{repository(owner:"seo-tudio",name:"SEOTUDIO_blog"
 
 ## 모션과 인터랙션
 
-빌드 도구 없이 CSS와 바닐라 JS로만 만든, 가볍고 조용한 모션입니다.
+빌드 도구 없이 CSS와 바닐라 JS, 그리고 쇼케이스 두 칸만 Three.js(WebGL)로 만든 모션입니다.
 
 | 요소 | 동작 | 구현 위치 |
 | --- | --- | --- |
@@ -258,8 +261,8 @@ gh api graphql -f query='query{repository(owner:"seo-tudio",name:"SEOTUDIO_blog"
 | 글 카드 | 커서를 따라 최대 ~5° 기울고, 스포트라이트와 얇은 셔머가 지나감 | `.card` · `bindTilt()` |
 | 스크롤 등장 | 화면에 들어올 때 아래에서 살짝 페이드업 (카드끼리 순차 지연) | `.reveal` · `initReveal()` |
 | 채널 카드 | 호버 리프트, 아이콘 색 반전, Instagram 라이브 도트, 이메일 클릭 시 복사 + 토스트 | `.channel-card` · `initEmailCopy()` |
-| 쇼케이스 · 함체 | 커서 방향으로 와이어프레임이 기울고 실링 라인·치수 콜아웃이 함께 돎. 누르면 IPX7 글이 시트로 열림 | `#bento-enclosure` · `EnclosureScene` |
-| 쇼케이스 · 그리퍼 | 리드 스크류·링크가 열고 닫히고 파지 힘 게이지가 따라 오름. hover로 폭 조절, 탭하면 한 번 집기 | `#bento-gripper` · `GripperScene` |
+| 쇼케이스 · 함체 (3D) | 96 × 64 × 34 함체를 WebGL로 세우고, 반투명 몸통 너머 기판·배터리, 분할면의 O-링 실링 라인, M3 여덟 개, 충전 단자·게이지 창, 96.0·34.0·64.0 치수 콜아웃을 함께 돌림. 끌면 회전, 누르면 IPX7 글이 시트로 열림 | `#bento-enclosure` · `EnclosurePanel` |
+| 쇼케이스 · 그리퍼 (3D) | 비대칭 가위승강기(X자 링크 네 개)가 상판을 내려 0.1 mm 용지를 3 mm 틈으로 물고, 13° 측면 패드가 5 kg 아령을 받치는 두 장면을 번갈아 보여 줌. 칩·수치는 `posts.json`이 아니라 실제 치수(3 mm·13°·0.1 mm·5 kg) | `#bento-gripper` · `GripperPanel` |
 | 쇼케이스 · 아카이브 | 모눈 위 파일 카드가 떠 있고 커서를 따라 조금씩 밀림. 글 수·태그는 `posts.json`에서 계산 | `.file-mini` · `initArchive()` |
 | 쇼케이스 · 파이프라인 | 센서→필터→모델→판정으로 패킷이 흐르고 판정 카운터가 올라감. 탭하면 6개 묶음 | `#bento-pipeline` · `PipelineScene` |
 | 한 컷 응원 | 잎사귀 버튼을 누르면 그린 파티클이 터지고 횟수가 쌓임 (`localStorage`에 저장) | `.clap-btn` · `initClap()` · `burst()` |
@@ -267,8 +270,11 @@ gh api graphql -f query='query{repository(owner:"seo-tudio",name:"SEOTUDIO_blog"
 | 이어서 읽기 | 태그가 겹치는 글을 앞세워 최대 3개. 시트 안에서 누르면 시트가 그대로 다음 글로 넘어감 | `.related` · `relatedPosts()` |
 
 - 운영체제에서 **동작 줄이기(prefers-reduced-motion)** 를 켠 방문자에게는 틸트·페이드·
-  펄스가 모두 꺼지고 내용이 바로 보입니다. 쇼케이스 캔버스도 정지 프레임 한 장으로 그립니다.
+  펄스가 모두 꺼지고 내용이 바로 보입니다. 쇼케이스 3D 칸도 용지를 문 정지 프레임 한 장으로 그립니다.
 - 쇼케이스 캔버스는 화면 밖으로 나가거나 탭이 가려지면 애니메이션을 멈춥니다.
+- 3D 칸은 캔버스 두 장(WebGL 컨텍스트 두 개)만 씁니다. Three.js는 `assets/vendor/`의
+  r169 고정 번들이라 CDN이 막히거나 바뀌어도 화면이 흔들리지 않습니다. WebGL을 못 쓰는
+  브라우저에서는 `data-bento3d="fallback"`으로 바뀌며, 마크업에 함께 둔 도면 SVG가 대신 보입니다.
 - 모션을 통째로 끄려면 HTML에서 `progress` 요소와 `reveal` 클래스만 지우면 됩니다.
 - 속도와 세기는 `style.css`의 `--ease`, `bindTilt()` 안의 각도(4.5 / 5.5)와
   `finishReveal()`의 시간으로 조정합니다.

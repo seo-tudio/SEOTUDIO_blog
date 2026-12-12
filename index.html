@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/bento.css?v=10">
+  <link rel="stylesheet" href="assets/bento.css?v=11">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -203,6 +203,17 @@
         <a class="bento-card bento-card--enclosure reveal" href="post.html?slug=2026-12-03-ipx7-waterproof-enclosure" data-post-slug="2026-12-03-ipx7-waterproof-enclosure">
           <canvas class="bento-canvas" id="bento-enclosure" aria-hidden="true"></canvas>
           <span class="bento-veil" aria-hidden="true"></span>
+          <span class="bento-fallback" aria-hidden="true">
+            <svg viewBox="0 0 320 190" fill="none">
+              <g stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+                <path d="m160 22 96 44-96 44-96-44Z"/>
+                <path d="M64 66v38l96 44 96-44V66M160 110v38"/>
+                <path d="M110 60h100M210 60v-12M110 60v-12"/>
+                <circle cx="74" cy="152" r="2.4"/><circle cx="246" cy="152" r="2.4"/>
+                <path d="M74 152h172M74 146v12M246 146v12"/>
+              </g>
+            </svg>
+          </span>
           <div class="bento-card-head">
             <p class="bento-kicker"><span class="bento-num">01</span> MECHANICAL · ENCLOSURE</p>
             <span class="bento-chip">IPX7 · IP6X</span>
@@ -210,7 +221,7 @@
           <div class="bento-card-body">
             <p class="bento-trials" aria-label="침수 시험 3회: 1회와 2회 실패, 3회 통과"><span class="bento-trial is-fail" aria-hidden="true">01 FAIL</span><span class="bento-trial is-fail" aria-hidden="true">02 FAIL</span><span class="bento-trial is-pass" aria-hidden="true">03 PASS</span></p>
             <h3 class="bento-title">돌려 보는 IPX7 함체</h3>
-            <p class="bento-desc">실링 라인과 치수 콜아웃이 함체와 함께 기웁니다. 두 번의 누수 실패 뒤에 잡은 rev.C 도면입니다.</p>
+            <p class="bento-desc">함체를 돌리면 O-링 실링 라인과 치수 콜아웃이 함께 기웁니다. 두 번의 누수 실패 뒤에 잡은 rev.C 도면입니다.</p>
             <span class="bento-cta">방수 설계 기록 열기
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
             </span>
@@ -220,16 +231,27 @@
 
         <article class="bento-card bento-card--gripper reveal">
           <div class="bento-card-head">
-            <p class="bento-kicker"><span class="bento-num">02</span> ROBOTICS · GRIPPER</p>
-            <span class="bento-chip" id="gripper-state">AUTO</span>
+            <p class="bento-kicker"><span class="bento-num">02</span> ROBOTICS · SCISSOR-LIFT HYBRID</p>
+            <span class="bento-chip" id="gripper-state">A4 · 3 mm</span>
           </div>
-          <button class="bento-stage bento-stage--gripper" id="gripper-stage" type="button" aria-label="그리퍼로 한 번 집었다 놓기">
+          <button class="bento-stage bento-stage--gripper" id="gripper-stage" type="button" aria-label="가위승강기 그리퍼로 한 번 집었다 놓기">
             <canvas class="bento-canvas" id="bento-gripper" aria-hidden="true"></canvas>
+            <span class="bento-fallback" aria-hidden="true">
+              <svg viewBox="0 0 300 168" fill="none">
+                <g stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+                  <path d="M62 126h176M52 126v12h196v-12"/>
+                  <path d="m96 126 46-46 46 46M188 126l-46-46-46 46"/>
+                  <path d="M92 72h116M92 72v-8h116v8"/>
+                  <path d="M118 74v12h64V74"/>
+                  <path d="M60 100h-10v34h10M240 100h10v34h-10"/>
+                </g>
+              </svg>
+            </span>
           </button>
           <div class="bento-card-body">
-            <h3 class="bento-title">두 손가락 링크 기구학</h3>
-            <p class="bento-desc">리드 스크류가 벌린 폭만큼 링크가 접히고, 파지 힘 게이지가 따라 오릅니다.</p>
-            <p class="bento-readout" id="grip-readout">OPEN 96 mm · GRIP 0.0 N</p>
+            <h3 class="bento-title">가위승강기 하이브리드 그리퍼</h3>
+            <p class="bento-desc">X자로 엇갈린 링크 네 개가 상판을 내려 0.1 mm 용지를 3 mm 틈으로 물고, 13° 측면 패드가 5 kg 아령을 아래에서 받칩니다.</p>
+            <p class="bento-readout" id="grip-readout">SHEET 0.1 mm · GAP 3.0 mm · 0.0 N</p>
           </div>
         </article>
 
@@ -286,7 +308,7 @@
         </article>
       </div>
 
-      <p class="bento-note">네 칸 모두 마우스와 손가락에 반응합니다 · 움직임 줄이기 설정이 켜져 있으면 정지 화면으로 보입니다.</p>
+      <p class="bento-note">네 칸 모두 마우스와 손가락에 반응합니다 · 3D 칸은 끌어서 돌릴 수 있고, 움직임 줄이기 설정이 켜져 있으면 정지 화면으로 보입니다.</p>
     </section>
 
     <section class="recent wrap" aria-labelledby="recent-heading">
@@ -346,6 +368,15 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="assets/app.js" defer></script>
-  <script src="assets/bento.js?v=8" defer></script>
+  <script src="assets/bento.js?v=9" defer></script>
+  <script type="module" src="assets/bento3d.js?v=1"></script>
+  <script>
+    // Three.js 로드는 성공했는데 그리는 데 실패한 경우까지: 8초 안에 ready가 아니면 도면으로 대체
+    window.setTimeout(function () {
+      if (document.documentElement.getAttribute("data-bento3d") !== "ready") {
+        document.documentElement.setAttribute("data-bento3d", "fallback");
+      }
+    }, 8000);
+  </script>
 </body>
 </html>
