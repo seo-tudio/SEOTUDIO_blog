@@ -313,8 +313,10 @@
 
   var tiltBound = 0;
 
-  function bindTilt(el) {
+  function bindTilt(el, opts) {
     if (!finePointer || reduceMotion) return;
+    var strength = opts && typeof opts.tilt === "number" ? opts.tilt : 1;
+    var lift = opts && typeof opts.lift === "number" ? opts.lift : 3;
     el.dataset.tilt = "on";
 
     var frame = 0;
@@ -327,13 +329,13 @@
       if (!r.width || !r.height) return;
       var px = Math.min(1, Math.max(0, (point.clientX - r.left) / r.width));
       var py = Math.min(1, Math.max(0, (point.clientY - r.top) / r.height));
-      var rx = (0.5 - py) * 2;
-      var ry = (px - 0.5) * 2.5;
+      var rx = (0.5 - py) * 2 * strength;
+      var ry = (px - 0.5) * 2.5 * strength;
       el.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
       el.style.setProperty("--my", (py * 100).toFixed(1) + "%");
       el.style.transform =
         "perspective(900px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" +
-        ry.toFixed(2) + "deg) translateY(-3px)";
+        ry.toFixed(2) + "deg) translateY(-" + lift + "px)";
     }
 
     el.addEventListener(
@@ -1428,7 +1430,8 @@ async function initPosts() {
       if (!path || path.indexOf("..") !== -1 || !FILE_PATH_RE.test(path)) return;
       var label = typeof f.label === "string" && f.label ? f.label : path.split("/").pop();
       var lang = typeof f.lang === "string" ? f.lang.toLowerCase().replace(/[^a-z0-9+#]/g, "") : "";
-      out.push({ label: label, path: path, lang: lang });
+      var note = typeof f.note === "string" && f.note.trim() ? f.note.trim().slice(0, 90) : "";
+      out.push({ label: label, path: path, lang: lang, note: note });
     });
     return out;
   }
@@ -1487,6 +1490,76 @@ async function initPosts() {
     panel.appendChild(frag);
   }
 
+  /* read state — a small local record of cards already opened */
+
+  var READ_KEY = "seotudio-read-files";
+  var readFiles = (function () {
+    var map = Object.create(null);
+    try {
+      var saved = JSON.parse(localStorage.getItem(READ_KEY) || "[]");
+      if (Array.isArray(saved)) {
+        saved.forEach(function (path) {
+          if (typeof path === "string" && path) map[path] = true;
+        });
+      }
+    } catch (e) {
+      /* no saved record: start fresh */
+    }
+    return map;
+  })();
+
+  function rememberRead(path) {
+    if (readFiles[path]) return false;
+    readFiles[path] = true;
+    try {
+      var paths = Object.keys(readFiles);
+      if (paths.length > 120) {
+        paths.slice(0, paths.length - 120).forEach(function (old) {
+          delete readFiles[old];
+        });
+        paths = Object.keys(readFiles);
+      }
+      localStorage.setItem(READ_KEY, JSON.stringify(paths));
+    } catch (e) {
+      /* the badge still shows for this page */
+    }
+    return true;
+  }
+
+  /* file card icons — drawn inline, never loaded from a file or an URL */
+
+  var FILE_ICONS = {
+    code:
+      '<path d="M9.5 8 5 12l4.5 4"></path><path d="M14.5 8 19 12l-4.5 4"></path>',
+    json:
+      '<path d="M9.5 4.5c-2 0-2.9.9-2.9 2.7v2.2c0 1.1-.7 1.8-2.1 1.9 1.4.1 2.1.8 2.1 1.9v2.2c0 1.8.9 2.7 2.9 2.7"></path><path d="M14.5 4.5c2 0 2.9.9 2.9 2.7v2.2c0 1.1.7 1.8 2.1 1.9-1.4.1-2.1.8-2.1 1.9v2.2c0 1.8-.9 2.7-2.9 2.7"></path>',
+    doc:
+      '<path d="M7 3.5h6.6L18 7.9v12.6H7z"></path><path d="M13.4 3.5v4.4H18"></path><path d="M9.6 12.2h5.8"></path><path d="M9.6 15.6h4"></path>',
+    data:
+      '<path d="M4.6 6.6c0-1.3 3.3-2.4 7.4-2.4s7.4 1.1 7.4 2.4-3.3 2.4-7.4 2.4-7.4-1.1-7.4-2.4Z"></path><path d="M4.6 6.6v10.8c0 1.3 3.3 2.4 7.4 2.4s7.4-1.1 7.4-2.4V6.6"></path><path d="M4.6 12c0 1.3 3.3 2.4 7.4 2.4s7.4-1.1 7.4-2.4"></path>'
+  };
+
+  function fileKind(path) {
+    var ext = String(path || "").split(".").pop().toLowerCase();
+    if (/^(py|js|mjs|ts|tsx|jsx|sh|bash|c|cc|cpp|h|hpp|java|go|rs|rb|lua)$/.test(ext)) return "code";
+    if (/^(json|yaml|yml|toml|ini|xml)$/.test(ext)) return "json";
+    if (/^(csv|tsv|xlsx|dat)$/.test(ext)) return "data";
+    return "doc";
+  }
+
+  function fileIcon(kind) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.6");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = FILE_ICONS[kind] || FILE_ICONS.doc;
+    return svg;
+  }
+
   function buildFileViewer(post) {
     var files = safeFiles(post);
     if (!files.length) return null;
@@ -1501,7 +1574,7 @@ async function initPosts() {
     var left = document.createElement("div");
     var eyebrow = document.createElement("p");
     eyebrow.className = "files-eyebrow";
-    eyebrow.textContent = "SOURCE FILES";
+    eyebrow.textContent = "SOURCE FILES · WORKBENCH";
     var title = document.createElement("p");
     title.className = "files-title";
     title.textContent = post.filesTitle || "이 글에 쓴 파일";
@@ -1510,10 +1583,21 @@ async function initPosts() {
 
     var hint = document.createElement("p");
     hint.className = "files-hint";
-    hint.textContent = "탭을 눌러 파일 전환";
 
     head.appendChild(left);
     head.appendChild(hint);
+
+    var stage = document.createElement("div");
+    stage.className = "file-stage";
+
+    var deck = document.createElement("div");
+    deck.className = "file-deck";
+    deck.setAttribute("role", "tablist");
+    deck.setAttribute("aria-label", "파일 카드");
+
+    var rail = document.createElement("span");
+    rail.className = "file-rail";
+    rail.setAttribute("aria-hidden", "true");
 
     var win = document.createElement("div");
     win.className = "file-window";
@@ -1526,10 +1610,15 @@ async function initPosts() {
     lights.setAttribute("aria-hidden", "true");
     for (var d = 0; d < 3; d += 1) lights.appendChild(document.createElement("i"));
 
-    var tabList = document.createElement("div");
-    tabList.className = "file-tabs";
-    tabList.setAttribute("role", "tablist");
-    tabList.setAttribute("aria-label", "파일 선택");
+    var barTitle = document.createElement("span");
+    barTitle.className = "file-bar-title";
+    var barDot = document.createElement("i");
+    barDot.className = "file-bar-dot";
+    barDot.setAttribute("aria-hidden", "true");
+    var barName = document.createElement("span");
+    barName.className = "file-bar-name";
+    barTitle.appendChild(barDot);
+    barTitle.appendChild(barName);
 
     var actions = document.createElement("div");
     actions.className = "file-actions";
@@ -1540,7 +1629,7 @@ async function initPosts() {
     actions.appendChild(copyBtn);
 
     bar.appendChild(lights);
-    bar.appendChild(tabList);
+    bar.appendChild(barTitle);
     bar.appendChild(actions);
 
     var body = document.createElement("div");
@@ -1570,16 +1659,76 @@ async function initPosts() {
     win.appendChild(bar);
     win.appendChild(body);
     win.appendChild(status);
-    block.appendChild(head);
-    block.appendChild(win);
 
-    var tabs = [];
+    stage.appendChild(deck);
+    stage.appendChild(rail);
+    stage.appendChild(win);
+    block.appendChild(head);
+    block.appendChild(stage);
+
+    var cards = [];
     var activeIndex = -1;
     var currentText = "";
+    var fitTimer = 0;
 
     function setStatus(path, meta) {
       statusPath.textContent = path;
+      statusPath.title = path;
       statusMeta.textContent = meta;
+    }
+
+    function readCount() {
+      var n = 0;
+      files.forEach(function (file) {
+        if (readFiles[file.path]) n += 1;
+      });
+      return n;
+    }
+
+    function updateHint() {
+      hint.textContent = "카드를 눌러 꺼내기 · " + readCount() + "/" + files.length + " 확인";
+    }
+
+    // The rail ties the selected card to the window under it, like a short
+    // cable on the mat. Its x follows the card, its height the gap to the window.
+    function placeRail() {
+      if (activeIndex < 0 || !document.body.contains(stage)) {
+        rail.style.opacity = "0";
+        return;
+      }
+      var stageRect = stage.getBoundingClientRect();
+      var deckRect = deck.getBoundingClientRect();
+      var cardRect = cards[activeIndex].getBoundingClientRect();
+      var winRect = win.getBoundingClientRect();
+      var center = cardRect.left + cardRect.width / 2;
+      var minX = deckRect.left + 12;
+      var maxX = deckRect.right - 12;
+      if (center < minX) center = minX;
+      if (center > maxX) center = maxX;
+      var top = deckRect.bottom - stageRect.top - 8;
+      var height = winRect.top - stageRect.top - top - 2;
+      if (height < 4) {
+        rail.style.opacity = "0";
+        return;
+      }
+      rail.style.left = center - stageRect.left + "px";
+      rail.style.top = top + "px";
+      rail.style.height = height + "px";
+      rail.style.opacity = "1";
+    }
+
+    function flow() {
+      if (reduceMotion) return;
+      rail.classList.remove("is-flow");
+      void rail.offsetWidth;
+      rail.classList.add("is-flow");
+    }
+
+    function feed() {
+      if (reduceMotion) return;
+      win.classList.remove("is-fed");
+      void win.offsetWidth;
+      win.classList.add("is-fed");
     }
 
     function fit(animate, tries) {
@@ -1599,17 +1748,30 @@ async function initPosts() {
         void body.offsetHeight;
       }
       body.style.height = target + "px";
+      placeRail();
+      window.clearTimeout(fitTimer);
+      fitTimer = window.setTimeout(placeRail, 340);
+    }
+
+    function slideIn() {
+      panel.classList.remove("is-in");
+      if (reduceMotion) return;
+      void panel.offsetWidth;
+      panel.classList.add("is-in");
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          panel.classList.remove("is-in");
+        });
+      });
     }
 
     function paint(text, file) {
       currentText = text;
-      panel.style.opacity = "0";
       renderCode(panel, text, file.lang);
       var count = text ? text.replace(/\n+$/, "").split("\n").length : 0;
       setStatus(file.path, count + "줄" + (file.lang ? " · " + file.lang : ""));
-      window.requestAnimationFrame(function () {
-        panel.style.opacity = "1";
-      });
+      slideIn();
+      feed();
       fit(true);
     }
 
@@ -1624,17 +1786,39 @@ async function initPosts() {
       fit(true);
     }
 
-    function select(index) {
+    function select(index, animate) {
       if (index < 0 || index >= files.length) return;
       var file = files[index];
+      var changed = index !== activeIndex;
       activeIndex = index;
 
-      tabs.forEach(function (tab, i) {
+      cards.forEach(function (card, i) {
         var on = i === index;
-        tab.setAttribute("aria-selected", on ? "true" : "false");
-        tab.tabIndex = on ? 0 : -1;
+        card.setAttribute("aria-selected", on ? "true" : "false");
+        card.tabIndex = on ? 0 : -1;
       });
-      panel.setAttribute("aria-labelledby", tabs[index].id);
+      panel.setAttribute("aria-labelledby", cards[index].id);
+      barName.textContent = file.label;
+      barName.title = file.path;
+
+      if (rememberRead(file.path)) {
+        cards[index].dataset.read = "true";
+        cards[index].setAttribute("aria-label", file.label + " · 확인한 파일 · 다시 보기");
+      }
+
+      updateHint();
+      placeRail();
+
+      if (animate !== false && changed) {
+        var card = cards[index];
+        card.classList.remove("is-picked");
+        void card.offsetWidth;
+        card.classList.add("is-picked");
+        window.setTimeout(function () {
+          card.classList.remove("is-picked");
+        }, 660);
+        flow();
+      }
 
       var cached = fileCache[file.path];
       if (cached !== undefined) {
@@ -1662,36 +1846,96 @@ async function initPosts() {
     }
 
     files.forEach(function (file, index) {
-      var tab = document.createElement("button");
-      tab.type = "button";
-      tab.className = "file-tab";
-      tab.id = panel.id + "-tab-" + index;
-      tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-selected", "false");
-      tab.setAttribute("aria-controls", panel.id);
-      tab.tabIndex = -1;
+      var kind = fileKind(file.path);
+      var ext = (file.path.split(".").pop() || "FILE").toUpperCase();
+      var remembered = !!readFiles[file.path];
 
-      var dot = document.createElement("span");
-      dot.className = "file-dot";
-      dot.setAttribute("aria-hidden", "true");
-      var label = document.createElement("span");
-      label.textContent = file.label;
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "file-card is-enter";
+      card.id = panel.id + "-card-" + index;
+      card.setAttribute("role", "tab");
+      card.setAttribute("aria-selected", "false");
+      card.setAttribute("aria-controls", panel.id);
+      card.setAttribute(
+        "aria-label",
+        file.label + (remembered ? " · 확인한 파일 · 다시 보기" : " 파일 열기")
+      );
+      card.tabIndex = -1;
+      card.style.setProperty("--i", String(index));
+      card.dataset.kind = kind;
+      if (remembered) card.dataset.read = "true";
 
-      tab.appendChild(dot);
-      tab.appendChild(label);
-      tab.addEventListener("click", function () {
-        select(index);
+      var top = document.createElement("span");
+      top.className = "file-card-top";
+
+      var icon = document.createElement("span");
+      icon.className = "file-card-icon";
+      icon.appendChild(fileIcon(kind));
+
+      var tags = document.createElement("span");
+      tags.className = "file-card-tags";
+
+      var badge = document.createElement("span");
+      badge.className = "file-card-ext";
+      badge.textContent = ext;
+
+      var state = document.createElement("span");
+      state.className = "file-card-state";
+      state.setAttribute("aria-hidden", "true");
+      state.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.5 4 4 9-9.4"></path></svg>';
+
+      tags.appendChild(badge);
+      tags.appendChild(state);
+      top.appendChild(icon);
+      top.appendChild(tags);
+
+      var name = document.createElement("span");
+      name.className = "file-card-name";
+      name.textContent = file.label;
+      name.title = file.label;
+
+      var note = document.createElement("span");
+      note.className = "file-card-note";
+      note.textContent = file.note || (file.lang ? file.lang + " 파일" : "파일");
+
+      card.appendChild(top);
+      card.appendChild(name);
+      card.appendChild(note);
+
+      card.addEventListener("click", function () {
+        select(index, true);
       });
-      tab.addEventListener("keydown", function (e) {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      card.addEventListener("keydown", function (e) {
+        var next = -1;
+        if (e.key === "ArrowRight") next = (index + 1) % files.length;
+        else if (e.key === "ArrowLeft") next = (index - 1 + files.length) % files.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = files.length - 1;
+        if (next < 0) return;
         e.preventDefault();
-        var next = (index + (e.key === "ArrowRight" ? 1 : -1) + files.length) % files.length;
-        select(next);
-        tabs[next].focus();
+        select(next, true);
+        cards[next].focus();
+        if (cards[next].scrollIntoView) {
+          cards[next].scrollIntoView({
+            block: "nearest",
+            inline: "nearest",
+            behavior: reduceMotion ? "auto" : "smooth"
+          });
+        }
       });
+      bindTilt(card, { tilt: 1.7, lift: 7 });
 
-      tabList.appendChild(tab);
-      tabs.push(tab);
+      card.addEventListener("animationend", function (e) {
+        if (e.animationName === "file-card-in") card.classList.remove("is-enter");
+      });
+      window.setTimeout(function () {
+        card.classList.remove("is-enter");
+      }, 900 + index * 70);
+
+      deck.appendChild(card);
+      cards.push(card);
     });
 
     copyBtn.addEventListener("click", function () {
@@ -1710,15 +1954,26 @@ async function initPosts() {
       });
     });
 
+    deck.addEventListener("scroll", placeRail, { passive: true });
+
+    rail.addEventListener("animationend", function (e) {
+      if (e.target === rail) rail.classList.remove("is-flow");
+    });
+    win.addEventListener("animationend", function (e) {
+      if (e.target === win) win.classList.remove("is-fed");
+    });
+
     fileViewers.push({
       win: win,
       fit: function () {
         fit(false);
+        placeRail();
       }
     });
 
+    updateHint();
     body.style.height = "200px";
-    select(0);
+    select(0, false);
 
     return block;
   }

@@ -15,8 +15,8 @@
       "tags": ["엔지니어링", "방수", "IPX7", "3D프린팅", "에코플렉스"],
       "filesTitle": "시험 전에 돌린 스크립트와 함체 스펙",
       "files": [
-        { "label": "ipx7-compression-check.py", "path": "posts/files/ipx7-compression-check.py", "lang": "python" },
-        { "label": "enclosure-spec.json", "path": "posts/files/enclosure-spec.json", "lang": "json" }
+        { "label": "ipx7-compression-check.py", "path": "posts/files/ipx7-compression-check.py", "lang": "python", "note": "시험 조건과 가스켓 압축량을 계산하는 스크립트" },
+        { "label": "enclosure-spec.json", "path": "posts/files/enclosure-spec.json", "lang": "json", "note": "함체 치수·소재·시험 조건 스펙" }
       ]
     },
     {
