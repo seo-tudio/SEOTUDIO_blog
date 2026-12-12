@@ -591,6 +591,9 @@
     else ctx.rect(cx - 62, railY, 124, 7);
     ctx.fillStyle = rgba(pal.sunken, 1);
     ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = rgba(pal.text3, 0.35);
+    ctx.stroke();
 
     // lead screw
     ctx.beginPath();
@@ -687,7 +690,7 @@
       ctx.fillStyle = rgba(pal.sunken, 1);
       ctx.fill();
       ctx.lineWidth = 1.2;
-      ctx.strokeStyle = line;
+      ctx.strokeStyle = rgba(pal.text3, 0.55);
       ctx.stroke();
 
       ctx.beginPath();
