@@ -896,9 +896,9 @@ const GRIP = {
   link: {
     rootX: 10,
     rootY: 35.5,
-    segLen: 5.4,
-    segs: 5,
-    bend: [0, 0, 6, 14, 22]  // 관절마다 더해지는 굽힘(도)
+    segLen: 7.2,
+    segs: 4,
+    bend: [0, 5, 12, 20]  // 관절마다 더해지는 굽힘(도)
   }
 };
 
@@ -1059,10 +1059,10 @@ class GripperPanel extends Panel {
     // 고정 죠 — 링크 손가락과 마주 보는 짧은 쪽
     this.anvil = new THREE.Group();
     R.add(this.anvil);
-    const anvilGeo = slabGeometry(5.6, 25.5, 12, 2.4);
+    const anvilGeo = slabGeometry(4.8, 25.5, 12, 2.4);
     this.anvil.add(at(new THREE.Mesh(anvilGeo, M.jaw), -10, 22.75, 0));
     this.anvil.add(at(edgesOf(anvilGeo, M.edge, 42), -10, 22.75, 0));
-    const anvilPad = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2, 9.4), M.pad);
+    const anvilPad = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2, 9.4), M.pad);
     this.anvil.add(at(anvilPad, -10, 9.8, 0));
 
     // 와이어를 감는 드럼
@@ -1093,25 +1093,25 @@ class GripperPanel extends Panel {
     const chain = { sign, mods: [] };
 
     for (let i = 0; i < C.segs; i += 1) {
-      const spine = new THREE.Mesh(slabGeometry(C.segLen + 3, 4, 5.4, 1.8), M.link);
+      const spine = new THREE.Mesh(slabGeometry(C.segLen + 3.4, 5, 5.6, 2.2), M.link);
       parent.add(spine);
 
       // 교차하는 짧은 링크는 길이가 마디마다 달라 x로 늘려 쓴다
-      const cross = new THREE.Mesh(slabGeometry(1, 3.2, 3.8, 1.4), M.jaw);
+      const cross = new THREE.Mesh(slabGeometry(1, 4.2, 4, 1.8), M.jaw);
       parent.add(cross);
 
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 9, 16), M.metal);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 9.4, 18), M.metal);
       pin.rotation.x = Math.PI / 2;
       parent.add(pin);
 
       const mod = { spine, cross, pin };
-      if (i === C.segs - 2) {
-        const pad = new THREE.Mesh(slabGeometry(5.4, 1.8, 8.8, 0.9), M.pad);
+      if (i === C.segs - 1) {
+        const pad = new THREE.Mesh(slabGeometry(6.4, 1.8, 8.8, 0.9), M.pad);
         parent.add(pad);
         mod.pad = pad;
       }
       if (i === C.segs - 1) {
-        const tip = new THREE.Mesh(slabGeometry(5.2, 2.8, 7.8, 1.4), M.pad);
+        const tip = new THREE.Mesh(slabGeometry(6.2, 3, 8, 1.5), M.pad);
         parent.add(tip);
         mod.tip = tip;
       }
@@ -1154,10 +1154,10 @@ class GripperPanel extends Panel {
       const px = -dy / len;
       const py = dx / len;
       const side = i % 2 === 0 ? 1 : -1;
-      const ax = x + px * 3.3 * side;
-      const ay = y + py * 3.3 * side;
-      const bx = nx - px * 2.2 * side;
-      const by = ny - py * 2.2 * side;
+      const ax = x + px * 2.8 * side;
+      const ay = y + py * 2.8 * side;
+      const bx = nx - px * 2.8 * side;
+      const by = ny - py * 2.8 * side;
       mod.cross.position.set((ax + bx) / 2, (ay + by) / 2, 2.1);
       mod.cross.rotation.z = Math.atan2(by - ay, bx - ax);
       mod.cross.scale.x = Math.hypot(bx - ax, by - ay) || 1;
