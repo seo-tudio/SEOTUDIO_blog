@@ -226,24 +226,24 @@
     var w = this.w;
     var h = this.h;
     var time = (t - this.born) / 1000;
-    var compact = w < 340;
+    var compact = w < 350;
 
     this.clear();
 
     // idle breathing, replaced by the pointer while it is over the card
-    var targetYaw = -0.5 + Math.sin(time * 0.34) * 0.55;
-    var targetPitch = 0.33 + Math.sin(time * 0.27) * 0.07;
+    var targetYaw = -0.62 + Math.sin(time * 0.32) * 0.52;
+    var targetPitch = 0.36 + Math.sin(time * 0.26) * 0.06;
     if (this.pointer) {
-      targetYaw = (this.pointer.x - 0.5) * 1.15 - 0.12;
-      targetPitch = 0.1 + (0.5 - Math.min(this.pointer.y, 0.68)) * 0.6;
+      targetYaw = (this.pointer.x - 0.5) * 1.2 - 0.18;
+      targetPitch = 0.12 + (0.5 - Math.min(this.pointer.y, 0.66)) * 0.62;
     }
     var ease = reduceMotion ? 1 : 1 - Math.exp(-Math.max(dt, 1) / 130);
     this.yaw += (targetYaw - this.yaw) * ease;
     this.pitch += (targetPitch - this.pitch) * ease;
 
     var cx = w * 0.5;
-    var cy = h * (compact ? 0.34 : 0.375);
-    var unit = Math.min(w * 0.31, h * 0.21);
+    var cy = h * (compact ? 0.34 : 0.37);
+    var unit = Math.min(w * 0.34, h * 0.235);
     var cosY = Math.cos(this.yaw);
     var sinY = Math.sin(this.yaw);
     var cosX = Math.cos(this.pitch);
@@ -277,19 +277,19 @@
       faceOn[f] = normal(FACES[f].n)[2] > 0.001;
     }
 
-    // soft light behind the box
-    var glow = ctx.createRadialGradient(cx, cy, unit * 0.2, cx, cy, unit * 2.6);
-    glow.addColorStop(0, rgba(pal.accent, pal.dark ? 0.16 : 0.1));
+    // soft light behind the frame
+    var glow = ctx.createRadialGradient(cx, cy - unit * 0.1, unit * 0.2, cx, cy - unit * 0.1, unit * 2.5);
+    glow.addColorStop(0, rgba(pal.accent, pal.dark ? 0.12 : 0.08));
     glow.addColorStop(1, rgba(pal.accent, 0));
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
 
     // shadow on the floor
     ctx.save();
+    ctx.filter = "blur(7px)";
     ctx.beginPath();
-    ctx.ellipse(cx, cy + unit * 0.72, unit * 1.02, unit * 0.2, 0, 0, Math.PI * 2);
-    ctx.fillStyle = rgba(pal.text, pal.dark ? 0.18 : 0.07);
-    ctx.filter = "blur(6px)";
+    ctx.ellipse(cx, cy + unit * 0.74, unit * 1.0, unit * 0.16, 0, 0, Math.PI * 2);
+    ctx.fillStyle = rgba(pal.text, pal.dark ? 0.22 : 0.08);
     ctx.fill();
     ctx.restore();
 
@@ -314,7 +314,7 @@
         else ctx.lineTo(p.x, p.y);
       }
       ctx.closePath();
-      ctx.fillStyle = rgba(pal.accent, face.tone * (shown ? 1 : 0.4) * (pal.dark ? 1.25 : 1));
+      ctx.fillStyle = rgba(pal.accent, face.tone * (shown ? 1 : 0.4) * (pal.dark ? 1.2 : 1));
       ctx.fill();
     }
 
@@ -340,34 +340,41 @@
     }
     ctx.setLineDash([]);
 
-    // O-ring groove: a dashed loop just under the lid
-    var sealY = BOX.hh * 0.5;
-    var sealIn = 0.93;
-    var seal = [
-      project(-BOX.hw * sealIn, sealY, -BOX.hd * sealIn),
-      project(BOX.hw * sealIn, sealY, -BOX.hd * sealIn),
-      project(BOX.hw * sealIn, sealY, BOX.hd * sealIn),
-      project(-BOX.hw * sealIn, sealY, BOX.hd * sealIn)
+    // O-ring groove: a dashed seam on the visible side walls
+    var sealY = BOX.hh * 0.72;
+    var ss = 0.965;
+    var w6 = BOX.hw * ss;
+    var d6 = BOX.hd * ss;
+    var seam = [
+      { face: 0, a: [-w6, sealY, d6], b: [w6, sealY, d6] },
+      { face: 3, a: [w6, sealY, d6], b: [w6, sealY, -d6] },
+      { face: 1, a: [w6, sealY, -d6], b: [-w6, sealY, -d6] },
+      { face: 2, a: [-w6, sealY, -d6], b: [-w6, sealY, d6] }
     ];
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(seal[0].x, seal[0].y);
-    for (k = 1; k < 4; k += 1) ctx.lineTo(seal[k].x, seal[k].y);
-    ctx.closePath();
     ctx.setLineDash([5, 4]);
     ctx.lineDashOffset = reduceMotion ? 0 : -time * 11;
-    ctx.lineWidth = 1.7;
+    ctx.lineWidth = 1.6;
     ctx.strokeStyle = rgba(pal.accent, 0.95);
-    ctx.shadowColor = rgba(pal.accent, 0.5);
-    ctx.shadowBlur = 8;
-    ctx.stroke();
+    ctx.shadowColor = rgba(pal.accent, 0.45);
+    ctx.shadowBlur = 7;
+    for (i = 0; i < seam.length; i += 1) {
+      if (!faceOn[seam[i].face]) continue;
+      var s0 = project(seam[i].a[0], seam[i].a[1], seam[i].a[2]);
+      var s1 = project(seam[i].b[0], seam[i].b[1], seam[i].b[2]);
+      ctx.beginPath();
+      ctx.moveTo(s0.x, s0.y);
+      ctx.lineTo(s1.x, s1.y);
+      ctx.stroke();
+    }
     ctx.restore();
     ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
 
     // 8 M3 screws around the lid edge
     var screws = [
-      [-0.6, -0.82], [0, -0.84], [0.6, -0.82],
-      [-0.6, 0.82], [0, 0.84], [0.6, 0.82],
+      [-0.6, -0.8], [0, -0.83], [0.6, -0.8],
+      [-0.6, 0.8], [0, 0.83], [0.6, 0.8],
       [-0.84, 0], [0.84, 0]
     ];
     for (i = 0; i < screws.length; i += 1) {
@@ -386,83 +393,86 @@
       ctx.stroke();
     }
 
-    // dimension callouts
-    ctx.font = '500 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    // dimension callouts, placed on the edges facing the viewer
+    ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.fillStyle = rgba(pal.text3, 0.95);
-    ctx.strokeStyle = rgba(pal.text3, 0.38);
+    ctx.strokeStyle = rgba(pal.text3, 0.4);
     ctx.lineWidth = 1;
 
-    var p4 = pts[4];
-    var p5 = pts[5];
-    var p6 = pts[6];
+    function drawDim(ia, ib, label, offset) {
+      var pa = pts[ia];
+      var pb = pts[ib];
+      var dx = pb.x - pa.x;
+      var dy = pb.y - pa.y;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 8) return;
+      var nx = -dy / len;
+      var ny = dx / len;
+      var mx = (pa.x + pb.x) / 2 - cx;
+      var my = (pa.y + pb.y) / 2 - cy;
+      if (nx * mx + ny * my < 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      var ax = pa.x + nx * offset;
+      var ay = pa.y + ny * offset;
+      var bx = pb.x + nx * offset;
+      var by = pb.y + ny * offset;
 
-    // width, under the front-bottom edge
-    var wy = Math.max(p4.y, p5.y) + (compact ? 16 : 22);
-    ctx.setLineDash([2, 3]);
-    ctx.beginPath();
-    ctx.moveTo(p4.x, p4.y + 3);
-    ctx.lineTo(p4.x, wy);
-    ctx.moveTo(p5.x, p5.y + 3);
-    ctx.lineTo(p5.x, wy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.moveTo(p4.x, wy);
-    ctx.lineTo(p5.x, wy);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(p4.x + 1, wy - 2.5);
-    ctx.lineTo(p4.x - 1, wy + 2.5);
-    ctx.moveTo(p5.x + 1, wy - 2.5);
-    ctx.lineTo(p5.x - 1, wy + 2.5);
-    ctx.stroke();
-    ctx.textAlign = "center";
-    ctx.fillText("96.0", (p4.x + p5.x) / 2, wy - 5);
-
-    // height, right of the front edge
-    var hx = p6.x > p5.x ? p6.x + (compact ? 14 : 20) : p5.x + (compact ? 14 : 20);
-    ctx.setLineDash([2, 3]);
-    ctx.beginPath();
-    ctx.moveTo(p5.x + 2, p5.y);
-    ctx.lineTo(hx, p5.y);
-    ctx.moveTo(p6.x + 2, p6.y);
-    ctx.lineTo(hx, p6.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.moveTo(hx, p5.y);
-    ctx.lineTo(hx, p6.y);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(hx - 2.5, p5.y - 1);
-    ctx.lineTo(hx + 2.5, p5.y + 1);
-    ctx.moveTo(hx - 2.5, p6.y - 1);
-    ctx.lineTo(hx + 2.5, p6.y + 1);
-    ctx.stroke();
-    ctx.save();
-    ctx.translate(hx + 9, (p5.y + p6.y) / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillText("34.0", 0, 0);
-    ctx.restore();
-
-    // gasket leader, to the left of the seal line
-    if (!compact) {
-      var lead = seal[0];
+      ctx.setLineDash([2, 3]);
       ctx.beginPath();
-      ctx.moveTo(lead.x - 4, lead.y + 2);
-      ctx.lineTo(lead.x - 26, lead.y + 12);
-      ctx.lineTo(lead.x - 54, lead.y + 12);
-      ctx.strokeStyle = rgba(pal.accent, 0.5);
+      ctx.moveTo(pa.x + nx * 3, pa.y + ny * 3);
+      ctx.lineTo(ax, ay);
+      ctx.moveTo(pb.x + nx * 3, pb.y + ny * 3);
+      ctx.lineTo(bx, by);
       ctx.stroke();
+      ctx.setLineDash([]);
+
       ctx.beginPath();
-      ctx.arc(lead.x - 4, lead.y + 2, 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = rgba(pal.accent, 0.9);
-      ctx.fill();
-      ctx.font = '500 8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.textAlign = "right";
-      ctx.fillStyle = rgba(pal.accentText, 0.9);
-      ctx.fillText("SEAL · O-RING 2.0", lead.x - 56, lead.y + 15);
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+
+      var tx = (bx - ax) / len;
+      var ty = (by - ay) / len;
+      ctx.beginPath();
+      ctx.moveTo(ax - (tx + nx) * 2.4, ay - (ty + ny) * 2.4);
+      ctx.lineTo(ax + (tx + nx) * 2.4, ay + (ty + ny) * 2.4);
+      ctx.moveTo(bx - (tx + nx) * 2.4, by - (ty + ny) * 2.4);
+      ctx.lineTo(bx + (tx + nx) * 2.4, by + (ty + ny) * 2.4);
+      ctx.stroke();
+
+      var angle = Math.atan2(by - ay, bx - ax);
+      if (angle > Math.PI / 2) angle -= Math.PI;
+      if (angle < -Math.PI / 2) angle += Math.PI;
+      ctx.save();
+      ctx.translate((ax + bx) / 2, (ay + by) / 2);
+      ctx.rotate(angle);
+      ctx.textAlign = "center";
+      ctx.fillText(label, 0, -5);
+      ctx.restore();
     }
+
+    function nearer(pairA, pairB) {
+      var za = (pts[pairA[0]].z + pts[pairA[1]].z) / 2;
+      var zb = (pts[pairB[0]].z + pts[pairB[1]].z) / 2;
+      return za >= zb ? pairA : pairB;
+    }
+
+    var widthEdge = nearer([4, 5], [1, 0]);
+    var depthEdge = nearer([5, 1], [0, 4]);
+    drawDim(widthEdge[0], widthEdge[1], "96.0", compact ? 15 : 19);
+    drawDim(depthEdge[0], depthEdge[1], "64.0", compact ? 13 : 17);
+
+    var heightEdges = [[4, 7], [5, 6], [1, 2], [0, 3]];
+    var tallest = null;
+    for (i = 0; i < heightEdges.length; i += 1) {
+      var e0 = pts[heightEdges[i][0]];
+      var e1 = pts[heightEdges[i][1]];
+      var l = Math.sqrt((e0.x - e1.x) * (e0.x - e1.x) + (e0.y - e1.y) * (e0.y - e1.y));
+      if (!tallest || l > tallest.l) tallest = { e: heightEdges[i], l: l };
+    }
+    drawDim(tallest.e[0], tallest.e[1], "34.0", compact ? 13 : 17);
 
     // droplets, a hint of the immersion test
     for (i = 0; i < this.drops.length; i += 1) {
@@ -553,74 +563,78 @@
     var ease = reduceMotion ? 1 : 1 - Math.exp(-Math.max(dt, 1) / 160);
     this.open += (target - this.open) * ease;
 
-    var contact = Math.max(0, Math.min(1, (0.2 - this.open) / 0.2));
+    var contact = Math.max(0, Math.min(1, (0.18 - this.open) / 0.18));
     var targetForce = 12.6 * contact * contact;
     this.force += (targetForce - this.force) * (reduceMotion ? 1 : 1 - Math.exp(-Math.max(dt, 1) / 130));
 
     this.clear();
 
-    // 360 × 140 stage, letterboxed into the canvas
-    var VW = 360;
+    // 300 × 140 stage, letterboxed into the canvas
+    var VW = 300;
     var VH = 140;
     var scale = Math.min(this.w / VW, this.h / VH);
     ctx.save();
     ctx.translate((this.w - VW * scale) / 2, (this.h - VH * scale) / 2);
     ctx.scale(scale, scale);
 
-    var cx = 180;
-    var railY = 116;
-    var barTop = 62;
-    var barH = 48;
-    var hx = 17.5 + this.open * 28.5; // half the finger spread
-    var linkLen = 48;
-    var nutY = railY - 4 - Math.sqrt(Math.max(4, linkLen * linkLen - hx * hx));
-    var lift = contact * 3;
+    var cx = 150;
+    var railY = 118;
+    var barTop = 60;
+    var barH = 58;
+    var hx = 24 + this.open * 44; // half the finger spread
+    var linkLen = 78;
+    var nutY = railY - 4 - Math.sqrt(Math.max(16, linkLen * linkLen - hx * hx));
+    var lift = contact * 4;
 
-    var line = rgba(pal.line, 0.9);
-    var ink3 = rgba(pal.text3, 0.9);
+    var line = rgba(pal.line, 0.95);
 
-    // rail
+    // guide rail the fingers ride on
     ctx.beginPath();
-    ctx.moveTo(cx - 96, railY + 4);
-    ctx.lineTo(cx + 96, railY + 4);
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = line;
-    ctx.stroke();
-    for (var i = 0; i < 2; i += 1) {
-      ctx.beginPath();
-      ctx.arc(cx - 96 + i * 192, railY + 4, 2.6, 0, Math.PI * 2);
-      ctx.fillStyle = rgba(pal.text3, 0.5);
-      ctx.fill();
-    }
+    if (ctx.roundRect) ctx.roundRect(cx - 72, railY + 2, 144, 8, 4);
+    else ctx.rect(cx - 72, railY + 2, 144, 8);
+    ctx.fillStyle = rgba(pal.sunken, 1);
+    ctx.fill();
 
     // lead screw
     ctx.beginPath();
-    ctx.moveTo(cx, 40);
-    ctx.lineTo(cx, 104);
-    ctx.lineWidth = 5;
+    ctx.moveTo(cx, 16);
+    ctx.lineTo(cx, 92);
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
     ctx.strokeStyle = rgba(pal.sunken, 1);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx, 40);
-    ctx.lineTo(cx, 104);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = rgba(pal.text3, 0.45);
+    ctx.strokeStyle = rgba(pal.text3, 0.35);
     ctx.stroke();
-    var phase = reduceMotion ? 0 : (this.open * 26) % 5.5;
-    for (var y = 40 + phase; y < 104; y += 5.5) {
+
+    var phase = reduceMotion ? 0 : (this.open * 30) % 6;
+    for (var ty = 24 + phase; ty < 90; ty += 6) {
       ctx.beginPath();
-      ctx.moveTo(cx - 7, y + 2);
-      ctx.lineTo(cx + 7, y);
+      ctx.moveTo(cx - 8, ty + 2.4);
+      ctx.lineTo(cx + 8, ty);
       ctx.lineWidth = 1;
-      ctx.strokeStyle = rgba(pal.text3, 0.32);
+      ctx.strokeStyle = rgba(pal.text3, 0.28);
       ctx.stroke();
     }
 
-    // nut on the screw
+    // knob at the top of the screw
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(cx - 15, nutY - 6, 30, 12, 3);
-    else ctx.rect(cx - 15, nutY - 6, 30, 12);
+    ctx.arc(cx, 14, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = rgba(pal.sunken, 1);
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = line;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 3.4, 14);
+    ctx.lineTo(cx + 3.4, 14);
+    ctx.strokeStyle = rgba(pal.text3, 0.55);
+    ctx.stroke();
+
+    // nut
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - 17, nutY - 6, 34, 12, 3);
+    else ctx.rect(cx - 17, nutY - 6, 34, 12);
     ctx.fillStyle = rgba(pal.sunken, 1);
     ctx.fill();
     ctx.lineWidth = 1.2;
@@ -634,48 +648,45 @@
       ctx.lineTo(cx + side * hx, railY - 4);
       ctx.lineWidth = 3.4;
       ctx.lineCap = "round";
-      ctx.strokeStyle = rgba(pal.accent, 0.85);
+      ctx.strokeStyle = rgba(pal.accent, 0.8);
       ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(cx + side * hx, railY - 4, 3.4, 0, Math.PI * 2);
-      ctx.fillStyle = rgba(pal.accent, 0.9);
-      ctx.fill();
     });
 
     // the part being picked up
-    var partY = 84 - lift;
+    var partTop = 78 - lift;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(cx - 15, partY, 30, 26, 4);
-    else ctx.rect(cx - 15, partY, 30, 26);
-    ctx.fillStyle = rgba(pal.accent, pal.dark ? 0.2 : 0.13);
+    if (ctx.roundRect) ctx.roundRect(cx - 20, partTop, 40, 30, 5);
+    else ctx.rect(cx - 20, partTop, 40, 30);
+    ctx.fillStyle = rgba(pal.accent, pal.dark ? 0.2 : 0.14);
     ctx.fill();
     ctx.lineWidth = 1.2;
-    ctx.strokeStyle = rgba(pal.accent, 0.6);
+    ctx.strokeStyle = rgba(pal.accent, 0.55);
     ctx.stroke();
-    if (!reduceMotion && contact > 0.4) {
+    if (contact > 0.25) {
       ctx.beginPath();
-      ctx.moveTo(cx - 9, partY + 7);
-      ctx.lineTo(cx + 9, partY + 7);
-      ctx.moveTo(cx - 9, partY + 13);
-      ctx.lineTo(cx + 5, partY + 13);
+      ctx.moveTo(cx - 11, partTop + 8);
+      ctx.lineTo(cx + 11, partTop + 8);
+      ctx.moveTo(cx - 11, partTop + 15);
+      ctx.lineTo(cx + 6, partTop + 15);
       ctx.lineWidth = 1;
-      ctx.strokeStyle = rgba(pal.accent, 0.5);
+      ctx.strokeStyle = rgba(pal.accent, 0.45);
       ctx.stroke();
     }
 
     // pedestal
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(cx - 24, 112, 48, 5, 2.5);
-    else ctx.rect(cx - 24, 112, 48, 5);
+    if (ctx.roundRect) ctx.roundRect(cx - 26, 110, 52, 5, 2.5);
+    else ctx.rect(cx - 26, 110, 52, 5);
     ctx.fillStyle = rgba(pal.sunken, 1);
     ctx.fill();
 
     // fingers
     [-1, 1].forEach(function (side) {
       var x = cx + side * hx;
+
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x - 4.25, barTop, 8.5, barH, 4.25);
-      else ctx.rect(x - 4.25, barTop, 8.5, barH);
+      if (ctx.roundRect) ctx.roundRect(x - 5, barTop, 10, barH, 5);
+      else ctx.rect(x - 5, barTop, 10, barH);
       ctx.fillStyle = rgba(pal.sunken, 1);
       ctx.fill();
       ctx.lineWidth = 1.2;
@@ -683,51 +694,65 @@
       ctx.stroke();
 
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x + side * 3.2 - 1.6, barTop + 22 - lift, 3.2, 22, 1.6);
-      else ctx.rect(x + side * 3.2 - 1.6, barTop + 22 - lift, 3.2, 22);
+      if (ctx.roundRect) ctx.roundRect(x + side * 4 - 1.8, barTop + 20 - lift, 3.6, 22, 1.8);
+      else ctx.rect(x + side * 4 - 1.8, barTop + 20 - lift, 3.6, 22);
       ctx.fillStyle = rgba(pal.accent, 0.85);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(x, barTop + 8, 
-        2.2, 0, Math.PI * 2);
-      ctx.fillStyle = rgba(pal.text3, 0.5);
+      ctx.arc(x, barTop + 10, 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(pal.text3, 0.45);
       ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x, railY - 4, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(pal.elev, 1);
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = rgba(pal.accent, 0.9);
+      ctx.stroke();
     });
 
     // force gauge
-    var gx = 30;
-    var gw = 300;
-    var gy = 132;
+    var gx = 24;
+    var gw = 252;
+    var gy = 131;
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(gx, gy, gw, 3, 1.5);
     else ctx.rect(gx, gy, gw, 3);
     ctx.fillStyle = rgba(pal.sunken, 1);
     ctx.fill();
-    var fillW = (gw * Math.min(1, this.force / 16)) || 0;
-    if (fillW > 0.5) {
+    var fillW = gw * Math.min(1, this.force / 16);
+    if (fillW > 2) {
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(gx, gy, fillW, 3, 1.5);
       else ctx.rect(gx, gy, fillW, 3);
       ctx.fillStyle = rgba(pal.accent, 0.9);
       ctx.fill();
     }
-    ctx.font = '600 7px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    ctx.textAlign = "left";
-    ctx.fillStyle = rgba(pal.text3, 0.95);
-    ctx.fillText("GRIP", gx, gy - 4);
-    ctx.textAlign = "right";
-    ctx.fillText(this.force.toFixed(1) + " N", gx + gw, gy - 4);
+    for (var gt = 0; gt <= 4; gt += 1) {
+      var tx2 = gx + (gw * gt) / 4;
+      ctx.beginPath();
+      ctx.moveTo(tx2, gy + 5);
+      ctx.lineTo(tx2, gy + 8);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = rgba(pal.text3, 0.35);
+      ctx.stroke();
+    }
 
-    // opening width, small readout on the left of the rail
-    var mm = Math.round((hx * 2 - 8.5) * 1.15);
+    ctx.font = '600 8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.fillStyle = rgba(pal.text3, 0.95);
     ctx.textAlign = "left";
-    ctx.fillStyle = rgba(pal.text3, 0.9);
-    ctx.fillText("OPEN " + mm + " mm", gx, 24);
+    ctx.fillText("GRIP", gx, gy - 5);
+    ctx.textAlign = "right";
+    ctx.fillText(this.force.toFixed(1) + " N", gx + gw, gy - 5);
+
+    var mm = Math.round((hx * 2 - 10) * 0.75);
+    ctx.textAlign = "left";
+    ctx.fillText("OPEN " + mm + " mm", gx, 14);
     if (this.pointer || this.holdUntil > 0) {
       ctx.textAlign = "right";
-      ctx.fillStyle = rgba(pal.text3, 0.9);
-      ctx.fillText(this.mode === "grip" ? "GRIP" : "MANUAL", gx + gw, 24);
+      ctx.fillText(this.mode === "grip" ? "GRIP" : "MANUAL", gx + gw, 14);
     }
 
     ctx.restore();

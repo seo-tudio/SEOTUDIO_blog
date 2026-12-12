@@ -276,13 +276,13 @@ a.bento-card:hover .bento-cta svg {
   right: 0;
   bottom: 0;
   z-index: 2;
-  height: 58%;
+  height: 42%;
   pointer-events: none;
   background: linear-gradient(
     to top,
-    var(--bg-elev) 26%,
-    color-mix(in srgb, var(--bg-elev) 86%, transparent) 56%,
-    transparent 88%
+    var(--bg-elev) 0%,
+    color-mix(in srgb, var(--bg-elev) 92%, transparent) 34%,
+    transparent 82%
   );
 }
 
@@ -292,6 +292,43 @@ a.bento-card:hover .bento-cta svg {
 
 .bento-card--enclosure .bento-desc {
   max-width: 42ch;
+}
+
+.bento-trials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 2px;
+}
+
+.bento-trial {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-sunken) 70%, transparent);
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.06em;
+}
+
+.bento-trial.is-fail {
+  color: var(--text-2);
+}
+
+.bento-trial.is-pass {
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+}
+
+.bento-readout {
+  margin: 2px 0 0;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* 02 gripper ------------------------------------------------------------- */
@@ -312,8 +349,8 @@ a.bento-card:hover .bento-cta svg {
   height: 68%;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--text) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--text) 11%, transparent) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: -1px -1px;
   -webkit-mask-image: radial-gradient(130% 100% at 38% 18%, #000 22%, transparent 74%);
@@ -322,12 +359,12 @@ a.bento-card:hover .bento-cta svg {
 
 .file-mini {
   position: absolute;
-  width: 124px;
+  width: 142px;
   padding: 7px 9px 8px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--bg-elev) 93%, transparent);
-  box-shadow: 0 14px 28px -22px rgba(16, 20, 26, 0.6);
+  background: color-mix(in srgb, var(--bg-elev) 94%, transparent);
+  box-shadow: 0 16px 30px -24px rgba(16, 20, 26, 0.7);
   transform: translate3d(
       calc(var(--mx, 0) * var(--depth, 10) * 1px),
       calc(var(--my, 0) * var(--depth, 10) * 1px),
@@ -337,9 +374,9 @@ a.bento-card:hover .bento-cta svg {
   transition: transform 0.18s ease-out;
 }
 
-.file-mini--a { left: 18px; top: 44px; --rot: -7deg; --depth: 16; }
-.file-mini--b { right: 16px; top: 56px; --rot: 5deg; --depth: 27; }
-.file-mini--c { left: 58px; top: 92px; --rot: -2deg; --depth: 7; }
+.file-mini--a { left: 14px; top: 62px; --rot: -7deg; --depth: 15; }
+.file-mini--b { right: 12px; top: 52px; --rot: 5deg; --depth: 26; }
+.file-mini--c { left: 62px; top: 116px; --rot: -2deg; --depth: 6; }
 
 .file-mini-inner {
   animation: file-float 7.2s ease-in-out infinite;
@@ -388,6 +425,17 @@ a.bento-card:hover .bento-cta svg {
   color: var(--text-2);
   font-family: var(--font-mono);
   font-size: 0.59375rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.file-mini-note {
+  display: block;
+  margin-top: 1px;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 0.5625rem;
   letter-spacing: -0.01em;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -580,10 +628,10 @@ a.bento-card:hover .bento-cta svg {
     gap: 22px;
   }
 
-  .file-mini { width: 116px; }
-  .file-mini--a { left: 12px; top: 42px; }
-  .file-mini--b { right: 12px; top: 54px; }
-  .file-mini--c { left: 46px; top: 88px; }
+  .file-mini { width: 132px; }
+  .file-mini--a { left: 10px; top: 60px; }
+  .file-mini--b { right: 10px; top: 50px; }
+  .file-mini--c { left: 50px; top: 112px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
