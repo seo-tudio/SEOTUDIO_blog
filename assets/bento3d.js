@@ -1058,12 +1058,14 @@ class GripperPanel extends Panel {
 
     // 고정 죠 — 링크 손가락과 마주 보는 짧은 쪽
     this.anvil = new THREE.Group();
+    this.anvil.position.set(-10, 35.5, 0);
+    this.anvil.rotation.z = 0.1;   // 판 쪽으로 살짝 모이는 고정 죠
     R.add(this.anvil);
-    const anvilGeo = slabGeometry(4.8, 25.5, 12, 2.4);
-    this.anvil.add(at(new THREE.Mesh(anvilGeo, M.jaw), -10, 22.75, 0));
-    this.anvil.add(at(edgesOf(anvilGeo, M.edge, 42), -10, 22.75, 0));
+    const anvilGeo = slabGeometry(4.8, 26.4, 12, 2.4);
+    this.anvil.add(at(new THREE.Mesh(anvilGeo, M.jaw), 0, -13.2, 0));
+    this.anvil.add(at(edgesOf(anvilGeo, M.edge, 42), 0, -13.2, 0));
     const anvilPad = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2, 9.4), M.pad);
-    this.anvil.add(at(anvilPad, -10, 9.8, 0));
+    this.anvil.add(at(anvilPad, 0, -25.4, 0));
 
     // 와이어를 감는 드럼
     const drum = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 5.4, 24), M.metal);
@@ -1321,7 +1323,7 @@ class GripperPanel extends Panel {
     /* ---- 오른쪽: 링크 마디가 굽어 판을 눌러 쥔다 ---- */
     // 쉬는 자세에서도 살짝 굽어 있어, 링크 그리퍼로 바로 읽힌다
     this.updateChain(this.chain, 0.3 + 0.7 * g);
-    this.anvil.position.y = -lift * 0.8;
+    this.anvil.position.y = 35.5 - lift * 0.8;
 
     /* ---- 회전 ---- */
     const idle = !this.dragging && now - this.lastTouch > 2400;
