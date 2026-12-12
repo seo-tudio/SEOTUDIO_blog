@@ -1189,12 +1189,12 @@ class GripperPanel extends Panel {
       n += 1;
     };
     put(sign * 1.4, 43, 8.8);
-    put(sign * 5.6, 38, 6.4);
+    put(sign * 5.6, 38, 5.2);
     for (let i = 1; i < joints.length; i += 1) {
       const nrm = normals[i] || normals[i - 1];
-      put(joints[i].x + nrm.x * 2.9, joints[i].y + nrm.y * 2.9, 3.4);
+      put(joints[i].x + nrm.x * 2.9, joints[i].y + nrm.y * 2.9, 4.8);
     }
-    put(joints[joints.length - 1].x, joints[joints.length - 1].y, 3.4);
+    put(joints[joints.length - 1].x, joints[joints.length - 1].y, 4.8);
     pos.needsUpdate = true;
     chain.wire.geometry.setDrawRange(0, n);
   }

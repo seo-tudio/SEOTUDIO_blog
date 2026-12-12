@@ -2669,6 +2669,7 @@ async function initPosts() {
       '<div class="reader-scrim" data-reader-close></div>' +
       '<section class="reader-sheet" role="dialog" aria-modal="true" aria-labelledby="reader-title" tabindex="-1">' +
       '<div class="reader-chrome">' +
+      '<span class="reader-live" aria-hidden="true"></span>' +
       '<span class="reader-crumb" id="reader-crumb"></span>' +
       '<span class="reader-tools">' +
       '<button type="button" class="reader-tool" id="reader-copy" aria-label="이 글 링크 복사" title="링크 복사">' +
