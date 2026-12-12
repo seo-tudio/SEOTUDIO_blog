@@ -896,9 +896,9 @@ const GRIP = {
   link: {
     rootX: 10,
     rootY: 35.5,
-    segLen: 4.8,
-    segs: 6,
-    bend: [0, 0, 4, 10, 18, 24]  // 관절마다 더해지는 굽힘(도)
+    segLen: 5.4,
+    segs: 5,
+    bend: [0, 0, 6, 14, 22]  // 관절마다 더해지는 굽힘(도)
   }
 };
 
@@ -1093,25 +1093,25 @@ class GripperPanel extends Panel {
     const chain = { sign, mods: [] };
 
     for (let i = 0; i < C.segs; i += 1) {
-      const spine = new THREE.Mesh(slabGeometry(C.segLen + 2.8, 2.8, 5, 1.4), M.link);
+      const spine = new THREE.Mesh(slabGeometry(C.segLen + 3, 4, 5.4, 1.8), M.link);
       parent.add(spine);
 
       // 교차하는 짧은 링크는 길이가 마디마다 달라 x로 늘려 쓴다
-      const cross = new THREE.Mesh(slabGeometry(1, 2.6, 3.6, 1.2), M.link);
+      const cross = new THREE.Mesh(slabGeometry(1, 3.2, 3.8, 1.4), M.jaw);
       parent.add(cross);
 
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 8.6, 16), M.metal);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 9, 16), M.metal);
       pin.rotation.x = Math.PI / 2;
       parent.add(pin);
 
       const mod = { spine, cross, pin };
       if (i === C.segs - 2) {
-        const pad = new THREE.Mesh(slabGeometry(5.2, 1.6, 8.4, 0.8), M.pad);
+        const pad = new THREE.Mesh(slabGeometry(5.4, 1.8, 8.8, 0.9), M.pad);
         parent.add(pad);
         mod.pad = pad;
       }
       if (i === C.segs - 1) {
-        const tip = new THREE.Mesh(slabGeometry(4.8, 2.6, 7.4, 1.3), M.pad);
+        const tip = new THREE.Mesh(slabGeometry(5.2, 2.8, 7.8, 1.4), M.pad);
         parent.add(tip);
         mod.tip = tip;
       }
@@ -1144,7 +1144,7 @@ class GripperPanel extends Panel {
       const ny = y + Math.sin(a) * C.segLen;
       const mod = chain.mods[i];
 
-      mod.spine.position.set((x + nx) / 2, (y + ny) / 2, -1.6);
+      mod.spine.position.set((x + nx) / 2, (y + ny) / 2, -1.8);
       mod.spine.rotation.z = a;
 
       // 마디마다 짧은 링크가 반대쪽으로 비껴 걸려 X자로 교차한다
@@ -1154,11 +1154,11 @@ class GripperPanel extends Panel {
       const px = -dy / len;
       const py = dx / len;
       const side = i % 2 === 0 ? 1 : -1;
-      const ax = x + px * 2.7 * side;
-      const ay = y + py * 2.7 * side;
-      const bx = nx - px * 1.8 * side;
-      const by = ny - py * 1.8 * side;
-      mod.cross.position.set((ax + bx) / 2, (ay + by) / 2, 1.9);
+      const ax = x + px * 3.3 * side;
+      const ay = y + py * 3.3 * side;
+      const bx = nx - px * 2.2 * side;
+      const by = ny - py * 2.2 * side;
+      mod.cross.position.set((ax + bx) / 2, (ay + by) / 2, 2.1);
       mod.cross.rotation.z = Math.atan2(by - ay, bx - ax);
       mod.cross.scale.x = Math.hypot(bx - ax, by - ay) || 1;
 
