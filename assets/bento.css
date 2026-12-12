@@ -348,6 +348,12 @@ a.bento-card:hover .bento-cta svg {
   z-index: 1;
   height: 68%;
   pointer-events: none;
+}
+
+.bento-blueprint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background-image:
     linear-gradient(to right, color-mix(in srgb, var(--text) 11%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, var(--text) 11%, transparent) 1px, transparent 1px);
@@ -363,8 +369,8 @@ a.bento-card:hover .bento-cta svg {
   padding: 7px 9px 8px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--bg-elev) 94%, transparent);
-  box-shadow: 0 16px 30px -24px rgba(16, 20, 26, 0.7);
+  background: color-mix(in srgb, var(--bg-elev) 86%, var(--bg-sunken));
+  box-shadow: 0 18px 34px -26px rgba(16, 20, 26, 0.55);
   transform: translate3d(
       calc(var(--mx, 0) * var(--depth, 10) * 1px),
       calc(var(--my, 0) * var(--depth, 10) * 1px),

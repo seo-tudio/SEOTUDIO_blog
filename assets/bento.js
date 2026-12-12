@@ -461,7 +461,6 @@
 
     var widthEdge = nearer([4, 5], [1, 0]);
     drawDim(widthEdge[0], widthEdge[1], "96.0", compact ? 15 : 19);
-    drawDim(0, 4, "64.0", compact ? 13 : 17);
 
     var heightEdges = [[4, 7], [5, 6], [1, 2], [0, 3]];
     var tallest = null;
