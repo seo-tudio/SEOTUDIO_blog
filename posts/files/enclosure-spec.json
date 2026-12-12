@@ -1,0 +1,55 @@
+{
+  "project": "marine-data-logger-enclosure",
+  "revision": "rev.C",
+  "targets": {
+    "ingress": ["IPX7", "IP6X"],
+    "temperature_c": [-10, 60],
+    "mass_max_g": 240,
+    "immersion": { "depth_m": 1.0, "minutes": 30 },
+    "dust": { "talc_um": 75, "minutes": 480 }
+  },
+  "housing": {
+    "body_material": "PETG",
+    "wall_mm": 2.4,
+    "outer_mm": { "x": 96, "y": 64, "z": 34 },
+    "split": "lid + body, M3 x 8 (8 points)",
+    "printer": "Bambu Lab, 0.4 nozzle, 0.16 layer",
+    "sealing_surface": "0.2 mm facing pass, no ironing"
+  },
+  "gasket": {
+    "oring": { "cs_mm": 2.0, "id_mm": 74.0, "material": "NBR 70A" },
+    "backing": { "material": "Ecoflex 00-30", "thickness_mm": 1.0 },
+    "groove_mm": { "width": 1.30, "depth": 0.78 },
+    "squeeze_pct": 22.0,
+    "fill_pct": 77.5
+  },
+  "ports": [
+    { "part": "USB-C charge port", "seal": "silicone plug + ecoflex layer" },
+    { "part": "battery gauge window", "seal": "adhesive gasket" },
+    { "part": "antenna feed-through", "seal": "potting" }
+  ],
+  "trials": [
+    {
+      "run": 1,
+      "result": "fail",
+      "leak": "charge port corner",
+      "note": "부품 교체만 하고 홈 치수는 그대로 둠"
+    },
+    {
+      "run": 2,
+      "result": "fail",
+      "leak": "lid mating face",
+      "note": "출력 표면의 미세한 골이 오링과 맞지 않음"
+    },
+    {
+      "run": 3,
+      "result": "pass",
+      "note": "에코플렉스 보강 후 IPX7 / IP6X 동시 통과"
+    }
+  ],
+  "notes": [
+    "홈 폭과 깊이는 출력 후 실측값 기준으로 다시 계산",
+    "에코플렉스는 24시간 경화 후 조립",
+    "체결 토크는 0.6 N·m, 2회 재사용 후 오링 교체"
+  ]
+}

@@ -12,7 +12,12 @@
       "date": "2026-12-03",
       "category": "Engineering",
       "summary": "소형 해양 디바이스 함체 설계부터 두 차례 누수 실패, 에코플렉스 보강을 거쳐 방수·방진 시험을 통과한 기록.",
-      "tags": ["엔지니어링", "방수", "IPX7", "3D프린팅", "에코플렉스"]
+      "tags": ["엔지니어링", "방수", "IPX7", "3D프린팅", "에코플렉스"],
+      "filesTitle": "시험 전에 돌린 스크립트와 함체 스펙",
+      "files": [
+        { "label": "ipx7-compression-check.py", "path": "posts/files/ipx7-compression-check.py", "lang": "python" },
+        { "label": "enclosure-spec.json", "path": "posts/files/enclosure-spec.json", "lang": "json" }
+      ]
     },
     {
       "slug": "2026-12-03-hello-seotudio",

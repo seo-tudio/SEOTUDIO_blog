@@ -73,6 +73,18 @@
       .replace(/'/g, "&#39;");
   }
 
+  // A link or image may only point at http(s), mailto, or a relative path
+  // inside the site. Anything else (javascript:, data:, ../) is dropped.
+  function safeUrl(href, allowMail) {
+    var value = String(href || "").trim();
+    if (!value) return null;
+    if (/^https?:\/\//i.test(value)) return value;
+    if (allowMail && /^mailto:[^\s]+$/i.test(value)) return value;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(value) || value.slice(0, 2) === "//") return null;
+    if (value.indexOf("..") !== -1 || value.indexOf("\\") !== -1) return null;
+    return value;
+  }
+
   function formatDate(value) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
     if (!m) return String(value || "");
@@ -628,6 +640,7 @@ function buildCard(post) {
   card.className = "card reveal";
   card.href = "post.html?slug=" + encodeURIComponent(post.slug);
   card.dataset.cat = cat;
+  card.dataset.postSlug = post.slug;
 
   var top = document.createElement("div");
   top.className = "card-top";
@@ -672,6 +685,7 @@ function buildRecentItem(post) {
   var item = document.createElement("a");
   item.className = "recent-item";
   item.href = "post.html?slug=" + encodeURIComponent(post.slug);
+  item.dataset.postSlug = post.slug;
 
   var meta = document.createElement("div");
   meta.className = "recent-meta";
@@ -944,15 +958,19 @@ async function initPosts() {
     });
 
     // images: ![alt](src)
-    s = s.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+|\/[^)\s]*|[^)\s]+)\)/g, function (m, alt, src) {
-      return '<img src="' + src + '" alt="' + alt + '" loading="lazy">';
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (m, alt, src) {
+      var url = safeUrl(src, false);
+      if (!url) return alt;
+      return '<img src="' + url + '" alt="' + alt + '" loading="lazy">';
     });
 
     // links: [text](href)
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, label, href) {
-      var external = /^(https?:)?\/\//i.test(href);
+      var url = safeUrl(href, true);
+      if (!url) return label;
+      var external = /^(https?:\/\/|mailto:)/i.test(url);
       return (
-        '<a href="' + href + '"' +
+        '<a href="' + url + '"' +
         (external ? ' target="_blank" rel="noopener noreferrer"' : "") +
         ">" + label + "</a>"
       );
@@ -1276,6 +1294,9 @@ async function initPosts() {
         bodyEl.innerHTML = renderMarkdown(markdown);
         initReadingTools(bodyEl);
 
+        var fileBlock = buildFileViewer(post);
+        if (fileBlock) bodyEl.appendChild(fileBlock);
+
         navEl.textContent = "";
         function addNav(target, dirLabel, cls) {
           if (!target) {
@@ -1328,6 +1349,829 @@ async function initPosts() {
     load();
   }
 
+  /* ------------------------------------------------------ reader & files */
+
+  var pageTitle = document.title;
+  var postsPromise = null;
+  var postBundles = Object.create(null);
+  var fileCache = Object.create(null);
+  var FILE_PATH_RE = /^posts\/files\/[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+  var SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+  var CODE_LIMIT = 200 * 1024;
+  var vtBusy = false;
+  var fileViewers = [];
+  var fileResizeTimer = 0;
+
+  function refreshFileViewers() {
+    fileViewers = fileViewers.filter(function (v) {
+      return document.body.contains(v.win);
+    });
+    fileViewers.forEach(function (v) {
+      v.fit();
+    });
+  }
+
+  function loadPostsShared() {
+    if (!postsPromise) {
+      postsPromise = loadPosts().catch(function (err) {
+        postsPromise = null;
+        throw err;
+      });
+    }
+    return postsPromise;
+  }
+
+  function getBundle(slug) {
+    if (postBundles[slug]) return Promise.resolve(postBundles[slug]);
+    return loadPostsShared().then(function (posts) {
+      var post = null;
+      for (var i = 0; i < posts.length; i += 1) {
+        if (posts[i].slug === slug) {
+          post = posts[i];
+          break;
+        }
+      }
+      if (!post) throw new Error("posts.json에 없는 글입니다: " + slug);
+
+      return fetch("posts/" + encodeURIComponent(slug) + ".md", { cache: "no-cache" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("글 본문을 불러오지 못했습니다 (" + res.status + ")");
+          return res.text();
+        })
+        .then(function (markdown) {
+          var bundle = { post: post, markdown: markdown };
+          postBundles[slug] = bundle;
+          return bundle;
+        });
+    });
+  }
+
+  function loadFile(path) {
+    if (fileCache[path] !== undefined) return Promise.resolve(fileCache[path]);
+    return fetch(path, { cache: "no-cache" }).then(function (res) {
+      if (!res.ok) throw new Error("파일을 불러오지 못했습니다 (" + res.status + ")");
+      return res.text();
+    }).then(function (text) {
+      var value = text.length > CODE_LIMIT ? text.slice(0, CODE_LIMIT) + "\n… 앞부분만 표시" : text;
+      fileCache[path] = value;
+      return value;
+    });
+  }
+
+  /* A file may only live under posts/files/ — no scheme, no '..', no absolute path. */
+  function safeFiles(post) {
+    var list = post && Array.isArray(post.files) ? post.files : [];
+    var out = [];
+    list.forEach(function (f) {
+      if (!f || typeof f.path !== "string") return;
+      var path = f.path.trim();
+      if (!path || path.indexOf("..") !== -1 || !FILE_PATH_RE.test(path)) return;
+      var label = typeof f.label === "string" && f.label ? f.label : path.split("/").pop();
+      var lang = typeof f.lang === "string" ? f.lang.toLowerCase().replace(/[^a-z0-9+#]/g, "") : "";
+      out.push({ label: label, path: path, lang: lang });
+    });
+    return out;
+  }
+
+  function paintTokens(el, line, lang) {
+    var tinted = /^(python|py|json|js|javascript|bash|sh|yaml|yml|toml)$/.test(lang);
+    if (!tinted || !line) {
+      el.textContent = line;
+      return;
+    }
+    var re = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#[^\n]*|\/\/[^\n]*|\b\d+(?:\.\d+)?\b)/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(line))) {
+      if (m.index > last) el.appendChild(document.createTextNode(line.slice(last, m.index)));
+      var token = m[0];
+      var span = document.createElement("span");
+      if (token.charAt(0) === "#" || (token.charAt(0) === "/" && token.charAt(1) === "/")) {
+        span.className = "tok-com";
+      } else if (token.charAt(0) === '"' || token.charAt(0) === "'") {
+        span.className = "tok-str";
+      } else {
+        span.className = "tok-num";
+      }
+      span.textContent = token;
+      el.appendChild(span);
+      last = m.index + token.length;
+    }
+    if (last < line.length) el.appendChild(document.createTextNode(line.slice(last)));
+  }
+
+  function renderCode(panel, text, lang) {
+    var value = String(text || "").replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    var lines = value ? value.split("\n") : [""];
+    var frag = document.createDocumentFragment();
+
+    lines.forEach(function (line, i) {
+      var row = document.createElement("div");
+      row.className = "file-row";
+
+      var num = document.createElement("span");
+      num.className = "file-ln";
+      num.setAttribute("aria-hidden", "true");
+      num.textContent = String(i + 1);
+
+      var src = document.createElement("span");
+      src.className = "file-src";
+      paintTokens(src, line, lang);
+
+      row.appendChild(num);
+      row.appendChild(src);
+      frag.appendChild(row);
+    });
+
+    panel.textContent = "";
+    panel.appendChild(frag);
+  }
+
+  function buildFileViewer(post) {
+    var files = safeFiles(post);
+    if (!files.length) return null;
+
+    var block = document.createElement("section");
+    block.className = "files-block";
+    block.setAttribute("aria-label", post.filesTitle || "이 글에 쓴 파일");
+
+    var head = document.createElement("div");
+    head.className = "files-head";
+
+    var left = document.createElement("div");
+    var eyebrow = document.createElement("p");
+    eyebrow.className = "files-eyebrow";
+    eyebrow.textContent = "SOURCE FILES";
+    var title = document.createElement("p");
+    title.className = "files-title";
+    title.textContent = post.filesTitle || "이 글에 쓴 파일";
+    left.appendChild(eyebrow);
+    left.appendChild(title);
+
+    var hint = document.createElement("p");
+    hint.className = "files-hint";
+    hint.textContent = "탭을 눌러 파일 전환";
+
+    head.appendChild(left);
+    head.appendChild(hint);
+
+    var win = document.createElement("div");
+    win.className = "file-window";
+
+    var bar = document.createElement("div");
+    bar.className = "file-bar";
+
+    var lights = document.createElement("span");
+    lights.className = "file-lights";
+    lights.setAttribute("aria-hidden", "true");
+    for (var d = 0; d < 3; d += 1) lights.appendChild(document.createElement("i"));
+
+    var tabList = document.createElement("div");
+    tabList.className = "file-tabs";
+    tabList.setAttribute("role", "tablist");
+    tabList.setAttribute("aria-label", "파일 선택");
+
+    var actions = document.createElement("div");
+    actions.className = "file-actions";
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "file-copy";
+    copyBtn.textContent = "복사";
+    actions.appendChild(copyBtn);
+
+    bar.appendChild(lights);
+    bar.appendChild(tabList);
+    bar.appendChild(actions);
+
+    var body = document.createElement("div");
+    body.className = "file-body";
+
+    var scroll = document.createElement("div");
+    scroll.className = "file-scroll";
+
+    var panel = document.createElement("div");
+    panel.className = "file-panel";
+    panel.id = "file-panel-" + Math.random().toString(36).slice(2, 8);
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("tabindex", "0");
+
+    scroll.appendChild(panel);
+    body.appendChild(scroll);
+
+    var status = document.createElement("div");
+    status.className = "file-status";
+    var statusPath = document.createElement("span");
+    statusPath.className = "file-status-path";
+    var statusMeta = document.createElement("span");
+    statusMeta.className = "file-status-meta";
+    status.appendChild(statusPath);
+    status.appendChild(statusMeta);
+
+    win.appendChild(bar);
+    win.appendChild(body);
+    win.appendChild(status);
+    block.appendChild(head);
+    block.appendChild(win);
+
+    var tabs = [];
+    var activeIndex = -1;
+    var currentText = "";
+
+    function setStatus(path, meta) {
+      statusPath.textContent = path;
+      statusMeta.textContent = meta;
+    }
+
+    function fit(animate, tries) {
+      if (!document.body.contains(win)) {
+        if ((tries || 0) < 10) {
+          window.requestAnimationFrame(function () {
+            fit(animate, (tries || 0) + 1);
+          });
+        }
+        return;
+      }
+      var cap = Math.max(180, Math.round(window.innerHeight * 0.5));
+      var target = Math.max(120, Math.min(panel.scrollHeight, cap));
+      scroll.style.maxHeight = cap + "px";
+      if (animate && body.offsetHeight) {
+        body.style.height = body.offsetHeight + "px";
+        void body.offsetHeight;
+      }
+      body.style.height = target + "px";
+    }
+
+    function paint(text, file) {
+      currentText = text;
+      panel.style.opacity = "0";
+      renderCode(panel, text, file.lang);
+      var count = text ? text.replace(/\n+$/, "").split("\n").length : 0;
+      setStatus(file.path, count + "줄" + (file.lang ? " · " + file.lang : ""));
+      window.requestAnimationFrame(function () {
+        panel.style.opacity = "1";
+      });
+      fit(true);
+    }
+
+    function fail(message, file) {
+      currentText = "";
+      panel.textContent = "";
+      var p = document.createElement("p");
+      p.className = "file-error";
+      p.textContent = message;
+      panel.appendChild(p);
+      setStatus(file.path, "오류");
+      fit(true);
+    }
+
+    function select(index) {
+      if (index < 0 || index >= files.length) return;
+      var file = files[index];
+      activeIndex = index;
+
+      tabs.forEach(function (tab, i) {
+        var on = i === index;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+      });
+      panel.setAttribute("aria-labelledby", tabs[index].id);
+
+      var cached = fileCache[file.path];
+      if (cached !== undefined) {
+        body.classList.remove("is-loading");
+        paint(cached, file);
+        return;
+      }
+
+      body.classList.add("is-loading");
+      panel.textContent = "";
+      setStatus(file.path, "불러오는 중…");
+      fit(true);
+
+      loadFile(file.path)
+        .then(function (text) {
+          if (activeIndex !== index) return;
+          body.classList.remove("is-loading");
+          paint(text, file);
+        })
+        .catch(function (err) {
+          if (activeIndex !== index) return;
+          body.classList.remove("is-loading");
+          fail(err.message || "파일을 불러오지 못했습니다", file);
+        });
+    }
+
+    files.forEach(function (file, index) {
+      var tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "file-tab";
+      tab.id = panel.id + "-tab-" + index;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", "false");
+      tab.setAttribute("aria-controls", panel.id);
+      tab.tabIndex = -1;
+
+      var dot = document.createElement("span");
+      dot.className = "file-dot";
+      dot.setAttribute("aria-hidden", "true");
+      var label = document.createElement("span");
+      label.textContent = file.label;
+
+      tab.appendChild(dot);
+      tab.appendChild(label);
+      tab.addEventListener("click", function () {
+        select(index);
+      });
+      tab.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        var next = (index + (e.key === "ArrowRight" ? 1 : -1) + files.length) % files.length;
+        select(next);
+        tabs[next].focus();
+      });
+
+      tabList.appendChild(tab);
+      tabs.push(tab);
+    });
+
+    copyBtn.addEventListener("click", function () {
+      if (!currentText) {
+        showToast("아직 불러온 파일이 없습니다");
+        return;
+      }
+      copyText(currentText).then(function (ok) {
+        copyBtn.textContent = ok ? "복사됨" : "복사 실패";
+        copyBtn.classList.toggle("is-done", ok);
+        showToast(ok ? files[activeIndex].label + " 복사했습니다" : "복사하지 못했습니다");
+        window.setTimeout(function () {
+          copyBtn.textContent = "복사";
+          copyBtn.classList.remove("is-done");
+        }, 1600);
+      });
+    });
+
+    fileViewers.push({
+      win: win,
+      fit: function () {
+        fit(false);
+      }
+    });
+
+    body.style.height = "200px";
+    select(0);
+
+    return block;
+  }
+
+  /* ------------------------------------------------------------ reader */
+
+  function urlForSlug(slug) {
+    return "post.html?slug=" + encodeURIComponent(slug);
+  }
+
+  function slugFromHref(href) {
+    if (!href) return null;
+    try {
+      var url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return null;
+      if (!/\/post\.html$/.test(url.pathname)) return null;
+      var slug = url.searchParams.get("slug");
+      return slug && SLUG_RE.test(slug) ? slug : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function slugFromLocation() {
+    if (!/post\.html$/.test(window.location.pathname)) return null;
+    var slug = new URLSearchParams(window.location.search).get("slug");
+    return slug && SLUG_RE.test(slug) ? slug : null;
+  }
+
+  function lockScroll(on) {
+    var root = document.documentElement;
+    if (on) {
+      var gap = window.innerWidth - root.clientWidth;
+      if (gap > 0) root.style.paddingRight = gap + "px";
+      root.classList.add("reader-open");
+    } else {
+      root.classList.remove("reader-open");
+      root.style.removeProperty("padding-right");
+    }
+  }
+
+  function addReaderNav(nav, target, dirLabel, cls) {
+    if (!target) {
+      var spacer = document.createElement("span");
+      spacer.className = "spacer";
+      nav.appendChild(spacer);
+      return;
+    }
+    var a = document.createElement("a");
+    a.href = urlForSlug(target.slug);
+    a.className = cls;
+    a.dataset.postSlug = target.slug;
+    var dir = document.createElement("span");
+    dir.className = "dir";
+    dir.textContent = dirLabel;
+    var name = document.createElement("span");
+    name.className = "name";
+    name.textContent = target.title;
+    a.appendChild(dir);
+    a.appendChild(name);
+    nav.appendChild(a);
+  }
+
+  function paintReader(bundle) {
+    var view = reader;
+    if (!view) return;
+    var post = bundle.post;
+    var cat = categoryOf(post);
+
+    document.title = post.title + " — SEOTUDIO";
+    view.crumb.textContent = "posts / " + post.slug;
+    view.title.textContent = post.title;
+
+    view.meta.textContent = "";
+    var pill = document.createElement("span");
+    pill.className = "cat";
+    pill.dataset.cat = cat;
+    pill.textContent = cat;
+    view.meta.appendChild(pill);
+
+    var dot = document.createElement("span");
+    dot.className = "dot";
+    view.meta.appendChild(dot);
+
+    var time = document.createElement("time");
+    time.className = "card-date";
+    time.dateTime = post.date || "";
+    time.textContent = formatDate(post.date);
+    view.meta.appendChild(time);
+
+    var dot2 = document.createElement("span");
+    dot2.className = "dot";
+    view.meta.appendChild(dot2);
+
+    var rt = document.createElement("span");
+    rt.className = "read-time";
+    rt.textContent = "약 " + readingTime(bundle.markdown) + "분";
+    view.meta.appendChild(rt);
+
+    if (post.summary) {
+      view.lead.textContent = post.summary;
+      view.lead.hidden = false;
+    } else {
+      view.lead.textContent = "";
+      view.lead.hidden = true;
+    }
+
+    view.body.innerHTML = renderMarkdown(bundle.markdown);
+
+    var viewer = buildFileViewer(post);
+    if (viewer) view.body.appendChild(viewer);
+
+    view.nav.textContent = "";
+    loadPostsShared().then(function (posts) {
+      var index = -1;
+      for (var i = 0; i < posts.length; i += 1) {
+        if (posts[i].slug === post.slug) {
+          index = i;
+          break;
+        }
+      }
+      if (index === -1 || !reader || reader.slug !== post.slug) return;
+      reader.nav.textContent = "";
+      addReaderNav(reader.nav, posts[index - 1], "← 최신 글", "prev");
+      addReaderNav(reader.nav, posts[index + 1], "이전 글 →", "next");
+    });
+
+    view.scroll.scrollTop = 0;
+  }
+
+  function swapReaderContent(paint) {
+    var view = reader;
+    if (!view) {
+      paint();
+      return;
+    }
+
+    if (reduceMotion || typeof document.startViewTransition !== "function" || vtBusy) {
+      view.inner.classList.add("is-swapping");
+      window.setTimeout(function () {
+        paint();
+        window.requestAnimationFrame(function () {
+          window.setTimeout(function () {
+            view.inner.classList.remove("is-swapping");
+          }, 20);
+        });
+      }, 140);
+      return;
+    }
+
+    // View Transitions when the browser has it: the old post fades up,
+    // the new one rises in, both inside the same sheet.
+    vtBusy = true;
+    document.documentElement.classList.add("vt-reader");
+    view.inner.style.viewTransitionName = "reader-content";
+
+    var transition;
+    try {
+      transition = document.startViewTransition(paint);
+    } catch (e) {
+      document.documentElement.classList.remove("vt-reader");
+      view.inner.style.removeProperty("view-transition-name");
+      vtBusy = false;
+      paint();
+      return;
+    }
+
+    var finish = function () {
+      document.documentElement.classList.remove("vt-reader");
+      view.inner.style.removeProperty("view-transition-name");
+      vtBusy = false;
+    };
+    transition.finished.then(finish, finish);
+  }
+
+  function hideReader(skipFocus) {
+    var view = reader;
+    if (!view || !view.open) return;
+    view.open = false;
+    view.slug = null;
+    view.root.classList.remove("is-open");
+    lockScroll(false);
+    document.title = pageTitle;
+
+    window.clearTimeout(view.closeTimer);
+    view.closeTimer = window.setTimeout(function () {
+      if (reader && !reader.open) reader.root.hidden = true;
+    }, 380);
+
+    if (!skipFocus && view.lastFocus && view.lastFocus.focus) {
+      try {
+        view.lastFocus.focus({ preventScroll: true });
+      } catch (e) {
+        /* the trigger may be gone */
+      }
+    }
+    view.lastFocus = null;
+  }
+
+  function requestClose() {
+    var view = reader;
+    if (!view || !view.open) return;
+    var slug = view.slug;
+    hideReader();
+
+    if (slug && window.history.state && window.history.state.reader) {
+      view.closing = true;
+      window.history.back();
+    } else {
+      try {
+        window.history.replaceState(window.history.state, "", view.base || "posts.html");
+      } catch (e) {
+        /* leave the URL as it is */
+      }
+    }
+  }
+
+  function copyReaderLink(btn) {
+    var view = reader;
+    if (!view || !view.slug) return;
+    var url = new URL(urlForSlug(view.slug), window.location.href).href;
+    copyText(url).then(function (ok) {
+      showToast(ok ? "링크가 복사되었습니다" : "링크를 복사하지 못했습니다");
+      if (btn && btn.classList.contains("copy-btn")) {
+        var label = btn.textContent;
+        btn.textContent = ok ? "복사됨" : "복사 실패";
+        window.setTimeout(function () {
+          btn.textContent = label;
+        }, 1600);
+      }
+    });
+  }
+
+  var reader = null;
+
+  function ensureReader() {
+    if (reader) return reader;
+
+    var root = document.createElement("div");
+    root.className = "reader";
+    root.id = "reader";
+    root.hidden = true;
+    root.innerHTML =
+      '<div class="reader-scrim" data-reader-close></div>' +
+      '<section class="reader-sheet" role="dialog" aria-modal="true" aria-labelledby="reader-title" tabindex="-1">' +
+      '<div class="reader-chrome">' +
+      '<span class="reader-lights" aria-hidden="true"><i></i><i></i><i></i></span>' +
+      '<span class="reader-crumb" id="reader-crumb"></span>' +
+      '<span class="reader-tools">' +
+      '<button type="button" class="reader-tool" id="reader-copy" aria-label="이 글 링크 복사" title="링크 복사">' +
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 4.9"></path><path d="M14 11a5 5 0 0 0-7.1 0L4.5 13.4a5 5 0 0 0 7.1 7.1L13 19.1"></path></svg>' +
+      '</button>' +
+      '<button type="button" class="reader-tool reader-close" id="reader-close" data-reader-close aria-label="닫기" title="닫기 (Esc)">' +
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>' +
+      '</button>' +
+      '</span>' +
+      '</div>' +
+      '<div class="reader-loading" aria-hidden="true"><span></span></div>' +
+      '<div class="reader-scroll" id="reader-scroll">' +
+      '<div class="reader-inner" id="reader-inner">' +
+      '<header class="reader-head">' +
+      '<div class="post-meta" id="reader-meta"></div>' +
+      '<h1 class="reader-title" id="reader-title"></h1>' +
+      '<p class="reader-lead" id="reader-lead" hidden></p>' +
+      '</header>' +
+      '<article class="article reader-body" id="reader-body"></article>' +
+      '<footer class="reader-foot">' +
+      '<div class="share-row"><span>이 글 공유하기</span><button class="copy-btn" id="reader-copy-bottom" type="button">링크 복사</button></div>' +
+      '<nav class="post-nav" id="reader-nav" aria-label="다른 글"></nav>' +
+      '</footer>' +
+      '</div>' +
+      '</div>' +
+      '</section>';
+
+    document.body.appendChild(root);
+
+    reader = {
+      root: root,
+      sheet: root.querySelector(".reader-sheet"),
+      scroll: root.querySelector("#reader-scroll"),
+      inner: root.querySelector("#reader-inner"),
+      crumb: root.querySelector("#reader-crumb"),
+      title: root.querySelector("#reader-title"),
+      meta: root.querySelector("#reader-meta"),
+      lead: root.querySelector("#reader-lead"),
+      body: root.querySelector("#reader-body"),
+      nav: root.querySelector("#reader-nav"),
+      loading: root.querySelector(".reader-loading"),
+      open: false,
+      slug: null,
+      seq: 0,
+      base: "",
+      lastFocus: null,
+      closing: false,
+      closeTimer: 0
+    };
+
+    root.addEventListener("click", function (e) {
+      var target = e.target && e.target.closest ? e.target.closest("[data-reader-close]") : null;
+      if (!target) return;
+      e.preventDefault();
+      requestClose();
+    });
+
+    root.querySelector("#reader-copy").addEventListener("click", function () {
+      copyReaderLink(null);
+    });
+    root.querySelector("#reader-copy-bottom").addEventListener("click", function () {
+      copyReaderLink(this);
+    });
+
+    reader.sheet.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab") return;
+      var nodes = reader.sheet.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]');
+      var list = Array.prototype.filter.call(nodes, function (el) {
+        return el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement;
+      });
+      if (!list.length) return;
+      var first = list[0];
+      var last = list[list.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === reader.sheet)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+
+    return reader;
+  }
+
+  async function openReader(slug, opts) {
+    opts = opts || {};
+    if (!SLUG_RE.test(slug)) return;
+
+    var view = ensureReader();
+    var wasOpen = view.open;
+    var seq = view.seq + 1;
+    view.seq = seq;
+
+    if (!wasOpen) {
+      view.base = window.location.pathname + window.location.search + window.location.hash;
+      view.lastFocus = document.activeElement;
+      view.open = true;
+      lockScroll(true);
+      window.clearTimeout(view.closeTimer);
+      view.root.hidden = false;
+      void view.root.offsetWidth;
+      view.root.classList.add("is-open");
+
+      view.crumb.textContent = "posts / " + slug;
+      view.title.textContent = "불러오는 중…";
+      view.meta.textContent = "";
+      view.lead.textContent = "";
+      view.lead.hidden = true;
+      view.body.innerHTML = '<div class="skeleton-card" style="height:220px"></div>';
+      view.nav.textContent = "";
+      view.scroll.scrollTop = 0;
+    }
+
+    view.slug = slug;
+
+    if (opts.push) {
+      try {
+        window.history.pushState({ reader: slug }, "", urlForSlug(slug));
+      } catch (e) {
+        /* the sheet still opens for this visit */
+      }
+    }
+
+    window.setTimeout(function () {
+      if (!view.open) return;
+      try {
+        view.sheet.focus({ preventScroll: true });
+      } catch (e) {
+        view.sheet.focus();
+      }
+    }, 40);
+
+    view.loading.classList.add("is-loading");
+
+    var bundle;
+    try {
+      bundle = await getBundle(slug);
+    } catch (err) {
+      if (view.seq !== seq) return;
+      view.loading.classList.remove("is-loading");
+      view.crumb.textContent = "posts / " + slug;
+      view.title.textContent = "글을 불러오지 못했습니다";
+      view.meta.textContent = "";
+      view.lead.hidden = true;
+      view.body.innerHTML =
+        '<p class="load-error">' + escapeHtml(err.message || "알 수 없는 오류") + "</p>";
+      view.nav.textContent = "";
+      return;
+    }
+    if (view.seq !== seq) return;
+
+    view.loading.classList.remove("is-loading");
+    if (wasOpen) swapReaderContent(function () {
+      paintReader(bundle);
+    });
+    else paintReader(bundle);
+  }
+
+  function initReader() {
+    ensureReader();
+
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var target = e.target;
+      var link = target && target.closest ? target.closest("a[href]") : null;
+      if (!link) return;
+      if (link.target && link.target !== "_self") return;
+
+      var slug = link.dataset.postSlug || slugFromHref(link.getAttribute("href"));
+      if (!slug) return;
+
+      e.preventDefault();
+      openReader(slug, { push: true });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!reader || !reader.open) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        requestClose();
+      }
+    });
+
+    window.addEventListener("popstate", function () {
+      var view = reader;
+      if (view && view.closing) {
+        view.closing = false;
+        try {
+          window.history.replaceState(null, "", view.base || window.location.pathname);
+        } catch (e) {
+          /* the URL can stay */
+        }
+        return;
+      }
+
+      var slug = slugFromLocation();
+      if (slug) {
+        if (!view || !view.open || view.slug !== slug) openReader(slug, { fromPop: true });
+      } else if (view && view.open) {
+        hideReader();
+      }
+    });
+  }
+
   /* ----------------------------------------------------------------- boot */
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -1339,8 +2183,18 @@ async function initPosts() {
     initStudio();
 
     var page = document.body.getAttribute("data-page");
-    if (page === "home") initRecent();
-    if (page === "posts") initPosts();
+    window.addEventListener("resize", function () {
+      window.clearTimeout(fileResizeTimer);
+      fileResizeTimer = window.setTimeout(refreshFileViewers, 120);
+    });
+    if (page === "home") {
+      initRecent();
+      initReader();
+    }
+    if (page === "posts") {
+      initPosts();
+      initReader();
+    }
     if (page === "post") initPost();
   });
 })();
