@@ -1197,13 +1197,13 @@ class GripperPanel extends Panel {
     const tone = (dark, light) => new THREE.Color(flip ? dark : light);
     const mat = this.mats;
 
-    mat.body.color.copy(tone(0x3a444a, 0xdfe6df));
-    mat.metal.color.copy(tone(0x9dabaf, 0xaebbb6));
+    mat.body.color.copy(tone(0x3a444a, 0xd2dcd4));
+    mat.metal.color.copy(tone(0x9dabaf, 0x9fada7));
     mat.dark.color.copy(tone(0x1b2124, 0x8d9b94));
-    mat.link.color.copy(tone(0x4ade80, 0x2f9e63));
+    mat.link.color.copy(tone(0x4ade80, 0x2b9160));
     mat.link.emissive.copy(pal.accent).multiplyScalar(flip ? 0.22 : 0.05);
-    mat.jaw.color.copy(tone(0x8d9c9f, 0xc3cfc9));
-    mat.part.color.copy(tone(0x8ea6a6, 0xd7e0da));
+    mat.jaw.color.copy(tone(0x8d9c9f, 0xb4c2b9));
+    mat.part.color.copy(tone(0x8ea6a6, 0xc4d2c9));
     mat.accent.color.copy(pal.accent).lerp(tone(0x2a3236, 0xffffff), flip ? 0.1 : 0.24);
     mat.accent.emissive.copy(pal.accent).multiplyScalar(flip ? 0.16 : 0.03);
     mat.pad.color.copy(pal.accent).lerp(tone(0x2a3236, 0xffffff), flip ? 0.14 : 0.26);
