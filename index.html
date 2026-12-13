@@ -234,7 +234,7 @@
             <p class="bento-kicker"><span class="bento-num">02</span> ROBOTICS · HYBRID GRIPPER</p>
             <span class="bento-chip">RIGID + BENDING</span>
           </div>
-          <button class="bento-stage bento-stage--gripper" id="gripper-stage" type="button" aria-label="왼쪽 2핑거 그리퍼가 원통을 곧게 물고, 오른쪽 비대칭 링크 두 손가락이 굽어 판을 눌러 쥐는 동작 한 번">
+          <button class="bento-stage bento-stage--gripper" id="gripper-stage" type="button" aria-label="왼쪽 2핑거 그리퍼가 원통을 곧게 물고, 오른쪽 링크 손가락 하나가 와이어로 휘어져 부품을 강성 죠 쪽으로 눌러 쥐는 동작 한 번">
             <canvas class="bento-canvas" id="bento-gripper" aria-hidden="true"></canvas>
             <span class="bento-split-line" aria-hidden="true"></span>
             <span class="bento-fallback" aria-hidden="true">
@@ -246,17 +246,18 @@
                   <path d="M64 86h12v20H64z"/>
                   <path d="M62 90h16"/>
                   <path d="M212 18h34v8h-34zM221 26h16v8h-16zM212 34h34v9h-34z"/>
-                  <path d="M212 43v18l-2 8-4 9 4 7 7 4"/>
-                  <path d="M246 43v18l2 8 4 9-4 7-7 4"/>
-                  <path d="M212 49l34 9M246 49l-34 9M210 61l36 9M248 61l-36 9M207 73l34 9M251 73l-34 9"/>
-                  <path d="M217 78h18v11h-18z"/>
+                  <path d="M207 43v21h7V43z"/>
+                  <path d="M226 67h11v14h-11zM225 69h13"/>
+                  <path stroke-dasharray="2 3" d="M247 43v28"/>
+                  <path d="M241 44l4 8 1 9-6 9-7 4"/>
+                  <circle cx="242" cy="50" r="1.5"/><circle cx="245" cy="59" r="1.5"/><circle cx="240" cy="67" r="1.5"/>
                 </g>
               </svg>
             </span>
           </button>
           <div class="bento-card-body">
-            <h3 class="bento-title">같은 손목, 다른 두 손가락</h3>
-            <p class="bento-desc">왼쪽은 누구나 아는 2핑거 그리퍼가 부품을 곧게 물고, 오른쪽은 비대칭 X자 링크 두 손가락이 와이어를 따라 활처럼 굽어 얇은 판을 눌러 쥡니다.</p>
+            <h3 class="bento-title">같은 손목, 다른 쥐는 법</h3>
+            <p class="bento-desc">왼쪽은 누구나 아는 2핑거 그리퍼가 부품을 곧게 물고, 오른쪽은 마디 세 개로 이어진 링크 손가락 하나가 와이어를 따라 휘어져 부품을 강성 죠 쪽으로 눌러 쥡니다. 펴진 자세는 점선으로 남겨 둡니다.</p>
           </div>
         </article>
 
@@ -374,7 +375,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="assets/app.js?v=14" defer></script>
   <script src="assets/bento.js?v=9" defer></script>
-  <script type="module" src="assets/bento3d.js?v=15"></script>
+  <script type="module" src="assets/bento3d.js?v=16"></script>
   <script>
     // Three.js 로드는 성공했는데 그리는 데 실패한 경우까지: 8초 안에 ready가 아니면 도면으로 대체
     window.setTimeout(function () {
