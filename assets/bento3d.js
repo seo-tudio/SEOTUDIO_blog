@@ -1186,11 +1186,6 @@ class GripperPanel extends Panel {
       f.pins.push(pin);
 
 
-      if (i === C.segs - 1) {
-        const pad = new THREE.Mesh(slabGeometry(1.5, C.segLen * 0.55, 7.4, 0.6), M.pad);
-        parent.add(pad);
-        f.pads.push({ i, mesh: pad });
-      }
     }
 
     // 손끝 캡
