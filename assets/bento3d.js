@@ -1171,7 +1171,7 @@ class GripperPanel extends Panel {
   buildFinger(parent) {
     const C = GRIP.finger;
     const M = this.mats;
-    const f = { links: [], pins: [], pads: [] };
+    const f = { links: [], pins: [] };
 
     for (let i = 0; i < C.segs; i += 1) {
       const linkGeo = slabGeometry(7.6, C.segLen - 0.6, 8.0, 1.8);
@@ -1266,15 +1266,6 @@ class GripperPanel extends Panel {
     f.nose.rotation.z = endAngle + Math.PI / 2;
 
     // 판에 닿는 쪽(안쪽) 패드
-    for (const pad of f.pads) {
-      const a = dirs[pad.i];
-      const p0 = joints[pad.i];
-      const p1 = joints[pad.i + 1];
-      const px = -Math.sin(a);
-      const py = Math.cos(a);
-      pad.mesh.position.set((p0.x + p1.x) / 2 - px * 3.6, (p0.y + p1.y) / 2 - py * 3.6, 0);
-      pad.mesh.rotation.z = a + Math.PI / 2;
-    }
 
     // 펴진 자세 점선은 굽은 만큼만 보인다
     f.ghostMat.opacity = 0.42 * smooth(bend * 1.5);
