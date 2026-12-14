@@ -907,12 +907,16 @@ const GRIP = {
     rootX: 8.5,      // 손바닥 아래 손가락 뿌리
     rootY: 35.6,
     segs: 3,
-    segLen: 9.2,
-    tilt: 0.34,                     // 뻗은 상태에서 바깥으로 기운 각(rad)
-    bend: [16, 15, 13]             // 관절마다 더해지는 굽힘(도) — 합 44도
+    segLen: 7.0,
+    width: 6.6,      // 마디 폭 — 짧아진 만큼 살짝 줄여 비율을 지킨다
+    depth: 7.0,
+    tilt: 0.38,                     // 뻗은 상태에서 바깥으로 기운 각(rad)
+    bend: [4, 14, 20]             // 관절마다 더해지는 굽힘(도) — 합 38도
   },
   part: {
-    x: 1.0           // 부품(판) 중심
+    r: 4.8,
+    h: 13.6,
+    baseY: 6.8       // 지그 윗면 — 부품이 여기 서 있다
   }
 };
 
@@ -1010,6 +1014,7 @@ class GripperPanel extends Panel {
       pad: new THREE.MeshStandardMaterial({ metalness: 0.04, roughness: 0.78 }),
       plate: new THREE.MeshStandardMaterial({ metalness: 0.14, roughness: 0.6 }),
       steel: new THREE.MeshStandardMaterial({ metalness: 0.42, roughness: 0.44 }),
+      stock: new THREE.MeshStandardMaterial({ metalness: 0.45, roughness: 0.4 }),
       rubber: new THREE.MeshStandardMaterial({ metalness: 0.04, roughness: 0.76 }),
       wire: new THREE.MeshStandardMaterial({ metalness: 0.45, roughness: 0.32 }),
       edge: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.45 })
@@ -1110,37 +1115,41 @@ class GripperPanel extends Panel {
     const P = GRIP.part;
     const R = new THREE.Group();
     R.position.x = 32;
-    R.rotation.y = 0.34;   // 굽힘 면을 3/4 측면으로 세워 마디와 핀이 겹치지 않게
+    R.rotation.y = 0.2;    // 굽힘 면을 살짝 돌려 마디와 핀이 겹치지 않게
     g.add(R);
 
     const plinthGeoR = extrudeUp(planShape(50, 38, 5), 3.2);
     R.add(new THREE.Mesh(plinthGeoR, M.rubber));
     R.add(edgesOf(plinthGeoR, M.edge, 26, 1.004));
 
-    // 지그: 부품을 받쳐 두는 낮은 받침
-    const jigGeo = slabGeometry(13, 3.6, 12, 1.4);
-    R.add(at(new THREE.Mesh(jigGeo, M.rubber), -0.2, 5.0, 0));
-    R.add(at(edgesOf(jigGeo, M.edge, 40, 1.004), -0.2, 5.0, 0));
+    // 지그: 부품을 받쳐 두는 낮은 받침 — 부품이 넓어진 만큼 받침도 넓게
+    const jigGeo = slabGeometry(15, 3.4, 11.5, 1.6);
+    R.add(at(new THREE.Mesh(jigGeo, M.rubber), 0, 5.1, 0));
+    R.add(at(edgesOf(jigGeo, M.edge, 40, 1.004), 0, 5.1, 0));
 
     // 강성 죠(엄지): 손바닥 왼쪽에서 내려와 부품의 왼쪽 면을 받친다
-    const jawGeo = slabGeometry(5.4, 20.5, 9, 1.9);
-    R.add(at(new THREE.Mesh(jawGeo, M.steel), -6.4, 25, 0));
-    R.add(at(edgesOf(jawGeo, M.edge, 40, 1.004), -6.4, 25, 0));
-    const jawPad = new THREE.Mesh(new THREE.BoxGeometry(2.4, 7.4, 7.4), M.pad);
-    R.add(at(jawPad, -3.1, 13.4, 0));
-    const jawCollar = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.6, 9.4), M.accent);
-    R.add(at(jawCollar, -6.4, 34.0, 0));
+    const jawGeo = slabGeometry(4.6, 26, 8.4, 1.8);
+    R.add(at(new THREE.Mesh(jawGeo, M.steel), -8.2, 23, 0));
+    R.add(at(edgesOf(jawGeo, M.edge, 40, 1.004), -8.2, 23, 0));
+    const jawPad = new THREE.Mesh(new THREE.BoxGeometry(1.35, 6.6, 7.8), M.pad);
+    R.add(at(jawPad, -5.25, 12.4, 0));
+    const jawCollar = new THREE.Mesh(new THREE.BoxGeometry(5.0, 1.6, 8.8), M.accent);
+    R.add(at(jawCollar, -8.2, 34.0, 0));
 
-    // 쥐이는 부품: 왼쪽 그리퍼가 집는 것과 같은 원통, 이쪽은 짧게
+    // 쥐이는 부품: 왼쪽 그리퍼가 집는 것과 같은 제품. 지그 위에 곧게 서서 한눈에 보이게
     this.partR = new THREE.Group();
-    this.partR.position.set(-0.6, 0, 0);
+    this.partR.position.set(0, P.baseY, 0);
     R.add(this.partR);
-    const barrelR = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 9.6, 40), M.metal);
-    this.partR.add(at(barrelR, 0, 9.6, 0));
-    const ringR = new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.35, 1.8, 40), M.accent);
-    this.partR.add(at(ringR, 0, 12.8, 0));
-    const capR = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 1.3, 32), M.dark);
-    this.partR.add(at(capR, 0, 14.0, 0));
+    const barrelGeoR = new THREE.CylinderGeometry(P.r, P.r, P.h, 48);
+    const barrelR = new THREE.Mesh(barrelGeoR, M.stock);
+    this.partR.add(at(barrelR, 0, P.h / 2, 0));
+    const ringR = new THREE.Mesh(new THREE.CylinderGeometry(P.r + 0.5, P.r + 0.5, 2.2, 48), M.accent);
+    this.partR.add(at(ringR, 0, P.h * 0.824, 0));
+    const capR = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 1.8, 40), M.dark);
+    this.partR.add(at(capR, 0, P.h + 0.9, 0));
+    const capRingR = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.3, 8, 36), M.metal);
+    capRingR.rotation.x = Math.PI / 2;
+    this.partR.add(at(capRingR, 0, P.h + 1.8, 0));
 
     wrist(R);
 
@@ -1174,13 +1183,13 @@ class GripperPanel extends Panel {
     const f = { links: [], pins: [] };
 
     for (let i = 0; i < C.segs; i += 1) {
-      const linkGeo = slabGeometry(7.6, C.segLen - 0.6, 8.0, 1.8);
+      const linkGeo = slabGeometry(C.width, C.segLen - 0.6, C.depth, 1.8);
       const link = new THREE.Mesh(linkGeo, M.link);
       parent.add(link);
       parent.add(edgesOf(linkGeo, M.edge, 26, 1.012));
       f.links.push(link);
 
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 9.2, 18), M.dark);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, C.depth + 1.2, 18), M.dark);
       pin.rotation.x = Math.PI / 2;
       parent.add(pin);
       f.pins.push(pin);
@@ -1189,7 +1198,7 @@ class GripperPanel extends Panel {
     }
 
     // 손끝 캡
-    const nose = new THREE.Mesh(slabGeometry(6.6, 5.0, 7.6, 2.2), M.pad);
+    const nose = new THREE.Mesh(slabGeometry(C.width, 5.0, C.depth + 0.4, 2.2), M.pad);
     parent.add(nose);
     f.nose = nose;
 
@@ -1277,7 +1286,7 @@ class GripperPanel extends Panel {
       const a = dirs[i - 1];
       const px = -Math.sin(a);
       const py = Math.cos(a);
-      pts.push({ x: joints[i].x - px * 4.4, y: joints[i].y - py * 4.4, z: 4.2 });
+      pts.push({ x: joints[i].x - px * (C.width / 2 + 0.35), y: joints[i].y - py * (C.width / 2 + 0.35), z: C.depth / 2 + 0.2 });
     }
     f.tendon.update(pts);
   }
@@ -1299,7 +1308,8 @@ class GripperPanel extends Panel {
     mat.accent.emissive.copy(pal.accent).multiplyScalar(flip ? 0.16 : 0.03);
     mat.pad.color.copy(pal.accent).lerp(tone(0x111614, 0x0d2b1c), flip ? 0.2 : 0.34);
     mat.plate.color.copy(tone(0xc3d0c8, 0x6f857b));
-    mat.steel.color.copy(tone(0x39434a, 0x87938c));
+    mat.steel.color.copy(tone(0x5f6f6a, 0x87938c));
+    mat.stock.color.copy(tone(0x9db3a8, 0x93a89e));
     mat.rubber.color.copy(tone(0x232a2d, 0x39424a));
     mat.wire.color.copy(pal.accent).lerp(tone(0xffffff, 0x20302a), flip ? 0.34 : 0.08);
     mat.wire.emissive.copy(pal.accent).multiplyScalar(flip ? 0.45 : 0.1);
@@ -1403,6 +1413,7 @@ class GripperPanel extends Panel {
       f.group.position.x = f.k * (GRIP.std.fingerX + GRIP.std.openX * (1 - g));
     }
     this.part.position.y = 4 + lift * 1.2;
+    this.partR.position.y = GRIP.part.baseY + lift * 0.6;   // 쥐면 지그에서 살짝 들린다
 
     /* ---- 오른쪽: 링크 마디가 천천히 굽어 판을 눌러 쥔다 ---- */
     this.updateFinger(g);
