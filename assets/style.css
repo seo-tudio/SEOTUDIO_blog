@@ -2183,6 +2183,13 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .site-header {
     background: var(--bg);
   }
+  .toc-sheet {
+    background: var(--bg-sunken);
+  }
+  .toc-toggle:hover,
+  .toc-sheet-list .toc-link:hover {
+    background: var(--bg-elev);
+  }
 }
 
 /* ==========================================================================
