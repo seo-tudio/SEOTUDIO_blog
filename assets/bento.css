@@ -709,10 +709,11 @@ html[data-bento3d="fallback"] .bento-canvas {
 
   .bento-card--enclosure { min-height: 400px; }
   .bento-card--gripper { min-height: 0; }
-  .bento-card--archive { min-height: 300px; }
+  .bento-card--archive { min-height: 360px; }
   .bento-card--pipeline { min-height: 0; }
 
-  .bento-card--archive .bento-blueprint { height: 56%; }
+  /* 카드가 겹쳐 놓인 자리를 따로 잡아 두어 아래 글자를 덮지 않게 한다 */
+  .bento-card--archive .bento-blueprint { height: 214px; }
 
   .bento-card--gripper .bento-stage { height: 220px; }
   .bento-card--pipeline .bento-stage { height: 112px; }
@@ -726,9 +727,9 @@ html[data-bento3d="fallback"] .bento-canvas {
     gap: 22px;
   }
 
-  .file-mini { width: 150px; }
-  .file-mini--a { left: 10px; top: 54px; }
-  .file-mini--b { left: 66px; right: auto; top: 102px; }
+  .file-mini { width: 152px; }
+  .file-mini--a { left: 8px; top: 46px; }
+  .file-mini--b { left: 82px; right: auto; top: 104px; }
   .file-mini--c { display: none; }
 }
 

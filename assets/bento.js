@@ -561,6 +561,13 @@
     }
 
     section.setAttribute("data-bento", "ready");
+
+    // Three.js가 붙었는데 그리는 데 실패한 경우까지: 8초 안에 ready가 아니면 도면으로 대체
+    window.setTimeout(function () {
+      if (document.documentElement.getAttribute("data-bento3d") !== "ready") {
+        document.documentElement.setAttribute("data-bento3d", "fallback");
+      }
+    }, 8000);
   }
 
   try {

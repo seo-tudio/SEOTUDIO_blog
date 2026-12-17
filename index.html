@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://giscus.app; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>SEOTUDIO — 한 컷 취향 자기개발</title>
   <meta name="description" content="SEOTUDIO의 한 컷 취향 자기개발. 하드웨어 설계, AI와 사이드 프로젝트, 직접 만든 프로젝트를 기록하는 공간입니다.">
   <meta name="author" content="SEOTUDIO">
@@ -22,19 +24,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=14">
-  <link rel="stylesheet" href="assets/bento.css?v=13">
-  <script>
-    (function () {
-      document.documentElement.classList.add("js");
-      var t = null;
-      try { t = localStorage.getItem("seotudio-theme"); } catch (e) {}
-      if (t !== "light" && t !== "dark") {
-        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      }
-      document.documentElement.setAttribute("data-theme", t);
-    })();
-  </script>
+  <link rel="stylesheet" href="assets/style.css?v=15">
+  <link rel="stylesheet" href="assets/bento.css?v=14">
+  <script src="assets/theme-init.js?v=1"></script>
 </head>
 <body data-page="home">
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -373,16 +365,8 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/app.js?v=14" defer></script>
-  <script src="assets/bento.js?v=9" defer></script>
+  <script src="assets/app.js?v=15" defer></script>
+  <script src="assets/bento.js?v=10" defer></script>
   <script type="module" src="assets/bento3d.js?v=1214-f1"></script>
-  <script>
-    // Three.js 로드는 성공했는데 그리는 데 실패한 경우까지: 8초 안에 ready가 아니면 도면으로 대체
-    window.setTimeout(function () {
-      if (document.documentElement.getAttribute("data-bento3d") !== "ready") {
-        document.documentElement.setAttribute("data-bento3d", "fallback");
-      }
-    }, 8000);
-  </script>
 </body>
 </html>

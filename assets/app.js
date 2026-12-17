@@ -101,6 +101,66 @@
     return value;
   }
 
+  /* 마크다운이 만든 HTML을 DOM에 붙이기 전에 한 번 더 거른다.
+     렌더러가 뚫려도 스크립트·이벤트 속성·위험한 URL은 여기서 막힌다.
+     허용 목록은 렌더러가 실제로 만드는 태그와 속성만 담는다. */
+  var SAFE_TAGS = {
+    A: 1, P: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1,
+    UL: 1, OL: 1, LI: 1, BLOCKQUOTE: 1, PRE: 1, CODE: 1,
+    STRONG: 1, EM: 1, DEL: 1, HR: 1, BR: 1, IMG: 1, SPAN: 1, DIV: 1,
+    TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TH: 1, TD: 1,
+    FIGURE: 1, FIGCAPTION: 1
+  };
+  var SAFE_ATTRS = {
+    A: ["href", "title", "target", "rel"],
+    IMG: ["src", "alt", "width", "height", "loading"],
+    CODE: ["class"],
+    PRE: ["class"],
+    SPAN: ["class"],
+    DIV: ["class"],
+    H1: ["id"], H2: ["id"], H3: ["id"], H4: ["id"], H5: ["id"], H6: ["id"],
+    TH: ["colspan", "rowspan"],
+    TD: ["colspan", "rowspan"]
+  };
+
+  function sanitizeTree(root) {
+    if (!root || !root.querySelectorAll) return root;
+    Array.prototype.slice.call(root.querySelectorAll("*")).forEach(function (el) {
+      var tag = String(el.tagName || "").toUpperCase();
+      if (!SAFE_TAGS[tag]) {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        return;
+      }
+      var allowed = SAFE_ATTRS[tag] || [];
+      Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+        var name = String(attr.name || "").toLowerCase();
+        if (allowed.indexOf(name) === -1) {
+          el.removeAttribute(attr.name);
+          return;
+        }
+        if (name === "href" || name === "src") {
+          var url = safeUrl(attr.value, name === "href");
+          if (!url) el.removeAttribute(attr.name);
+        }
+      });
+      if (tag === "A" && el.getAttribute("target") === "_blank") {
+        el.setAttribute("rel", "noopener noreferrer");
+      }
+    });
+    return root;
+  }
+
+  /* html은 이미 렌더러를 거친 문자열이다. template 안에서 파싱하므로
+     스크립트는 실행되지 않고, 걸러낸 뒤에만 화면에 붙는다. */
+  function mountMarkup(el, html) {
+    if (!el) return;
+    var tpl = document.createElement("template");
+    tpl.innerHTML = String(html == null ? "" : html);
+    sanitizeTree(tpl.content);
+    el.textContent = "";
+    el.appendChild(tpl.content);
+  }
+
   function formatDate(value) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
     if (!m) return String(value || "");
@@ -290,7 +350,9 @@
   var progressTicking = false;
   var readingBody = null;
   var tocHeadings = [];
-  var tocLinks = [];
+  var tocLinkSets = [];
+  var readerTocHeadings = [];
+  var readerTocLinks = [];
 
   function readingOffset() {
     var header = document.querySelector(".site-header");
@@ -298,15 +360,22 @@
   }
 
   function updateActiveSection() {
-    if (!tocHeadings.length) return;
+    if (!tocHeadings.length || !tocLinkSets.length) return;
     var active = 0;
     var offset = readingOffset();
     tocHeadings.forEach(function (heading, index) {
       if (heading.getBoundingClientRect().top <= offset + 4) active = index;
     });
-    tocLinks.forEach(function (link, index) {
-      if (index === active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+    marksActive(tocLinkSets, active);
+  }
+
+  /* 한 제목에 여러 목차(사이드바·접이식)가 붙을 수 있어 링크 묶음으로 표시한다. */
+  function marksActive(linkSets, activeIndex) {
+    linkSets.forEach(function (links, index) {
+      links.forEach(function (link) {
+        if (index === activeIndex) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
     });
   }
 
@@ -969,7 +1038,10 @@ function initFilters(posts, grid, emptyEl, countEl) {
     if (!thumb || !btn) return;
     if (animate === false) bar.classList.remove("is-ready");
     thumb.style.width = btn.offsetWidth + "px";
-    thumb.style.transform = "translateX(" + btn.offsetLeft + "px)";
+    thumb.style.height = btn.offsetHeight + "px";
+    // 좁은 화면에서 탭이 두 줄로 접히면 썸도 둘째 줄로 내려간다.
+    thumb.style.transform =
+      "translate(" + btn.offsetLeft + "px," + (btn.offsetTop - 4) + "px)";
     if (animate === false) {
       // force layout so the first paint does not slide in from the left edge
       void thumb.offsetWidth;
@@ -1410,49 +1482,37 @@ async function initPosts() {
   function initReadingTools(body) {
     readingBody = body;
     initCodeCopy(body);
-    var used = Object.create(null);
-    // Keep every anchor unique, including repeated headings and page chrome IDs.
-    Array.prototype.forEach.call(document.querySelectorAll("[id]"), function (element) {
-      if (element === body || !body.contains(element)) used[element.id] = true;
-    });
-    Array.prototype.forEach.call(body.querySelectorAll("h1, h2, h3, h4, h5, h6"), function (heading) {
-      var base = headingId(heading.textContent) || "section";
-      var id = base;
-      var suffix = 2;
-      while (used[id]) id = base + "-" + suffix++;
-      used[id] = true;
-      heading.id = id;
-      heading.tabIndex = -1;
+
+    tocHeadings = assignHeadingIds(body);
+    tocLinkSets = tocHeadings.map(function () {
+      return [];
     });
 
+    // 1) 사이드바 목차 — 1100px 이상에서만 보인다
     var aside = document.getElementById("post-toc");
     var list = document.getElementById("toc-list");
-    tocHeadings = Array.prototype.slice.call(body.querySelectorAll("h2, h3"));
-    tocLinks = [];
     if (aside && list) {
       list.textContent = "";
       aside.hidden = tocHeadings.length === 0;
-      tocHeadings.forEach(function (heading) {
-        var item = document.createElement("li");
-        if (heading.tagName === "H3") item.className = "toc-item--sub";
-        var link = document.createElement("a");
-        link.className = "toc-link";
-        link.href = "#" + encodeURIComponent(heading.id);
-        link.textContent = heading.textContent;
-        link.addEventListener("click", function (event) {
-          // Keep modified clicks and native new-tab behavior intact.
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          history.pushState(null, "", link.getAttribute("href"));
-          heading.focus({ preventScroll: true });
-          heading.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-          updateProgress();
-        });
-        item.appendChild(link);
-        list.appendChild(item);
-        tocLinks.push(link);
+      tocHeadings.forEach(function (heading, index) {
+        var built = buildTocItem(heading, pageJumpToHeading);
+        list.appendChild(built.item);
+        tocLinkSets[index].push(built.link);
       });
     }
+
+    // 2) 접이식 목차 — 그 아래 화면(모바일·태블릿)과 글 시트가 같이 쓴다
+    fillTocSheet(
+      {
+        box: document.getElementById("toc-inline"),
+        list: document.getElementById("toc-inline-list"),
+        toggle: document.getElementById("toc-inline-toggle"),
+        count: document.getElementById("toc-inline-count")
+      },
+      tocHeadings,
+      pageJumpToHeading,
+      tocLinkSets
+    );
 
     function followHash() {
       var id;
@@ -1469,6 +1529,81 @@ async function initPosts() {
     });
     if ("ResizeObserver" in window) new ResizeObserver(updateProgress).observe(body);
     updateProgress();
+  }
+
+  /* h1–h6에 페이지 안에서 겹치지 않는 id를 붙이고 h2·h3를 돌려준다. */
+  function assignHeadingIds(body) {
+    var used = Object.create(null);
+    Array.prototype.forEach.call(document.querySelectorAll("[id]"), function (element) {
+      if (element === body || !body.contains(element)) used[element.id] = true;
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("h1, h2, h3, h4, h5, h6"), function (heading) {
+      var base = headingId(heading.textContent) || "section";
+      var id = base;
+      var suffix = 2;
+      while (used[id]) id = base + "-" + suffix++;
+      used[id] = true;
+      heading.id = id;
+      heading.tabIndex = -1;
+    });
+    return Array.prototype.slice.call(body.querySelectorAll("h2, h3"));
+  }
+
+  function buildTocItem(heading, onJump) {
+    var item = document.createElement("li");
+    if (heading.tagName === "H3") item.className = "toc-item--sub";
+    var link = document.createElement("a");
+    link.className = "toc-link";
+    link.href = "#" + encodeURIComponent(heading.id);
+    link.textContent = heading.textContent;
+    link.addEventListener("click", function (event) {
+      // 수정 키 클릭(새 탭·새 창)은 브라우저 기본 동작을 그대로 둔다.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      onJump(heading, link);
+    });
+    item.appendChild(link);
+    return { item: item, link: link };
+  }
+
+  function pageJumpToHeading(heading, link) {
+    if (link) history.pushState(null, "", link.getAttribute("href"));
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    updateProgress();
+  }
+
+  /* 접이식 목차 한 벌을 채운다. 같은 상자를 여러 번 채워도 리스너는 한 번만 붙는다. */
+  function fillTocSheet(parts, headings, onJump, linkSink) {
+    var box = parts.box;
+    var list = parts.list;
+    var toggle = parts.toggle;
+    var count = parts.count;
+    if (!box || !list || !toggle) return false;
+
+    list.textContent = "";
+    box.hidden = headings.length === 0;
+    box.classList.remove("is-open");
+    toggle.setAttribute("aria-expanded", "false");
+    list.hidden = true;
+    if (count) count.textContent = headings.length ? String(headings.length) : "";
+
+    headings.forEach(function (heading, index) {
+      var built = buildTocItem(heading, onJump);
+      list.appendChild(built.item);
+      if (linkSink && linkSink[index]) linkSink[index].push(built.link);
+    });
+
+    if (box.dataset.tocBound !== "1") {
+      box.dataset.tocBound = "1";
+      toggle.addEventListener("click", function () {
+        var open = !box.classList.contains("is-open");
+        box.classList.toggle("is-open", open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        list.hidden = !open;
+      });
+    }
+    return true;
   }
 
   /* --------------------------------------------------------------- lightbox */
@@ -1666,7 +1801,7 @@ async function initPosts() {
     var params = new URLSearchParams(window.location.search);
     var slug = params.get("slug");
 
-    if (!slug) {
+    if (!slug || !SLUG_RE.test(slug)) {
       bodyEl.innerHTML =
         '<p class="load-error">글 주소에 <code>slug</code>가 없습니다. <a href="posts.html">글 목록으로 돌아가기</a></p>';
       titleEl.textContent = "글을 찾을 수 없습니다";
@@ -1728,7 +1863,7 @@ async function initPosts() {
           leadEl.hidden = false;
         }
 
-        bodyEl.innerHTML = renderMarkdown(markdown);
+        mountMarkup(bodyEl, renderMarkdown(markdown));
         initReadingTools(bodyEl);
 
         var fileBlock = buildFileViewer(post);
@@ -2526,8 +2661,9 @@ async function initPosts() {
       view.lead.hidden = true;
     }
 
-    view.body.innerHTML = renderMarkdown(bundle.markdown);
+    mountMarkup(view.body, renderMarkdown(bundle.markdown));
     if (typeof initCodeCopy === "function") initCodeCopy(view.body);
+    paintReaderToc(assignHeadingIds(view.body));
 
     var viewer = buildFileViewer(post);
     if (viewer) view.body.appendChild(viewer);
@@ -2687,6 +2823,15 @@ async function initPosts() {
       '<div class="post-meta" id="reader-meta"></div>' +
       '<h1 class="reader-title" id="reader-title"></h1>' +
       '<p class="reader-lead" id="reader-lead" hidden></p>' +
+      '<div class="toc-sheet toc-sheet--reader" id="reader-toc" hidden>' +
+      '<button type="button" class="toc-toggle" id="reader-toc-toggle" aria-expanded="false" aria-controls="reader-toc-list">' +
+      '<svg class="toc-toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h11M4 17.5h14"></path></svg>' +
+      '<span class="toc-toggle-text">목차</span>' +
+      '<span class="toc-toggle-count" id="reader-toc-count"></span>' +
+      '<svg class="toc-toggle-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"></path></svg>' +
+      '</button>' +
+      '<ol class="toc-sheet-list" id="reader-toc-list" hidden></ol>' +
+      '</div>' +
       '</header>' +
       '<article class="article reader-body" id="reader-body"></article>' +
       '<footer class="reader-foot">' +
@@ -2707,12 +2852,17 @@ async function initPosts() {
     reader = {
       root: root,
       sheet: root.querySelector(".reader-sheet"),
+      chrome: root.querySelector(".reader-chrome"),
       scroll: root.querySelector("#reader-scroll"),
       inner: root.querySelector("#reader-inner"),
       crumb: root.querySelector("#reader-crumb"),
       title: root.querySelector("#reader-title"),
       meta: root.querySelector("#reader-meta"),
       lead: root.querySelector("#reader-lead"),
+      toc: root.querySelector("#reader-toc"),
+      tocList: root.querySelector("#reader-toc-list"),
+      tocToggle: root.querySelector("#reader-toc-toggle"),
+      tocCount: root.querySelector("#reader-toc-count"),
       body: root.querySelector("#reader-body"),
       nav: root.querySelector("#reader-nav"),
       related: root.querySelector("#reader-related"),
@@ -2760,7 +2910,69 @@ async function initPosts() {
       }
     });
 
+    // 시트 안에서만 움직이는 스크롤이라 진행률·목차 표시를 따로 잡는다.
+    reader.scroll.addEventListener("scroll", updateReaderSection, { passive: true });
+
     return reader;
+  }
+
+  /* 시트 목차 채우기 — 글을 바꿔도 접힌 상태로 돌아간다. */
+  function paintReaderToc(headings) {
+    var view = reader;
+    if (!view) return;
+    readerTocHeadings = headings;
+    readerTocLinks = [];
+    var linkSets = headings.map(function () {
+      return [];
+    });
+    fillTocSheet(
+      {
+        box: view.toc,
+        list: view.tocList,
+        toggle: view.tocToggle,
+        count: view.tocCount
+      },
+      headings,
+      readerJumpToHeading,
+      linkSets
+    );
+    readerTocLinks = linkSets.map(function (links) {
+      return links[0];
+    });
+    updateReaderSection();
+  }
+
+  function readerJumpToHeading(heading) {
+    var view = reader;
+    if (!view) return;
+    var chrome = view.chrome ? view.chrome.offsetHeight : 52;
+    var top =
+      heading.getBoundingClientRect().top -
+      view.scroll.getBoundingClientRect().top +
+      view.scroll.scrollTop -
+      chrome -
+      16;
+    view.scroll.scrollTo({
+      top: Math.max(0, top),
+      behavior: reduceMotion ? "auto" : "smooth"
+    });
+    heading.focus({ preventScroll: true });
+  }
+
+  function updateReaderSection() {
+    var view = reader;
+    if (!view || !readerTocHeadings.length) return;
+    var offset = (view.chrome ? view.chrome.offsetHeight : 52) + 20;
+    var scrollTop = view.scroll.getBoundingClientRect().top;
+    var active = 0;
+    readerTocHeadings.forEach(function (heading, index) {
+      if (heading.getBoundingClientRect().top - scrollTop <= offset) active = index;
+    });
+    readerTocLinks.forEach(function (link, index) {
+      if (!link) return;
+      if (index === active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
   }
 
   async function openReader(slug, opts) {
@@ -2812,6 +3024,7 @@ async function initPosts() {
     }, 40);
 
     view.loading.classList.add("is-loading");
+    if (view.toc) view.toc.hidden = true;
 
     var bundle;
     try {

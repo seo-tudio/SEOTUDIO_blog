@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://giscus.app; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>글 — SEOTUDIO</title>
   <meta name="description" content="SEOTUDIO의 글. 기계공학 설계, AI, 로봇, 프로젝트 기록.">
   <meta name="theme-color" content="#fafaf8">
@@ -21,18 +23,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=14">
-  <script>
-    (function () {
-      document.documentElement.classList.add("js");
-      var t = null;
-      try { t = localStorage.getItem("seotudio-theme"); } catch (e) {}
-      if (t !== "light" && t !== "dark") {
-        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      }
-      document.documentElement.setAttribute("data-theme", t);
-    })();
-  </script>
+  <link rel="stylesheet" href="assets/style.css?v=15">
+  <script src="assets/theme-init.js?v=1"></script>
 </head>
 <body data-page="post">
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -77,6 +69,19 @@
           <div class="post-meta reveal" id="post-meta"></div>
           <h1 class="post-title reveal" id="post-title">불러오는 중…</h1>
           <p class="post-lead reveal" id="post-lead" hidden></p>
+          <div class="toc-sheet toc-inline" id="toc-inline" hidden>
+            <button type="button" class="toc-toggle" id="toc-inline-toggle" aria-expanded="false" aria-controls="toc-inline-list">
+              <svg class="toc-toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6.5h16M4 12h11M4 17.5h14"></path>
+              </svg>
+              <span class="toc-toggle-text">목차</span>
+              <span class="toc-toggle-count" id="toc-inline-count"></span>
+              <svg class="toc-toggle-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9.5 6 6 6-6"></path>
+              </svg>
+            </button>
+            <ol class="toc-sheet-list" id="toc-inline-list" hidden></ol>
+          </div>
         </div>
       </header>
 
@@ -152,6 +157,6 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/app.js?v=14" defer></script>
+  <script src="assets/app.js?v=15" defer></script>
 </body>
 </html>

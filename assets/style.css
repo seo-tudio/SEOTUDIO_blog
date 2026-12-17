@@ -1054,7 +1054,8 @@ a:hover {
 }
 
 .segmented.is-ready .segmented-thumb {
-  transition: transform 0.36s var(--ease-out), width 0.36s var(--ease-out);
+  transition: transform 0.36s var(--ease-out), width 0.36s var(--ease-out),
+    height 0.36s var(--ease-out);
 }
 
 .seg-btn {
@@ -1784,6 +1785,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .reading-layout { max-width: var(--readw); margin: 0 auto; }
 .reading-layout .article { min-width: 0; width: 100%; }
 .post-toc { display: none; }
+.post-toc[hidden] { display: none; }
 .toc-heading {
   margin: 0 0 16px;
   color: var(--text);
@@ -1815,6 +1817,129 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   color: var(--accent-text);
   font-weight: 650;
   background: linear-gradient(90deg, var(--accent-soft), transparent);
+}
+
+/* 접이식 목차 — 글 시트와 좁은 화면의 글 화면이 같이 쓴다 ------------------ */
+
+.toc-sheet {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-sunken) 62%, transparent);
+  overflow: hidden;
+}
+
+.toc-sheet[hidden] {
+  display: none;
+}
+
+.toc-inline {
+  display: block;
+}
+
+.toc-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.toc-toggle:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg-elev) 55%, transparent);
+}
+
+.toc-toggle:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+.toc-toggle-icon {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.toc-toggle-text {
+  flex: none;
+}
+
+.toc-toggle-count {
+  flex: 1 1 auto;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.toc-toggle-chevron {
+  flex: none;
+  color: var(--text-3);
+  transition: transform 0.28s var(--ease-out);
+}
+
+.toc-sheet.is-open .toc-toggle-chevron {
+  transform: rotate(180deg);
+}
+
+.toc-sheet-list {
+  margin: 0;
+  padding: 4px 8px 10px;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  max-height: min(46vh, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.toc-sheet-list[hidden] {
+  display: none;
+}
+
+.toc-sheet-list .toc-link {
+  margin-left: 0;
+  padding: 8px 10px;
+  border-left: 0;
+  border-radius: 9px;
+  font-size: 0.8125rem;
+}
+
+.toc-sheet-list .toc-link:hover {
+  background: color-mix(in srgb, var(--bg-elev) 70%, transparent);
+}
+
+.toc-sheet-list .toc-item--sub .toc-link {
+  padding-left: 24px;
+  font-size: 0.75rem;
+}
+
+.toc-sheet-list .toc-link[aria-current="location"] {
+  border-left: 0;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 650;
+}
+
+.toc-sheet--reader {
+  margin-top: 20px;
+}
+
+@media (min-width: 1100px) {
+  .toc-inline {
+    display: none;
+  }
 }
 .code-block {
   min-width: 0;
@@ -1909,6 +2034,12 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .studio-card--stats { min-height: 180px; }
   .studio-card--vibe, .studio-card--clap { padding: 24px; }
   .feed-bar { gap: 12px; }
+  .filters {
+    flex-wrap: wrap;
+    overflow: visible;
+    row-gap: 2px;
+    border-radius: 20px;
+  }
   .filters .seg-btn { flex: none; }
   .recent-head h2 { font-size: 1.6rem; }
   .recent-meta { gap: 8px; }
@@ -3127,6 +3258,19 @@ html.vt-reader::view-transition-new(root) {
     padding: 18px 18px 30px;
   }
 
+  /* 좁은 화면에서는 구역 사이 여백을 조금 덜어 글 흐름을 끊지 않는다 */
+  .article h2 {
+    margin-top: 2em;
+  }
+
+  .article hr {
+    margin: 2.2em 0;
+  }
+
+  .toc-sheet--reader {
+    margin-top: 16px;
+  }
+
   .files-head {
     flex-direction: column;
     align-items: flex-start;
@@ -3474,14 +3618,7 @@ html.lightbox-open body {
 
 @media (max-width: 560px) {
   .tag-bar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
     padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .tag-bar::-webkit-scrollbar {
-    display: none;
   }
 
   .tag-chip {
@@ -3495,6 +3632,15 @@ html.lightbox-open body {
   .lightbox-img {
     max-height: 72vh;
     border-radius: 14px;
+  }
+
+  .toc-sheet {
+    margin-top: 18px;
+    border-radius: 12px;
+  }
+
+  .toc-sheet-list {
+    max-height: 42vh;
   }
 }
 

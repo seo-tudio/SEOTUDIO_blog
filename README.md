@@ -23,6 +23,7 @@
 ├── rss.xml                             # RSS 2.0 피드
 ├── assets/
 │   ├── style.css                       # 디자인, 라이트/다크 테마, 반응형
+│   ├── theme-init.js                   # 첫 페인트 전에 저장된 테마 적용 (CSP 때문에 인라인 스크립트 대신)
 │   ├── app.js                          # 최근 글·글 목록 로딩, 마크다운 렌더러, 테마 토글
 │   ├── bento.css                       # Home 쇼케이스 칸 배치·반응형
 │   ├── bento.js                        # Home 쇼케이스 평면 칸 2종(아카이브·파이프라인)
@@ -268,6 +269,7 @@ gh api graphql -f query='query{repository(owner:"seo-tudio",name:"SEOTUDIO_blog"
 | 한 컷 응원 | 잎사귀 버튼을 누르면 그린 파티클이 터지고 횟수가 쌓임 (`localStorage`에 저장) | `.clap-btn` · `initClap()` · `burst()` |
 | 이미지 라이트박스 | 본문 이미지를 누르면 어두운 배경 위로 확대. `Esc`·X·배경 클릭으로 닫히고 `alt`가 캡션으로 붙음 | `.lightbox` · `initLightbox()` |
 | 이어서 읽기 | 태그가 겹치는 글을 앞세워 최대 3개. 시트 안에서 누르면 시트가 그대로 다음 글로 넘어감 | `.related` · `relatedPosts()` |
+| 목차 | 글 화면은 1100px부터 사이드바, 그 아래 화면과 글 시트는 접이식 목차. 스크롤 위치에 따라 현재 섹션을 표시하고, 항목을 누르면 그 자리로 이동 | `.toc-sheet` · `.post-toc` · `fillTocSheet()` · `updateReaderSection()` |
 
 - 운영체제에서 **동작 줄이기(prefers-reduced-motion)** 를 켠 방문자에게는 틸트·페이드·
   펄스가 모두 꺼지고 내용이 바로 보입니다. 쇼케이스 3D 칸도 용지를 누르고 아령을 문 정지 프레임 한 장으로 그립니다.
@@ -284,6 +286,22 @@ gh api graphql -f query='query{repository(owner:"seo-tudio",name:"SEOTUDIO_blog"
 `index.html`, `posts.html`, `post.html`, `README.md`에 채널 주소가 들어 있습니다. 주소가 바뀌면 네
 파일에서 함께 바꿔 주세요. (`assets/app.js`에는 링크가 없고, 이메일 복사용 주소만
 `EMAIL` 상수로 들어 있습니다.)
+
+## 보안
+
+공개 주소에 코드가 그대로 실리는 구조라 아래 세 가지를 기본으로 둡니다.
+
+- **CSP** — `index.html`·`posts.html`·`post.html`의 `<head>`에 `Content-Security-Policy` 메타가 있습니다.
+  스크립트는 같은 사이트와 Giscus(`https://giscus.app`), 스타일은 같은 사이트·Pretendard CDN·Giscus의
+  `default.css`, 프레임은 Giscus만 허용합니다. 그래서 **인라인 `<script>`는 쓰지 않습니다** — 테마 부트스트랩은
+  `assets/theme-init.js`로 빼 두었습니다. 바깥에서 새 스크립트·스타일·폰트를 불러오면 그 출처를 CSP에도 함께
+  적어야 화면이 깨지지 않습니다. GitHub Pages는 응답 헤더를 직접 못 붙여서 `frame-ancestors`·`X-Frame-Options`는
+  포기하고, 나머지는 메타로만 겁니다.
+- **마크다운 살균** — `renderMarkdown()`이 만든 HTML은 그대로 `innerHTML`에 넣지 않고 `mountMarkup()`을 거칩니다.
+  `SAFE_TAGS`·`SAFE_ATTRS`에 있는 태그·속성만 남기고, `href`·`src`는 `safeUrl()`로 `http(s)`·`mailto`·사이트 안
+  상대 경로만 통과시킵니다. `target="_blank"`에는 `rel="noopener noreferrer"`가 자동으로 붙습니다.
+- **개인정보** — 실명·학교·학과·전화번호·개인 메일은 넣지 않습니다. 공개해도 되는 연락처는
+  `seo_tudio_0@naver.com` 하나입니다.
 
 ## 주의
 
