@@ -27,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://seo-tudio.github.io/SEOTUDIO_blog/"
+SITE_ROOT = "/SEOTUDIO_blog/"
 CATEGORIES = {"Engineering", "AI", "Projects", "Log"}
 
 # 공개되면 안 되는 값 — 익명성 규칙(README · topics).
@@ -147,6 +148,11 @@ def check_legacy_page(text: str) -> None:
 
 def check_links(page: Path, text: str) -> None:
     base = page.parent
+    # 404 는 없는 주소 깊이에서도 열리므로 <base> 로 사이트 뿌리를 고정한다.
+    for value in re.findall(r'<base[^>]+href="([^"]+)"', text):
+        if value.rstrip("/") not in (SITE_ROOT.rstrip("/"), SITE.rstrip("/")):
+            fail(f"{page.relative_to(ROOT)}: <base> 가 사이트 뿌리가 아닙니다 ({value})")
+    text = re.sub(r"<base\b[^>]*>", "", text)
     for raw in re.findall(r'(?:href|src)="([^"]+)"', text):
         value = raw.strip()
         if not value or value.startswith(("#", "mailto:", "data:")):
@@ -154,6 +160,8 @@ def check_links(page: Path, text: str) -> None:
         if value.startswith(SITE):
             value = value[len(SITE):]
             target = ROOT / value
+        elif value.startswith(SITE_ROOT):
+            target = ROOT / value[len(SITE_ROOT):]
         elif re.match(r"^[a-z][a-z0-9+.-]*:", value, re.I) or value.startswith("//"):
             continue
         else:

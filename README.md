@@ -18,7 +18,7 @@
 ├── index.html                          # Home — 브랜드 소개 + 채널 허브 + 모션 벤토 쇼케이스 + 최근 글
 ├── posts.html                          # Posts — 글 목록 + 카테고리·태그 필터 (?cat= · ?tag=)
 ├── post.html                           # 옛 글 주소(?slug=) — 새 주소로 canonical 을 넘기고 그대로 열림
-├── 404.html                            # 잘못된 주소로 들어왔을 때의 안내 페이지 (noindex)
+├── 404.html                            # 잘못된 주소의 안내 페이지 (noindex, <base>로 사이트 뿌리 고정)
 ├── robots.txt                          # 크롤러 안내 + sitemap 위치
 ├── sitemap.xml                         # 검색엔진용 주소 목록
 ├── rss.xml                             # RSS 2.0 피드
