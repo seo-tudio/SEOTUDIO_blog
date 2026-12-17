@@ -57,7 +57,7 @@
 | `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, 벤토 쇼케이스(3D 함체·3D 양옆 그리퍼·아카이브·파이프라인), 최신 글 2편 미리보기 |
 | `posts.html` (Posts) | 전체 글 그리드, `전체 · Engineering · AI · Projects · Log` 필터, 태그 필터 줄, 글 개수 |
 | `posts/<slug>.html` | 글 본문이 HTML로 구워진 정적 페이지. 제목·요약·OG·canonical 이 head 에 그대로 있어 JS 없이도 읽힙니다 |
-| `post.html?slug=` | 옛 주소. 같은 글을 열고 canonical 을 정적 페이지로 넘깁니다 (기존 링크 호환) |
+| `post.html?slug=` | 옛 주소. 같은 글을 열어 줍니다 (기존 링크 호환). 정본이 아니므로 `noindex, follow` |
 
 필터는 주소에 남습니다. `posts.html?cat=AI`로 들어오면 AI 탭이 선택된 채로 열리고,
 탭을 누를 때마다 주소도 함께 바뀝니다. 아직 글이 없는 카테고리는 비어 있다는 안내가

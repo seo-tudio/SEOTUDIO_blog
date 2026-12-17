@@ -132,6 +132,14 @@ def check_markup(page: Path, text: str) -> None:
         fail(f"{page.name}: http:// 링크가 있습니다")
 
 
+def check_legacy_page(text: str) -> None:
+    """옛 주소(post.html)는 색인되지 않아야 한다 — 정본은 posts/<slug>.html."""
+    if 'name="robots" content="noindex' not in text:
+        fail("post.html: 옛 주소가 noindex 가 아닙니다 (정적 페이지와 중복 색인)")
+    if 'rel="canonical"' in text:
+        fail("post.html: canonical 이 남아 있습니다 — 글 값을 모르는 주소입니다")
+
+
 def check_links(page: Path, text: str) -> None:
     base = page.parent
     for raw in re.findall(r'(?:href|src)="([^"]+)"', text):
@@ -207,6 +215,8 @@ def main() -> int:
         check_csp(page, text)
         check_links(page, text)
         check_privacy(page, text)
+        if page.name == "post.html":
+            check_legacy_page(text)
 
     for post in posts:
         target = ROOT / "posts" / f"{post.get('slug')}.html"
