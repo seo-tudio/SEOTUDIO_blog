@@ -1244,6 +1244,69 @@ a:hover {
   animation: shimmer 1.3s linear infinite;
 }
 
+.skeleton-card--tall {
+  height: 260px;
+}
+
+/* 정적 글 페이지의 파일 목록 — JS가 파일 스테이지를 붙이면 사라진다.
+   크롤러와 JS 없는 방문자에게는 이 링크만 남는다. */
+.files-plain {
+  margin: 32px 0 4px;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+}
+
+.files-plain-kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.6563rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.files-plain-title {
+  margin: 0 0 12px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.files-plain ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files-plain li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 0.875rem;
+}
+
+.files-plain li a {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--accent-text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent-soft);
+}
+
+.files-plain li a:hover {
+  border-bottom-color: var(--accent);
+}
+
+.files-plain li span {
+  color: var(--text-3);
+}
+
 @keyframes shimmer {
   to { background-position: -120% 0; }
 }

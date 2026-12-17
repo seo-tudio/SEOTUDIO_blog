@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://giscus.app; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>SEOTUDIO — 한 컷 취향 자기개발</title>
   <meta name="description" content="SEOTUDIO의 한 컷 취향 자기개발. 하드웨어 설계, AI와 사이드 프로젝트, 직접 만든 프로젝트를 기록하는 공간입니다.">
@@ -15,16 +15,21 @@
   <meta property="og:title" content="SEOTUDIO — 한 컷 취향 자기개발">
   <meta property="og:description" content="하드웨어 설계, AI와 사이드 프로젝트, 직접 만든 프로젝트를 기록하는 공간.">
   <meta property="og:locale" content="ko_KR">
+  <meta property="og:image" content="https://seo-tudio.github.io/SEOTUDIO_blog/assets/og-seotudio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SEOTUDIO — 한 컷 취향 자기개발">
   <meta property="og:url" content="https://seo-tudio.github.io/SEOTUDIO_blog/">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SEOTUDIO — 한 컷 취향 자기개발">
   <meta name="twitter:description" content="하드웨어 설계, AI와 사이드 프로젝트, 직접 만든 프로젝트를 기록하는 공간.">
+  <meta name="twitter:image" content="https://seo-tudio.github.io/SEOTUDIO_blog/assets/og-seotudio.png">
   <link rel="canonical" href="https://seo-tudio.github.io/SEOTUDIO_blog/">
   <link rel="alternate" type="application/rss+xml" title="SEOTUDIO RSS" href="rss.xml">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=16">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/style.css?v=17">
   <link rel="stylesheet" href="assets/bento.css?v=14">
   <script src="assets/theme-init.js?v=1"></script>
 </head>
@@ -192,7 +197,7 @@
       <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
 
       <div class="bento-grid">
-        <a class="bento-card bento-card--enclosure reveal" href="post.html?slug=2026-12-03-ipx7-waterproof-enclosure" data-post-slug="2026-12-03-ipx7-waterproof-enclosure">
+        <a class="bento-card bento-card--enclosure reveal" href="posts/2026-12-03-ipx7-waterproof-enclosure.html" data-post-slug="2026-12-03-ipx7-waterproof-enclosure">
           <canvas class="bento-canvas" id="bento-enclosure" aria-hidden="true"></canvas>
           <span class="bento-veil" aria-hidden="true"></span>
           <span class="bento-fallback" aria-hidden="true">
@@ -250,6 +255,9 @@
           <div class="bento-card-body">
             <h3 class="bento-title">같은 손목, 다른 쥐는 법</h3>
             <p class="bento-desc">왼쪽은 누구나 아는 2핑거 그리퍼가 부품을 곧게 물고, 오른쪽은 마디 세 개로 이어진 링크 손가락 하나가 와이어를 따라 휘어져 부품을 강성 죠 쪽으로 눌러 쥡니다. 펴진 자세는 점선으로 남겨 둡니다.</p>
+            <a class="bento-cta" href="posts/2026-12-18-hybrid-gripper-5kg-a4.html">그리퍼 설계 기록 열기
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+            </a>
           </div>
         </article>
 
@@ -365,7 +373,7 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/app.js?v=15" defer></script>
+  <script src="assets/app.js?v=16" defer></script>
   <script src="assets/bento.js?v=10" defer></script>
   <script type="module" src="assets/bento3d.js?v=1214-f1"></script>
 </body>

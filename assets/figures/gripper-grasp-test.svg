@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 380" role="img" aria-labelledby="title desc" font-family="'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif">
+  <title id="title">아령 하단 접촉 면적별 파지 시험 결과</title>
+  <desc id="desc">접촉 면적 0%는 5회 중 0회, 50%는 5회 중 4회지만 2.5N 외력에서 실패, 100%는 5회 모두 성공하고 외력에도 유지되어 채택되었다.</desc>
+
+  <rect width="780" height="380" fill="#fafaf8"/>
+  <text x="24" y="40" font-size="22" font-weight="700" fill="#0e1011">접촉 면적별 파지 시험</text>
+  <text x="24" y="62" font-size="12" fill="#6b7167">아령 하단 접촉 면적 0 · 50 · 100% · 각 5회 · 외력 2.5N</text>
+  <rect x="24" y="74" width="52" height="3" rx="1.5" fill="#27ae60"/>
+
+  <g stroke="#eceee9" stroke-width="1">
+    <path d="M78 100h470M78 140h470M78 180h470M78 220h470M78 260h470M78 300h470"/>
+  </g>
+  <path d="M78 100v200M78 300h470" stroke="#c9cec6" stroke-width="1.2" fill="none"/>
+  <g font-size="10" fill="#8b9188" text-anchor="end">
+    <text x="70" y="304">0</text>
+    <text x="70" y="264">1</text>
+    <text x="70" y="224">2</text>
+    <text x="70" y="184">3</text>
+    <text x="70" y="144">4</text>
+    <text x="70" y="104">5</text>
+  </g>
+
+  <rect x="120" y="297" width="96" height="3" fill="#d7dbd3"/>
+  <text x="168" y="289" font-size="10.5" text-anchor="middle" fill="#a3453f">물자마자 미끄러짐</text>
+  <text x="168" y="320" font-size="14" font-weight="700" text-anchor="middle" fill="#0e1011">0%</text>
+  <text x="168" y="338" font-size="10.5" text-anchor="middle" fill="#6b7167">0 / 5</text>
+
+  <rect x="270" y="140" width="96" height="160" rx="4" fill="#a7d7b9"/>
+  <text x="318" y="132" font-size="10.5" text-anchor="middle" fill="#a3453f">2.5N 외력에서 실패</text>
+  <text x="318" y="320" font-size="14" font-weight="700" text-anchor="middle" fill="#0e1011">50%</text>
+  <text x="318" y="338" font-size="10.5" text-anchor="middle" fill="#6b7167">4 / 5</text>
+
+  <rect x="420" y="100" width="96" height="200" rx="4" fill="#27ae60"/>
+  <rect x="451" y="52" width="34" height="20" rx="10" fill="#0e1011"/>
+  <text x="468" y="66" font-size="9.5" text-anchor="middle" fill="#fafaf8">채택</text>
+  <text x="468" y="92" font-size="10.5" text-anchor="middle" fill="#1b7f45">외력에도 유지</text>
+  <text x="468" y="320" font-size="14" font-weight="700" text-anchor="middle" fill="#0e1011">100%</text>
+  <text x="468" y="338" font-size="10.5" text-anchor="middle" fill="#6b7167">5 / 5</text>
+
+  <g font-size="11" fill="#8b9188">
+    <text x="560" y="150">정지 상태에서는</text>
+    <text x="560" y="168">50%도 4/5로</text>
+    <text x="560" y="186">버텼습니다.</text>
+    <text x="560" y="212">외력이 걸린 순간</text>
+    <text x="560" y="230">무너진 쪽은 50%,</text>
+    <text x="560" y="248">끝까지 버틴 쪽은</text>
+    <text x="560" y="266">100%였습니다.</text>
+  </g>
+
+  <text x="24" y="364" font-size="10" fill="#a3a89f">SEOTUDIO · engineering note</text>
+</svg>

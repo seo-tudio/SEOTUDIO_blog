@@ -6,19 +6,27 @@
     <description>SEOTUDIO의 한 컷 취향 자기개발 — 설계, AI, 로봇, 사이드 프로젝트를 기록합니다.</description>
     <language>ko</language>
     <atom:link href="https://seo-tudio.github.io/SEOTUDIO_blog/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <item>
+      <title>5kg 아령과 0.1mm A4를 한 손으로 — 하이브리드 그리퍼</title>
+      <link>https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-hybrid-gripper-5kg-a4.html</link>
+      <guid isPermaLink="true">https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-hybrid-gripper-5kg-a4.html</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0900</pubDate>
+      <category>Engineering</category>
+      <description>공사장 가위형 승강기를 뒤집어 붙인 3핑거 그리퍼. 웜기어·헬리컬기어와 와이어·도르래 두 갈래 동력전달, 부품 11개 BOM, 접촉 면적 0·50·100% 비교시험으로 파지면을 고른 기록.</description>
+    </item>
     <item>
       <title>두 번의 방수 실패 끝, IPX7·IP6X를 통과하기까지</title>
-      <link>https://seo-tudio.github.io/SEOTUDIO_blog/post.html?slug=2026-12-03-ipx7-waterproof-enclosure</link>
-      <guid isPermaLink="true">https://seo-tudio.github.io/SEOTUDIO_blog/post.html?slug=2026-12-03-ipx7-waterproof-enclosure</guid>
+      <link>https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-03-ipx7-waterproof-enclosure.html</link>
+      <guid isPermaLink="true">https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-03-ipx7-waterproof-enclosure.html</guid>
       <pubDate>Thu, 03 Dec 2026 00:00:00 +0900</pubDate>
       <category>Engineering</category>
       <description>소형 해양 디바이스 함체 설계부터 두 차례 누수 실패, 에코플렉스 보강을 거쳐 방수·방진 시험을 통과한 기록.</description>
     </item>
     <item>
       <title>SEOTUDIO 블로그를 시작하며</title>
-      <link>https://seo-tudio.github.io/SEOTUDIO_blog/post.html?slug=2026-12-03-hello-seotudio</link>
-      <guid isPermaLink="true">https://seo-tudio.github.io/SEOTUDIO_blog/post.html?slug=2026-12-03-hello-seotudio</guid>
+      <link>https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-03-hello-seotudio.html</link>
+      <guid isPermaLink="true">https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-03-hello-seotudio.html</guid>
       <pubDate>Thu, 03 Dec 2026 00:00:00 +0900</pubDate>
       <category>Log</category>
       <description>설계, AI, 로봇, 그리고 직접 만든 프로젝트. 머릿속에 있던 것을 손으로 꺼내 세상에 놓는 과정을 이곳에 기록합니다. 네이버 블로그와 인스타그램, GitHub를 하나의 브랜드로 묶는 첫 글.</description>

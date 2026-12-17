@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://giscus.app {{CSP_SCRIPT_HASH}}; style-src 'self' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="author" content="SEOTUDIO">
+  <meta name="theme-color" content="#fafaf8">
+  <meta name="theme-color" content="#0e1011" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SEOTUDIO">
+  <meta property="og:title" content="{{OG_TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{CANONICAL}}">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{OG_TITLE}}">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="article:published_time" content="{{PUBLISHED}}">
+  <meta property="article:section" content="{{SECTION}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{OG_TITLE}}">
+  <meta name="twitter:description" content="{{DESCRIPTION}}">
+  <meta name="twitter:image" content="{{OG_IMAGE}}">
+  <link rel="canonical" href="{{CANONICAL}}">
+  <link rel="alternate" type="application/rss+xml" title="SEOTUDIO RSS" href="../rss.xml">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css?v=17">
+  <script src="../assets/theme-init.js?v=1"></script>
+  <script type="application/ld+json">{{JSONLD}}</script>
+</head>
+<body data-page="post" data-prerendered="1" data-base="../" data-post-slug="{{SLUG}}">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="scroll-progress"></div></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="SEOTUDIO 홈">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SEOTUDIO</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 링크">
+        <a class="nav-link" href="../index.html">Home</a>
+        <a class="nav-link" href="../posts.html" aria-current="page">Posts</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a class="nav-ext" href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+        <a class="nav-ext" href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="nav-ext" href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="post-header">
+        <div class="post-header-inner">
+          <a class="back-link" id="post-back" href="../posts.html">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7"></path>
+            </svg>
+            글 목록으로
+          </a>
+          <div class="post-meta" id="post-meta">{{META}}</div>
+          <h1 class="post-title" id="post-title">{{H1}}</h1>
+          <p class="post-lead" id="post-lead">{{LEAD}}</p>
+          <div class="toc-sheet toc-inline" id="toc-inline">
+            <button type="button" class="toc-toggle" id="toc-inline-toggle" aria-expanded="false" aria-controls="toc-inline-list">
+              <svg class="toc-toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6.5h16M4 12h11M4 17.5h14"></path>
+              </svg>
+              <span class="toc-toggle-text">목차</span>
+              <span class="toc-toggle-count" id="toc-inline-count">{{TOC_COUNT}}</span>
+              <svg class="toc-toggle-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9.5 6 6 6-6"></path>
+              </svg>
+            </button>
+            <ol class="toc-sheet-list" id="toc-inline-list" hidden>{{TOC_INLINE}}</ol>
+          </div>
+        </div>
+      </header>
+
+      <div class="reading-layout">
+        <article class="article" id="post-body" aria-labelledby="post-title">
+{{ARTICLE}}
+        </article>
+        <aside class="post-toc" id="post-toc">
+          <nav class="toc-nav" aria-labelledby="toc-heading">
+            <p class="toc-heading" id="toc-heading">이 글의 목차</p>
+            <ol class="toc-list" id="toc-list">{{TOC_ASIDE}}</ol>
+          </nav>
+        </aside>
+      </div>
+
+      <div class="reading-shell">
+        <div class="giscus-host" id="post-comments" hidden></div>
+      </div>
+
+      <div class="post-footer">
+        <div class="share-row">
+          <span>이 글 공유하기</span>
+          <button class="copy-btn" id="copy-link" type="button">링크 복사</button>
+        </div>
+        <section class="related" id="post-related">
+          <h2 class="related-heading" id="related-heading">이어서 읽기</h2>
+          <div class="related-grid" id="related-grid">{{RELATED}}</div>
+        </section>
+        <nav class="post-nav" id="post-nav" aria-label="이전 글과 다음 글">{{NAV}}</nav>
+        <a class="back-link post-footer-back" href="../posts.html">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7"></path>
+          </svg>
+          글 목록으로
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand-block">
+        <div class="footer-brand">SEOTUDIO</div>
+        <p class="footer-bio">
+          SEOTUDIO의 한 컷 취향 자기개발.<br>
+          설계와 AI, 로봇과 프로젝트를 기록합니다.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>Channels</h3>
+        <ul>
+          <li><a href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a></li>
+          <li><a href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="mailto:seo_tudio_0@naver.com">seo_tudio_0@naver.com</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Browse</h3>
+        <ul>
+          <li><a href="../posts.html">전체 글</a></li>
+          <li><a href="../posts.html?cat=Engineering">Engineering</a></li>
+          <li><a href="../posts.html?cat=AI">AI</a></li>
+          <li><a href="../posts.html?cat=Projects">Projects</a></li>
+          <li><a href="../posts.html?cat=Log">Log</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© 2026 SEOTUDIO</span>
+      <span>PLAIN HTML · CSS · JS</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../assets/app.js?v=16" defer></script>
+</body>
+</html>

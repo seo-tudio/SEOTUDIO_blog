@@ -4,8 +4,22 @@
     "tagline": "SEOTUDIO의 한 컷 취향 자기개발",
     "url": "https://github.com/seo-tudio/SEOTUDIO_blog"
   },
-  "updated": "2026-12-03",
+  "updated": "2026-12-18",
   "posts": [
+    {
+      "slug": "2026-12-18-hybrid-gripper-5kg-a4",
+      "title": "5kg 아령과 0.1mm A4를 한 손으로 — 하이브리드 그리퍼",
+      "date": "2026-12-18",
+      "category": "Engineering",
+      "summary": "공사장 가위형 승강기를 뒤집어 붙인 3핑거 그리퍼. 웜기어·헬리컬기어와 와이어·도르래 두 갈래 동력전달, 부품 11개 BOM, 접촉 면적 0·50·100% 비교시험으로 파지면을 고른 기록.",
+      "tags": ["그리퍼", "로봇", "기구설계", "3D프린팅", "Inventor", "파지"],
+      "filesTitle": "부품표와 파지 시험 기록",
+      "files": [
+        { "label": "gripper-spec.json", "path": "posts/files/gripper-spec.json", "lang": "json", "note": "파지 목표·구조·동력전달·공차 스펙" },
+        { "label": "gripper-bom.csv", "path": "posts/files/gripper-bom.csv", "lang": "csv", "note": "부품 11개 A~K 부품표" },
+        { "label": "gripper-grasp-test.csv", "path": "posts/files/gripper-grasp-test.csv", "lang": "csv", "note": "접촉 면적 0·50·100% 시험 결과" }
+      ]
+    },
     {
       "slug": "2026-12-03-ipx7-waterproof-enclosure",
       "title": "두 번의 방수 실패 끝, IPX7·IP6X를 통과하기까지",

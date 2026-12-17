@@ -20,6 +20,14 @@
   var SITE_URL = "https://seo-tudio.github.io/SEOTUDIO_blog/";
   var SITE_NAME = "SEOTUDIO";
 
+  /* 글마다의 정적 페이지(posts/<slug>.html)는 한 단계 아래 폴더에서 같은
+     자산을 쓴다. body의 data-base로 그 차이만 흡수한다. */
+  var BASE = (document.body && document.body.getAttribute("data-base")) || "";
+
+  /* pushState 로 주소가 바뀌면 상대 경로는 다른 곳을 가리키게 된다.
+     문서 루트는 스크립트를 처음 읽을 때의 주소로 한 번만 고정한다. */
+  var ROOT_URL = new URL(BASE || "./", window.location.href).href;
+
   /* Giscus 근로 설정 — 값은 gh api / GraphQL로 직접 조회한 것만 넣는다.
      categoryId가 비어 있으면 저장소의 Discussions가 꺼져 있다는 뜻이라
      댓글 위젯을 마운트하지 않는다(가짜 ID 금지). */
@@ -99,6 +107,13 @@
     if (/^[a-z][a-z0-9+.-]*:/i.test(value) || value.slice(0, 2) === "//") return null;
     if (value.indexOf("..") !== -1 || value.indexOf("\\") !== -1) return null;
     return value;
+  }
+
+  // 상대 경로는 지금 문서 기준이 아니라 사이트 루트 기준으로 만든다.
+  // 시트로 글을 열면 주소가 바뀌어 있어서 상대 경로가 어긋나기 때문이다.
+  function absoluteUrl(value) {
+    if (/^(https?:\/\/|mailto:)/i.test(value)) return value;
+    return value.charAt(0) === "/" ? value : ROOT_URL + value;
   }
 
   /* 마크다운이 만든 HTML을 DOM에 붙이기 전에 한 번 더 거른다.
@@ -226,7 +241,12 @@
   }
 
   function postUrl(slug) {
-    return SITE_URL + "post.html?slug=" + encodeURIComponent(slug);
+    return SITE_URL + "posts/" + encodeURIComponent(slug) + ".html";
+  }
+
+  /* 같은 사이트 안에서 글 하나를 가리키는 주소 */
+  function postHref(slug) {
+    return ROOT_URL + "posts/" + encodeURIComponent(slug) + ".html";
   }
 
   /* 글을 화면에 올릴 때 <title>·description·OG·canonical을 그 글 값으로 맞춘다. */
@@ -259,7 +279,7 @@
   }
 
   async function loadPosts() {
-    var res = await fetch("posts/posts.json", { cache: "no-cache" });
+    var res = await fetch(ROOT_URL + "posts/posts.json", { cache: "no-cache" });
     if (!res.ok) throw new Error("posts.json을 불러오지 못했습니다 (" + res.status + ")");
     var data = await res.json();
     var list = Array.isArray(data) ? data : data && Array.isArray(data.posts) ? data.posts : [];
@@ -322,7 +342,10 @@
     try {
       ta.value = text;
       ta.setAttribute("readonly", "");
-      ta.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0";
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "-9999px";
+      ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
       ta.setSelectionRange(0, text.length);
@@ -845,7 +868,7 @@
   function buildRelatedCard(post) {
     var card = document.createElement("a");
     card.className = "related-card";
-    card.href = "post.html?slug=" + encodeURIComponent(post.slug);
+    card.href = postHref(post.slug);
     card.dataset.postSlug = post.slug;
 
     var top = document.createElement("div");
@@ -904,7 +927,7 @@ function buildCard(post) {
 
   var card = document.createElement("a");
   card.className = "card reveal";
-  card.href = "post.html?slug=" + encodeURIComponent(post.slug);
+  card.href = postHref(post.slug);
   card.dataset.cat = cat;
   card.dataset.postSlug = post.slug;
   card.dataset.tags = tagKey(post);
@@ -951,7 +974,7 @@ function buildRecentItem(post) {
   entry.className = "recent-entry reveal";
   var item = document.createElement("a");
   item.className = "recent-item";
-  item.href = "post.html?slug=" + encodeURIComponent(post.slug);
+  item.href = postHref(post.slug);
   item.dataset.postSlug = post.slug;
 
   var meta = document.createElement("div");
@@ -1291,7 +1314,7 @@ async function initPosts() {
     s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (m, alt, src) {
       var url = safeUrl(src, false);
       if (!url) return alt;
-      return '<img src="' + url + '" alt="' + alt + '" loading="lazy">';
+      return '<img src="' + absoluteUrl(url) + '" alt="' + alt + '" loading="lazy">';
     });
 
     // links: [text](href)
@@ -1300,7 +1323,7 @@ async function initPosts() {
       if (!url) return label;
       var external = /^(https?:\/\/|mailto:)/i.test(url);
       return (
-        '<a href="' + url + '"' +
+        '<a href="' + absoluteUrl(url) + '"' +
         (external ? ' target="_blank" rel="noopener noreferrer"' : "") +
         ">" + label + "</a>"
       );
@@ -1809,7 +1832,7 @@ async function initPosts() {
     }
 
     async function load() {
-      bodyEl.innerHTML = '<div class="skeleton-card" style="height:260px"></div>';
+      bodyEl.innerHTML = '<div class="skeleton-card skeleton-card--tall"></div>';
       try {
         var posts = await loadPosts();
         var index = -1;
@@ -1824,7 +1847,7 @@ async function initPosts() {
         var post = posts[index];
         var cat = categoryOf(post);
 
-        var res = await fetch("posts/" + encodeURIComponent(slug) + ".md", { cache: "no-cache" });
+        var res = await fetch(ROOT_URL + "posts/" + encodeURIComponent(slug) + ".md", { cache: "no-cache" });
         if (!res.ok) throw new Error("글 본문을 불러오지 못했습니다 (" + res.status + ")");
         var markdown = await res.text();
 
@@ -1886,7 +1909,8 @@ async function initPosts() {
             return;
           }
           var a = document.createElement("a");
-          a.href = "post.html?slug=" + encodeURIComponent(target.slug);
+          a.href = postHref(target.slug);
+          a.dataset.postSlug = target.slug;
           a.className = cls;
           a.rel = cls;
           var d = document.createElement("span");
@@ -1973,7 +1997,7 @@ async function initPosts() {
       }
       if (!post) throw new Error("posts.json에 없는 글입니다: " + slug);
 
-      return fetch("posts/" + encodeURIComponent(slug) + ".md", { cache: "no-cache" })
+      return fetch(ROOT_URL + "posts/" + encodeURIComponent(slug) + ".md", { cache: "no-cache" })
         .then(function (res) {
           if (!res.ok) throw new Error("글 본문을 불러오지 못했습니다 (" + res.status + ")");
           return res.text();
@@ -1988,7 +2012,7 @@ async function initPosts() {
 
   function loadFile(path) {
     if (fileCache[path] !== undefined) return Promise.resolve(fileCache[path]);
-    return fetch(path, { cache: "no-cache" }).then(function (res) {
+    return fetch(ROOT_URL + path, { cache: "no-cache" }).then(function (res) {
       if (!res.ok) throw new Error("파일을 불러오지 못했습니다 (" + res.status + ")");
       return res.text();
     }).then(function (text) {
@@ -2559,7 +2583,16 @@ async function initPosts() {
   /* ------------------------------------------------------------ reader */
 
   function urlForSlug(slug) {
-    return "post.html?slug=" + encodeURIComponent(slug);
+    return postHref(slug);
+  }
+
+  /* 주소에서 글 주소를 읽는다 — posts/<slug>.html과 옛 post.html?slug= 둘 다. */
+  function slugFromPath(pathname, search) {
+    var page = /\/posts\/([A-Za-z0-9][A-Za-z0-9._-]*)\.html$/.exec(pathname);
+    if (page && SLUG_RE.test(page[1])) return page[1];
+    if (!/\/post\.html$/.test(pathname)) return null;
+    var slug = new URLSearchParams(search || "").get("slug");
+    return slug && SLUG_RE.test(slug) ? slug : null;
   }
 
   function slugFromHref(href) {
@@ -2567,18 +2600,14 @@ async function initPosts() {
     try {
       var url = new URL(href, window.location.href);
       if (url.origin !== window.location.origin) return null;
-      if (!/\/post\.html$/.test(url.pathname)) return null;
-      var slug = url.searchParams.get("slug");
-      return slug && SLUG_RE.test(slug) ? slug : null;
+      return slugFromPath(url.pathname, url.search);
     } catch (e) {
       return null;
     }
   }
 
   function slugFromLocation() {
-    if (!/post\.html$/.test(window.location.pathname)) return null;
-    var slug = new URLSearchParams(window.location.search).get("slug");
-    return slug && SLUG_RE.test(slug) ? slug : null;
+    return slugFromPath(window.location.pathname, window.location.search);
   }
 
   function lockScroll(on) {
@@ -2601,7 +2630,7 @@ async function initPosts() {
       return;
     }
     var a = document.createElement("a");
-    a.href = urlForSlug(target.slug);
+    a.href = postHref(target.slug);
     a.className = cls;
     a.dataset.postSlug = target.slug;
     var dir = document.createElement("span");
@@ -2999,7 +3028,7 @@ async function initPosts() {
       view.meta.textContent = "";
       view.lead.textContent = "";
       view.lead.hidden = true;
-      view.body.innerHTML = '<div class="skeleton-card" style="height:220px"></div>';
+      view.body.innerHTML = '<div class="skeleton-card skeleton-card--tall"></div>';
       view.nav.textContent = "";
       view.scroll.scrollTop = 0;
     }
@@ -3098,6 +3127,59 @@ async function initPosts() {
     });
   }
 
+  /* -------------------------------------------------- prerendered post page */
+
+  /* posts/<slug>.html — 본문·목차·이전 글 링크가 이미 HTML로 구워져 있다.
+     크롤러가 JS 없이도 글을 읽는 페이지라, 여기서는 손대는 것만 붙인다:
+     코드 복사 · 목차 표시 · 파일 스테이지 · 댓글. */
+  async function initStaticPost() {
+    var bodyEl = document.getElementById("post-body");
+    var slug = String(document.body.getAttribute("data-post-slug") || "").trim();
+    if (!bodyEl || !SLUG_RE.test(slug)) return;
+
+    initReadingTools(bodyEl);
+
+    var copyBtn = document.getElementById("copy-link");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async function () {
+        var ok = await copyText(window.location.href);
+        copyBtn.textContent = ok ? "복사됨" : "복사 실패";
+        showToast(ok ? "링크가 복사되었습니다" : "링크를 복사하지 못했습니다");
+        window.setTimeout(function () {
+          copyBtn.textContent = "링크 복사";
+        }, 1800);
+      });
+    }
+
+    var post = null;
+    var plain = document.getElementById("files-plain");
+    try {
+      var posts = await loadPosts();
+      for (var i = 0; i < posts.length; i += 1) {
+        if (posts[i].slug === slug) {
+          post = posts[i];
+          break;
+        }
+      }
+    } catch (err) {
+      post = null;
+    }
+    if (!post) {
+      /* posts.json을 못 읽어도 본문과 파일 링크는 그대로 둔다 */
+      updateProgress();
+      return;
+    }
+
+    var viewer = buildFileViewer(post);
+    if (viewer) {
+      if (plain && plain.parentNode) plain.parentNode.removeChild(plain);
+      bodyEl.appendChild(viewer);
+    }
+
+    mountGiscus(document.getElementById("post-comments"), slug);
+    updateProgress();
+  }
+
   /* ----------------------------------------------------------------- boot */
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -3123,6 +3205,9 @@ async function initPosts() {
       initPosts();
       initReader();
     }
-    if (page === "post") initPost();
+    if (page === "post") {
+      if (document.body.hasAttribute("data-prerendered")) initStaticPost();
+      else initPost();
+    }
   });
 })();

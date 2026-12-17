@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 400" role="img" aria-labelledby="title desc" font-family="'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif">
+  <title id="title">하이브리드 그리퍼의 파지 동력 경로</title>
+  <desc id="desc">아두이노가 서보모터 두 개를 제어한다. 모터 1은 웜기어와 헬리컬기어를 거쳐 사이드 그리퍼로 5kg 아령을, 모터 2는 도르래와 와이어를 거쳐 가위형 승강기로 0.1mm A4 용지를 파지한다.</desc>
+
+  <rect width="780" height="400" fill="#fafaf8"/>
+  <g stroke="#f0f2ee" stroke-width="1">
+    <path d="M0 40h780M0 80h780M0 120h780M0 160h780M0 200h780M0 240h780M0 280h780M0 320h780M0 360h780"/>
+    <path d="M40 0v400M80 0v400M120 0v400M160 0v400M200 0v400M240 0v400M280 0v400M320 0v400M360 0v400M400 0v400M440 0v400M480 0v400M520 0v400M560 0v400M600 0v400M640 0v400M680 0v400M720 0v400M760 0v400"/>
+  </g>
+
+  <text x="24" y="44" font-size="22" font-weight="700" fill="#0e1011">파지 동력 경로</text>
+  <text x="24" y="66" font-size="12" fill="#6b7167">모터 2개 · 두 갈래 동력전달 · 12cm 그리퍼 · 5kg 아령 + 0.1mm A4</text>
+  <rect x="24" y="78" width="52" height="3" rx="1.5" fill="#27ae60"/>
+
+  <!-- Arduino -->
+  <rect x="24" y="150" width="86" height="86" rx="10" fill="#ffffff" stroke="#c9cec6" stroke-width="1.2"/>
+  <text x="38" y="176" font-size="13" font-weight="700" fill="#0e1011">Arduino</text>
+  <text x="38" y="196" font-size="10.5" fill="#6b7167">정 · 역회전</text>
+  <text x="38" y="212" font-size="10.5" fill="#6b7167">180° 제어</text>
+
+  <path d="M110 176h16c8 0 10-4 10-14v-30c0-10 4-14 12-14" fill="none" stroke="#9aa295" stroke-width="1.2"/>
+  <path d="M142 116l9 3-9 3" fill="none" stroke="#27ae60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M110 210h16c8 0 10 4 10 14v30c0 10 4 14 12 14" fill="none" stroke="#9aa295" stroke-width="1.2"/>
+  <path d="M142 266l9 3-9 3" fill="none" stroke="#27ae60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 경로 1 -->
+  <rect x="150" y="84" width="104" height="70" rx="10" fill="#ffffff" stroke="#27ae60" stroke-width="1.4"/>
+  <text x="162" y="106" font-size="9.5" fill="#27ae60">경로 1 · 중량물</text>
+  <text x="162" y="126" font-size="13" font-weight="700" fill="#0e1011">모터 1</text>
+  <text x="162" y="142" font-size="10.5" fill="#6b7167">MG996R</text>
+
+  <rect x="272" y="84" width="140" height="70" rx="10" fill="#f0faf4" stroke="#a7d7b9" stroke-width="1.2"/>
+  <text x="284" y="108" font-size="11.5" font-weight="700" fill="#1b7f45">웜기어 · 헬리컬기어</text>
+  <text x="284" y="126" font-size="10" fill="#3f4a41">자기잠금으로 하중 유지</text>
+  <text x="284" y="142" font-size="10" fill="#3f4a41">맞물림 면적 ↑ · 충격 완화</text>
+
+  <rect x="430" y="84" width="118" height="70" rx="10" fill="#ffffff" stroke="#c9cec6" stroke-width="1.2"/>
+  <text x="442" y="108" font-size="11.5" font-weight="700" fill="#0e1011">사이드 그리퍼</text>
+  <text x="442" y="126" font-size="10" fill="#6b7167">파지면 13° 경사</text>
+  <text x="442" y="142" font-size="10" fill="#6b7167">아령 하단 측면</text>
+
+  <rect x="566" y="84" width="104" height="70" rx="10" fill="#0e1011"/>
+  <text x="580" y="114" font-size="13" font-weight="700" fill="#fafaf8">5kg 아령</text>
+  <text x="580" y="132" font-size="10" fill="#c9d3ca">하단 지지 + 측면</text>
+
+  <!-- 경로 2 -->
+  <rect x="150" y="232" width="104" height="70" rx="10" fill="#ffffff" stroke="#27ae60" stroke-width="1.4"/>
+  <text x="162" y="254" font-size="9.5" fill="#27ae60">경로 2 · 얇은 물체</text>
+  <text x="162" y="274" font-size="13" font-weight="700" fill="#0e1011">모터 2</text>
+  <text x="162" y="290" font-size="10.5" fill="#6b7167">MG996R</text>
+
+  <rect x="272" y="232" width="140" height="70" rx="10" fill="#f0faf4" stroke="#a7d7b9" stroke-width="1.2"/>
+  <text x="284" y="256" font-size="11.5" font-weight="700" fill="#1b7f45">도르래 · 와이어</text>
+  <text x="284" y="274" font-size="10" fill="#3f4a41">60° 삼각 배치</text>
+  <text x="284" y="290" font-size="10" fill="#3f4a41">복귀 스프링 0.48 kg/cm</text>
+
+  <rect x="430" y="232" width="118" height="70" rx="10" fill="#ffffff" stroke="#c9cec6" stroke-width="1.2"/>
+  <text x="442" y="256" font-size="11.5" font-weight="700" fill="#0e1011">가위형 승강기</text>
+  <text x="442" y="274" font-size="10" fill="#6b7167">링크 4개</text>
+  <text x="442" y="290" font-size="10" fill="#6b7167">상 · 하면 틈새 3mm</text>
+
+  <rect x="566" y="232" width="104" height="70" rx="10" fill="#0e1011"/>
+  <text x="580" y="262" font-size="13" font-weight="700" fill="#fafaf8">0.1mm A4</text>
+  <text x="580" y="280" font-size="10" fill="#c9d3ca">상 · 하면 끼움</text>
+
+  <!-- 연결 -->
+  <g stroke="#9aa295" stroke-width="1.2" fill="none">
+    <path d="M254 119h14M412 119h14M548 119h14"/>
+    <path d="M264 115l9 4-9 4M422 115l9 4-9 4M558 115l9 4-9 4"/>
+    <path d="M254 267h14M412 267h14M548 267h14"/>
+    <path d="M264 263l9 4-9 4M422 263l9 4-9 4M558 263l9 4-9 4"/>
+  </g>
+
+  <text x="24" y="356" font-size="11" fill="#8b9188">파지 결과 · 5kg 아령 성공 · 0.1mm A4 성공 · 외력 2.5N에서 낙하 없음</text>
+  <text x="24" y="378" font-size="10" fill="#a3a89f">SEOTUDIO · engineering note</text>
+</svg>

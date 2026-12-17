@@ -17,7 +17,7 @@
 .
 ├── index.html                          # Home — 브랜드 소개 + 채널 허브 + 모션 벤토 쇼케이스 + 최근 글
 ├── posts.html                          # Posts — 글 목록 + 카테고리·태그 필터 (?cat= · ?tag=)
-├── post.html                           # 글 읽기 화면 (?slug=글주소)
+├── post.html                           # 옛 글 주소(?slug=) — 새 주소로 canonical 을 넘기고 그대로 열림
 ├── robots.txt                          # 크롤러 안내 + sitemap 위치
 ├── sitemap.xml                         # 검색엔진용 주소 목록
 ├── rss.xml                             # RSS 2.0 피드
@@ -30,12 +30,22 @@
 │   ├── bento3d.js                      # Home 쇼케이스 3D 칸 2종(함체·가위승강기+2핑거 그리퍼), Three.js
 │   ├── vendor/
 │   │   └── three.module.min.js         # Three.js r169 (MIT), 고정 버전 로컬 번들
+│   ├── og-seotudio.png                 # 대표 공유 카드 1200×630
+│   ├── og/<slug>.png                   # 글마다의 공유 카드 (gen-og.py 가 생성)
+│   ├── figures/                        # 글에 넣는 도해 SVG
 │   └── favicon.svg
 ├── scripts/
-│   └── gen-seo.py                      # posts.json → sitemap.xml · rss.xml
+│   ├── gen-seo.py                      # posts.json → 글별 정적 페이지 · sitemap.xml · rss.xml
+│   ├── gen-og.py                       # 대표·글별 OG 이미지 생성 (Pillow)
+│   ├── check-site.py                   # CSP·SRI·링크·익명성·피드 자체 점검 (CI 와 같은 규칙)
+│   └── static-post.template.html       # 글별 정적 페이지 템플릿
 ├── posts/
 │   ├── posts.json                      # 글 목록(메타데이터)
-│   └── 2026-12-03-hello-seotudio.md    # 첫 글
+│   ├── <slug>.md                       # 글 본문
+│   └── <slug>.html                     # 같은 글의 정적 페이지 (gen-seo.py 가 생성, 직접 고치지 않음)
+├── .github/workflows/
+│   ├── security.yml                    # gitleaks — 전체 히스토리 비밀키 스캔
+│   └── validate.yml                    # gen-seo.py --check · check-site.py
 ├── .nojekyll                           # GitHub Pages에서 Jekyll 처리 건너뛰기
 └── README.md
 ```
@@ -46,7 +56,8 @@
 | --- | --- |
 | `index.html` (Home) | SEOTUDIO 소개, `글 보러 가기` 버튼, 채널 4개 카드, 벤토 쇼케이스(3D 함체·3D 양옆 그리퍼·아카이브·파이프라인), 최신 글 2편 미리보기 |
 | `posts.html` (Posts) | 전체 글 그리드, `전체 · Engineering · AI · Projects · Log` 필터, 태그 필터 줄, 글 개수 |
-| `post.html` | 글 본문, 이미지 라이트박스, 이어서 읽기(관련 글), 댓글 자리. 상단 `← 글 목록으로`는 `posts.html`로 돌아갑니다 |
+| `posts/<slug>.html` | 글 본문이 HTML로 구워진 정적 페이지. 제목·요약·OG·canonical 이 head 에 그대로 있어 JS 없이도 읽힙니다 |
+| `post.html?slug=` | 옛 주소. 같은 글을 열고 canonical 을 정적 페이지로 넘깁니다 (기존 링크 호환) |
 
 필터는 주소에 남습니다. `posts.html?cat=AI`로 들어오면 AI 탭이 선택된 채로 열리고,
 탭을 누를 때마다 주소도 함께 바뀝니다. 아직 글이 없는 카테고리는 비어 있다는 안내가
@@ -126,21 +137,32 @@ posts/2026-12-10-robot-arm-gripper.md
 | `lang` | – | 코드 강조에 쓰는 언어 (`python`, `json` 등) |
 | `note` | – | 카드에 한 줄로 붙는 설명 |
 
-### 3. 커밋하고 푸시하기
+### 3. 정적 페이지 만들고 커밋하기
 
 ```bash
-git add posts/ sitemap.xml rss.xml
+python3 scripts/gen-seo.py      # posts/<slug>.html · sitemap.xml · rss.xml
+git add posts/ assets/figures/ sitemap.xml rss.xml
 git commit -m "post: 로봇 암 그리퍼를 다시 설계한 이유"
 git push origin main
 ```
 
-`posts.json`에 글을 더했으면 `sitemap.xml`·`rss.xml`도 함께 맞춰 줍니다.
+`gen-seo.py`가 글마다 `posts/<slug>.html`을 만들고 사이트맵·피드를 함께 맞춥니다.
+이 파일들은 손으로 고치지 않습니다 — 본문(.md)이나 메타(posts.json)를 고치고 다시 돌립니다.
+
+글별 공유 카드까지 새로 만들려면:
 
 ```bash
-python3 scripts/gen-seo.py
+python3 scripts/gen-og.py       # assets/og/<slug>.png (Pillow 필요)
 ```
 
-빠뜨려도 사이트는 그대로 돌아가고, 검색엔진·피드에만 그 글이 늦게 잡힙니다.
+카드를 만들지 않으면 대표 카드(`assets/og-seotudio.png`)가 대신 쓰입니다.
+
+커밋 전에 생성 결과와 사이트 규칙을 확인합니다. CI도 같은 명령을 돌립니다.
+
+```bash
+python3 scripts/gen-seo.py --check   # 커밋된 결과와 다르면 실패
+python3 scripts/check-site.py        # CSP·SRI·링크·익명성·피드 점검
+```
 
 ## 로컬에서 미리보기
 
@@ -208,16 +230,23 @@ Posts 화면입니다.
 | 파일 | 내용 |
 | --- | --- |
 | `robots.txt` | 전체 허용 + `sitemap.xml` 위치 |
-| `sitemap.xml` | 홈, 글 목록, 각 글의 주소·`lastmod`·우선순위 |
+| `sitemap.xml` | 홈, 글 목록, 글마다의 정적 페이지 주소·`lastmod`·우선순위 |
 | `rss.xml` | RSS 2.0 피드 (제목·링크·날짜·요약) |
+| `posts/<slug>.html` | 글 본문이 HTML로 구워진 페이지. head 에 그 글의 제목·요약·OG·canonical·JSON-LD 가 들어감 |
 
-세 파일 모두 `posts/posts.json`을 기준으로 만들어집니다. 손으로 고쳐도 되지만,
-글을 자주 올린다면 `python3 scripts/gen-seo.py`를 쓰는 편이 안전합니다.
+모두 `posts/posts.json`과 본문에서 만들어집니다. 손으로 고치지 말고
+`python3 scripts/gen-seo.py`를 돌립니다.
 
-공유 카드(OG·Twitter Card) 메타태그는 세 HTML 파일의 `<head>`에 들어 있고,
-`post.html`은 글을 불러온 뒤 `document.title`·`og:title`·`og:url`·`link[rel=canonical]`을
-그 글 값으로 바꿉니다. 주소 기준은 `assets/app.js`의 `SITE_URL` 상수입니다.
-도메인을 바꾸면 이 값과 `robots.txt`·`scripts/gen-seo.py`의 `SITE_BASE`도 함께 바꿉니다.
+- **크롤러·공유 미리보기**: 카톡·링크드인·슬랙 크롤러는 JS를 돌리지 않습니다.
+  그래서 글별 정적 페이지가 `<title>`·`description`·`og:*`·`canonical` 을 처음부터 담고,
+  본문까지 HTML로 들어 있습니다.
+- **옛 주소 호환**: `post.html?slug=…` 로 들어와도 같은 글을 열고
+  `canonical` 을 정적 페이지로 넘깁니다. 목록·홈의 링크는 정적 페이지를 가리키고,
+  같은 사이트 안에서 누를 때는 시트 뷰어가 먼저 열립니다.
+- **공유 카드**: 대표 카드는 `assets/og-seotudio.png`, 글마다의 카드는
+  `assets/og/<slug>.png` 입니다 (`scripts/gen-og.py`).
+- 주소 기준은 `assets/app.js`의 `SITE_URL` 상수입니다. 도메인을 바꾸면 이 값과
+  `robots.txt`·`scripts/gen-seo.py`의 `SITE_BASE`도 함께 바꿉니다.
 
 ## 댓글 (Giscus)
 
@@ -289,19 +318,34 @@ gh api graphql -f query='query{repository(owner:"seo-tudio",name:"SEOTUDIO_blog"
 
 ## 보안
 
-공개 주소에 코드가 그대로 실리는 구조라 아래 세 가지를 기본으로 둡니다.
+공개 주소에 코드가 그대로 실리는 구조라 아래를 기본으로 둡니다.
 
-- **CSP** — `index.html`·`posts.html`·`post.html`의 `<head>`에 `Content-Security-Policy` 메타가 있습니다.
-  스크립트는 같은 사이트와 Giscus(`https://giscus.app`), 스타일은 같은 사이트·Pretendard CDN·Giscus의
-  `default.css`, 프레임은 Giscus만 허용합니다. 그래서 **인라인 `<script>`는 쓰지 않습니다** — 테마 부트스트랩은
-  `assets/theme-init.js`로 빼 두었습니다. 바깥에서 새 스크립트·스타일·폰트를 불러오면 그 출처를 CSP에도 함께
-  적어야 화면이 깨지지 않습니다. GitHub Pages는 응답 헤더를 직접 못 붙여서 `frame-ancestors`·`X-Frame-Options`는
-  포기하고, 나머지는 메타로만 겁니다.
+- **CSP** — 모든 페이지(`index.html`·`posts.html`·`post.html`·`posts/<slug>.html`)의 `<head>`에
+  `Content-Security-Policy` 메타가 있습니다. 그 안에서
+  - 스크립트: 같은 사이트 + Giscus 만 허용하고 **인라인 `<script>`는 쓰지 않습니다**
+    (테마 부트스트랩은 `assets/theme-init.js`). 글별 정적 페이지의 JSON-LD 하나만
+    그 페이지의 `'sha256-…'` 해시로 함께 허용합니다.
+  - 스타일: 같은 사이트 + Pretendard CDN 만. **`'unsafe-inline'` 은 쓰지 않습니다.**
+    인라인 `style` 속성도 두지 않고(스켈레톤 높이는 클래스), JS는 `element.style` 프로퍼티만
+    만집니다.
+  - 그 밖에 `object-src 'none'`, `base-uri 'self'`, `form-action 'none'`, `frame-src`는 Giscus만.
+  - GitHub Pages는 응답 헤더를 직접 못 붙여서 `frame-ancestors`·`X-Frame-Options`는 포기하고,
+    나머지는 메타로만 겁니다. 바깥 출처를 새로 불러오면 CSP에도 함께 적어야 화면이 깨지지 않습니다.
+- **SRI (Subresource Integrity)** — Pretendard CDN 스타일시트에 실제 파일의 `sha384` 해시를
+  `integrity` + `crossorigin="anonymous"` 로 박아 둡니다. 해시는 jsDelivr 가 그때그때 다시 만드는
+  압축 파일이 아니라, 저장소 원본을 그대로 주는 주소(`…pretendardvariable-dynamic-subset.css`)에서
+  받아 계산했습니다. 해시는 글별 정적 페이지 템플릿(`scripts/static-post.template.html`)에도 같이 들어 있습니다.
+  폰트 파일 자체는 CSS 안 상대 경로로 받아 오고 `font-src` 가 그 출처만 허용합니다.
+  CDN 버전을 올리면 해시도 다시 계산해야 합니다: `curl -sSL <주소> | openssl dgst -sha384 -binary | openssl base64 -A`.
 - **마크다운 살균** — `renderMarkdown()`이 만든 HTML은 그대로 `innerHTML`에 넣지 않고 `mountMarkup()`을 거칩니다.
   `SAFE_TAGS`·`SAFE_ATTRS`에 있는 태그·속성만 남기고, `href`·`src`는 `safeUrl()`로 `http(s)`·`mailto`·사이트 안
   상대 경로만 통과시킵니다. `target="_blank"`에는 `rel="noopener noreferrer"`가 자동으로 붙습니다.
+- **비밀키는 커밋 전에 막는다** — `.github/workflows/security.yml`이 푸시·PR마다 gitleaks로
+  전체 히스토리를 스캔합니다(버전·SHA256 고정). 한 번 올라간 키는 되돌려도 히스토리에 남기 때문입니다.
+- **규칙은 CI가 같이 본다** — `.github/workflows/validate.yml`이 `gen-seo.py --check`와
+  `check-site.py`를 돌립니다. CSP·SRI·인라인 스타일·내부 링크·익명성·피드가 어긋나면 실패합니다.
 - **개인정보** — 실명·학교·학과·전화번호·개인 메일은 넣지 않습니다. 공개해도 되는 연락처는
-  `seo_tudio_0@naver.com` 하나입니다.
+  `seo_tudio_0@naver.com` 하나입니다. `check-site.py`가 이 값들을 실수로 넣었는지도 검사합니다.
 
 ## 주의
 

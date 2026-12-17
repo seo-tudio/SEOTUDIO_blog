@@ -1,0 +1,77 @@
+{
+  "project": "hybrid gripper",
+  "target": {
+    "footprint_limit_mm": 120,
+    "heavy_object": "5kg 아령",
+    "thin_object": "0.1mm A4 용지",
+    "note": "12cm 그리퍼 하나로 두 물체를 모두 파지"
+  },
+  "team": {
+    "members": 3,
+    "period": "2025-06 ~ 2026-06"
+  },
+  "structure": {
+    "idea": "공사장 가위형 승강기를 뒤집어 붙인 3핑거 구조",
+    "fingers": [
+      { "role": "중량물", "part": "양옆 사이드 그리퍼", "grip": "아령 하단을 옆에서 물고 들어 올림" },
+      { "role": "얇은 물체", "part": "가운데 가위형 승강기", "grip": "상판을 내려 A4 용지를 상·하면에서 동시 파지" }
+    ],
+    "scissor_links": 4,
+    "plate_clearance_mm": 3,
+    "stage_height_mm": 200,
+    "dumbbell_head_mm": 170,
+    "dumbbell_bottom_slope_deg": 13
+  },
+  "power_train": [
+    {
+      "motor": "motor 1",
+      "model": "MG996R",
+      "chain": ["웜기어", "헬리컬기어", "사이드 그리퍼"],
+      "notes": [
+        "웜기어 자기잠금으로 들어 올린 하중 유지",
+        "헬리컬 치형으로 맞물림 면적 증가 · 충격 완화",
+        "파지면에 아령 하단 13° 경사를 그대로 적용"
+      ]
+    },
+    {
+      "motor": "motor 2",
+      "model": "MG996R",
+      "chain": ["도르래", "와이어", "가위형 승강기"],
+      "notes": [
+        "와이어 감기 · 풀기로 승강기 상판 상하 이동",
+        "복귀 스프링 0.48 kg/cm를 링크 중앙에 배치",
+        "도르래 60° 삼각 배치로 체결"
+      ]
+    }
+  ],
+  "control": {
+    "board": "Arduino",
+    "motion": "모터 2개 정 · 역회전, 180° 범위"
+  },
+  "tolerance": {
+    "print_and_assembly_mm": 0.5,
+    "shaft": "회전축 와셔로 축 방향 조임 방지",
+    "grip_surface": "에코플렉스로 마찰 확보"
+  },
+  "printers": {
+    "DP102": "치수 확인용 반복 시제품",
+    "Bambu Lab A1": "정밀도가 필요한 회전축 부품",
+    "F120": "하중을 받는 사이드 그리퍼 · ASA"
+  },
+  "bom_items": 11,
+  "grasp_test": {
+    "method": "아령 하단 접촉 면적 0 · 50 · 100%, 각 5회",
+    "external_force_n": 2.5,
+    "results": [
+      { "contact_area_pct": 0, "success": 0, "trials": 5, "note": "물자마자 미끄러짐" },
+      { "contact_area_pct": 50, "success": 4, "trials": 5, "note": "2.5N 외력에서 실패" },
+      { "contact_area_pct": 100, "success": 5, "trials": 5, "note": "외력에도 유지 · 채택" }
+    ],
+    "chosen_contact_area_pct": 100
+  },
+  "final": {
+    "grasp_5kg_dumbbell": true,
+    "grasp_0_1mm_a4": true,
+    "drop_under_external_force": false
+  }
+}
