@@ -27,9 +27,11 @@
   <link rel="canonical" href="https://seo-tudio.github.io/SEOTUDIO_blog/">
   <link rel="alternate" type="application/rss+xml" title="SEOTUDIO RSS" href="rss.xml">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="assets/site.webmanifest">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0" crossorigin="anonymous">
-  <link rel="stylesheet" href="assets/style.css?v=17">
+  <link rel="stylesheet" href="assets/style.css?v=18">
   <link rel="stylesheet" href="assets/bento.css?v=14">
   <script src="assets/theme-init.js?v=1"></script>
 </head>
@@ -285,7 +287,7 @@
           </div>
           <div class="bento-card-body">
             <h3 class="bento-title">도면 옆에 두는 파일 상자</h3>
-            <p class="bento-counts"><strong id="archive-posts">2</strong> 글 · <strong id="archive-tags">8</strong> 태그 · <strong id="archive-files">2</strong> 파일</p>
+            <p class="bento-counts"><strong id="archive-posts">5</strong> 글 · <strong id="archive-tags">25</strong> 태그 · <strong id="archive-files">9</strong> 파일</p>
             <p class="bento-tagrow" id="archive-tagrow"></p>
             <span class="bento-cta">전체 기록 열기
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
@@ -303,12 +305,15 @@
           </button>
           <div class="bento-card-body bento-card-body--row">
             <div class="bento-pipeline-copy">
-              <h3 class="bento-title">센서에서 판정까지</h3>
-              <p class="bento-desc">패킷이 노드를 지날 때마다 판정 카운터가 하나씩 올라갑니다.</p>
+              <h3 class="bento-title">데이터에서 수요까지</h3>
+              <p class="bento-desc">판매 데이터가 정제·모델·수요 노드를 지날 때마다 예측이 하나씩 쌓입니다. 차량 수량을 넣으면 베어링 4종의 24개월 수요가 나오는 서버를 맡았습니다.</p>
+              <a class="bento-cta" href="posts/2026-12-18-ai-demand-forecast-parts.html">수요 예측 서버 기록 열기
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+              </a>
             </div>
             <dl class="bento-counter">
-              <div><dt>JUDGED</dt><dd id="pipeline-count">0</dd></div>
-              <div><dt>NG</dt><dd id="pipeline-ng" class="is-ng">0</dd></div>
+              <div><dt>FORECAST</dt><dd id="pipeline-count">0</dd></div>
+              <div><dt>HORIZON</dt><dd class="is-ng">24개월</dd></div>
             </dl>
           </div>
         </article>
@@ -374,7 +379,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="assets/app.js?v=16" defer></script>
-  <script src="assets/bento.js?v=10" defer></script>
+  <script src="assets/bento.js?v=1218-f1" defer></script>
   <script type="module" src="assets/bento3d.js?v=1214-f1"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
    SEOTUDIO — home bento showcase, the flat panels
    Two panels here; the two 3D panels live in bento3d.js (Three.js/WebGL):
      03 archive   — live counts and tags read from posts.json, depth in CSS
-     04 pipeline  — sensor → filter → model → judge packet flow, 2.5D slabs
+     04 pipeline  — 판매 데이터 → 정제 → 예측 모델 → 수요 packet flow, 2.5D slabs
    Plain canvas/DOM, no dependencies. The loop pauses off-screen and in a
    hidden tab, and settles on a still frame under prefers-reduced-motion.
    ========================================================================== */
@@ -176,10 +176,10 @@
   /* -------------------------------------------------- 04 pipeline scene --- */
 
   var PIPELINE_NODES = [
-    { name: "SENSOR", sub: "8 ch" },
-    { name: "FILTER", sub: "py" },
-    { name: "MODEL", sub: "cnn" },
-    { name: "JUDGE", sub: "ok / ng" }
+    { name: "SALES", sub: "7개 시장" },
+    { name: "CLEAN", sub: "5개 항목" },
+    { name: "MODEL", sub: "xgb·tft" },
+    { name: "DEMAND", sub: "24개월" }
   ];
 
   function PipelineScene(canvas) {
@@ -187,16 +187,13 @@
     this.nodes = [];
     this.packets = [];
     this.count = 0;
-    this.ng = 0;
     this.visibleCount = -1;
-    this.visibleNg = -1;
     this.nextSpawn = 0;
     this.born = window.performance.now();
     this.burstUntil = 0;
     this.stage = document.getElementById("pipeline-stage");
     this.modeEl = document.getElementById("pipeline-mode");
     this.countEl = document.getElementById("pipeline-count");
-    this.ngEl = document.getElementById("pipeline-ng");
 
     var self = this;
     this.trackPointer(function (p) {
@@ -232,10 +229,6 @@
     if (this.countEl && this.count !== this.visibleCount) {
       this.countEl.textContent = String(this.count);
       this.visibleCount = this.count;
-    }
-    if (this.ngEl && this.ng !== this.visibleNg) {
-      this.ngEl.textContent = String(this.ng);
-      this.visibleNg = this.ng;
     }
   };
 
@@ -330,7 +323,6 @@
         if (packet.p >= 1 && !packet.done) {
           packet.done = true;
           here.count += 1;
-          if (Math.random() < 0.04) here.ng += 1;
           nodes[nodes.length - 1].pulse = 1;
         }
       });

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://giscus.app 'sha256-vDbHI6yI9HgEhUs400lqisW/WKYshyM84q+wxxUqB2Y='; style-src 'self' https://cdn.jsdelivr.net https://giscus.app; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>예측 모델은 팀이, 나는 결과가 화면까지 가는 길을 — SEOTUDIO</title>
+  <meta name="description" content="자동차 부품 협력사와 4명이 5개월 동안 만든 차종별 판매·베어링 수요 예측 웹서비스. 모델은 팀이 맡고, 저는 인증·권한·작업 큐·결과 조회 API까지 서버를 맡아 화면과 모델 사이를 연결한 기록.">
+  <meta name="author" content="SEOTUDIO">
+  <meta name="theme-color" content="#fafaf8">
+  <meta name="theme-color" content="#0e1011" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SEOTUDIO">
+  <meta property="og:title" content="예측 모델은 팀이, 나는 결과가 화면까지 가는 길을">
+  <meta property="og:description" content="자동차 부품 협력사와 4명이 5개월 동안 만든 차종별 판매·베어링 수요 예측 웹서비스. 모델은 팀이 맡고, 저는 인증·권한·작업 큐·결과 조회 API까지 서버를 맡아 화면과 모델 사이를 연결한 기록.">
+  <meta property="og:url" content="https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-ai-demand-forecast-parts.html">
+  <meta property="og:image" content="https://seo-tudio.github.io/SEOTUDIO_blog/assets/og/2026-12-18-ai-demand-forecast-parts.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="예측 모델은 팀이, 나는 결과가 화면까지 가는 길을">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="article:published_time" content="2026-12-18T09:00:00+09:00">
+  <meta property="article:section" content="AI">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="예측 모델은 팀이, 나는 결과가 화면까지 가는 길을">
+  <meta name="twitter:description" content="자동차 부품 협력사와 4명이 5개월 동안 만든 차종별 판매·베어링 수요 예측 웹서비스. 모델은 팀이 맡고, 저는 인증·권한·작업 큐·결과 조회 API까지 서버를 맡아 화면과 모델 사이를 연결한 기록.">
+  <meta name="twitter:image" content="https://seo-tudio.github.io/SEOTUDIO_blog/assets/og/2026-12-18-ai-demand-forecast-parts.png">
+  <link rel="canonical" href="https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-ai-demand-forecast-parts.html">
+  <link rel="alternate" type="application/rss+xml" title="SEOTUDIO RSS" href="../rss.xml">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../assets/site.webmanifest">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css?v=18">
+  <script src="../assets/theme-init.js?v=1"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"예측 모델은 팀이, 나는 결과가 화면까지 가는 길을","description":"자동차 부품 협력사와 4명이 5개월 동안 만든 차종별 판매·베어링 수요 예측 웹서비스. 모델은 팀이 맡고, 저는 인증·권한·작업 큐·결과 조회 API까지 서버를 맡아 화면과 모델 사이를 연결한 기록.","image":"https://seo-tudio.github.io/SEOTUDIO_blog/assets/og/2026-12-18-ai-demand-forecast-parts.png","url":"https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-ai-demand-forecast-parts.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-ai-demand-forecast-parts.html"},"datePublished":"2026-12-18T09:00:00+09:00","dateModified":"2026-12-18T09:00:00+09:00","inLanguage":"ko","articleSection":"AI","keywords":"AI, 수요예측, 제조DX, FastAPI, 백엔드, 자동차부품","timeRequired":"PT5M","author":{"@type":"Organization","name":"SEOTUDIO","url":"https://seo-tudio.github.io/SEOTUDIO_blog/"},"publisher":{"@type":"Organization","name":"SEOTUDIO","logo":{"@type":"ImageObject","url":"https://seo-tudio.github.io/SEOTUDIO_blog/assets/og-seotudio.png","width":1200,"height":630}},"isPartOf":{"@type":"Blog","name":"SEOTUDIO","url":"https://seo-tudio.github.io/SEOTUDIO_blog/"}}</script>
+</head>
+<body data-page="post" data-prerendered="1" data-base="../" data-post-slug="2026-12-18-ai-demand-forecast-parts">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="scroll-progress"></div></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="SEOTUDIO 홈">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SEOTUDIO</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 링크">
+        <a class="nav-link" href="../index.html">Home</a>
+        <a class="nav-link" href="../posts.html" aria-current="page">Posts</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a class="nav-ext" href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+        <a class="nav-ext" href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="nav-ext" href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="post-header">
+        <div class="post-header-inner">
+          <a class="back-link" id="post-back" href="../posts.html">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7"></path>
+            </svg>
+            글 목록으로
+          </a>
+          <div class="post-meta" id="post-meta"><span class="cat" data-cat="AI">AI</span><span class="dot"></span><time class="card-date" datetime="2026-12-18">2026. 12. 18.</time><span class="dot"></span><span class="read-time">약 5분</span></div>
+          <h1 class="post-title" id="post-title">예측 모델은 팀이, 나는 결과가 화면까지 가는 길을</h1>
+          <p class="post-lead" id="post-lead">자동차 부품 협력사와 4명이 5개월 동안 만든 차종별 판매·베어링 수요 예측 웹서비스. 모델은 팀이 맡고, 저는 인증·권한·작업 큐·결과 조회 API까지 서버를 맡아 화면과 모델 사이를 연결한 기록.</p>
+          <div class="toc-sheet toc-inline" id="toc-inline">
+            <button type="button" class="toc-toggle" id="toc-inline-toggle" aria-expanded="false" aria-controls="toc-inline-list">
+              <svg class="toc-toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6.5h16M4 12h11M4 17.5h14"></path>
+              </svg>
+              <span class="toc-toggle-text">목차</span>
+              <span class="toc-toggle-count" id="toc-inline-count">7</span>
+              <svg class="toc-toggle-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9.5 6 6 6-6"></path>
+              </svg>
+            </button>
+            <ol class="toc-sheet-list" id="toc-inline-list" hidden><li><a class="toc-link" href="#다섯-달-동안-네-명이-나눠-맡은-일">다섯 달 동안 네 명이 나눠 맡은 일</a></li><li><a class="toc-link" href="#1-모델보다-먼저-정한-것">1. 모델보다 먼저 정한 것</a></li><li><a class="toc-link" href="#2-요청이-오면-큐에-넘긴다">2. 요청이 오면 큐에 넘긴다</a></li><li><a class="toc-link" href="#3-데이터부터-맞췄다">3. 데이터부터 맞췄다</a></li><li><a class="toc-link" href="#4-api를-먼저-고정했다">4. API를 먼저 고정했다</a></li><li><a class="toc-link" href="#5-결과가-화면까지-가는-길">5. 결과가 화면까지 가는 길</a></li><li><a class="toc-link" href="#6-이-과제에서-배운-것">6. 이 과제에서 배운 것</a></li></ol>
+          </div>
+        </div>
+      </header>
+
+      <div class="reading-layout">
+        <article class="article" id="post-body" aria-labelledby="post-title">
+<h2 id="다섯-달-동안-네-명이-나눠-맡은-일">다섯 달 동안 네 명이 나눠 맡은 일</h2>
+<p>2026년 5월부터 10월까지 네 명이 한 팀으로 자동차 부품을 만드는 협력사와 과제를 했습니다. 기업이 원한 것은 &quot;차종별 판매 예측과 베어링 수요를 검토하는 웹서비스&quot;였습니다. 예측 결과를 보는 사람은 부품 담당자입니다.</p>
+<p>저는 그 서버를 맡았습니다. 회원 인증과 권한, 데이터베이스, 분석 요청을 비동기로 돌리는 작업 큐, 예측 결과를 저장하고 조회하는 API까지입니다. 예측 모델(XGBoost·TFT)은 데이터·AI 담당이, 화면(React·TypeScript)은 프론트엔드 담당이 만들었습니다.</p>
+<p>결론부터 적으면 이렇습니다.</p>
+<ul><li>기간 2026.05 ~ 2026.10, 팀 4명</li><li>서버 FastAPI · PostgreSQL, 분석 작업은 Redis · Celery, 실행 환경은 Docker</li><li>차량·베어링 4종의 24개월 수요를 화면에서 조회</li><li>2026.10.12 최신 예측 결과 전달, 2026.11.18 성과 공유회에서 장려상</li></ul>
+<p><img src="../assets/figures/demand-forecast-flow.svg" alt="화면이 요청을 보내면 서버가 작업 큐에 넘기고, 예측 엔진이 결과를 저장소에 남기면 화면이 그 결과를 조회하는 구조" loading="lazy"></p>
+<h2 id="1-모델보다-먼저-정한-것">1. 모델보다 먼저 정한 것</h2>
+<p>첫 회의에서 나온 말은 &quot;예측을 잘하는 것&quot;이 아니라 &quot;지금은 엑셀로 하고 있다&quot;였습니다. 차종별 판매 자료가 시장마다 형식이 달라서, 사람이 매번 맞춰 보고 있었습니다.</p>
+<p>그래서 서버를 만들기 전에 세 가지를 정했습니다.</p>
+<ul><li><strong>입력</strong>: 차량과 베어링 수량. 화면에서 몇 개만 넣으면 24개월 수요가 나오는 것</li><li><strong>저장</strong>: 누가 언제 어떤 데이터로 분석을 돌렸는지 남는 것</li><li><strong>전달</strong>: 예측 결과는 화면이 직접 계산하지 않고, 서버가 저장한 결과를 읽어 가는 것</li></ul>
+<p>모델은 팀의 다른 담당이 계속 고칠 것이 뻔했기 때문에, 서버는 모델을 몰라도 되는 자리에 두는 쪽으로 잡았습니다.</p>
+<h2 id="2-요청이-오면-큐에-넘긴다">2. 요청이 오면 큐에 넘긴다</h2>
+<p>예측은 요청 하나에 몇 초에서 몇 분이 걸립니다. 화면이 그 시간을 기다리게 두면 안 되고, 서버가 분석을 직접 돌리면 요청이 몰릴 때 같이 멈춥니다.</p>
+<p>그래서 구조를 이렇게 나눴습니다.</p>
+<ul><li>화면(React·TypeScript)이 수량을 보내면 서버가 요청을 검증하고 작업 기록을 남긴다</li><li>서버는 분석 요청을 <strong>Redis·Celery</strong> 작업 큐에 넘기고 바로 응답한다</li><li>워커가 예측 엔진(XGBoost·TFT)을 돌려 결과를 <strong>PostgreSQL</strong>에 저장한다</li><li>화면은 저장된 결과를 조회한다</li></ul>
+<p>서버가 맡은 일은 회원 인증·권한, 차량·데이터셋·작업·결과 저장, 그리고 이 큐의 상태 관리입니다. &quot;예측 중&quot;이라는 상태를 서버가 들고 있어야 화면이 같은 요청을 두 번 보내지 않습니다.</p>
+<h2 id="3-데이터부터-맞췄다">3. 데이터부터 맞췄다</h2>
+<p>6월 한 달은 코드보다 데이터에 쓴 시간이 길었습니다. 7개 시장에서 올라온 판매 자료를 5개 항목으로 통일하고, 6월 24일에 팀 전체가 검증했습니다.</p>
+<ul><li>시장마다 다른 열 이름과 단위를 하나로 맞춤</li><li>차종 표기가 다른 행을 같은 차종으로 묶음</li><li>빠진 달, 0으로 채워진 달을 구분해서 표시</li></ul>
+<p>이 작업을 건너뛰면 모델이 아무리 좋아도 화면에 나오는 숫자가 틀립니다. 서버 쪽에서는 이 정제 결과를 데이터셋으로 저장하고, 분석 작업이 어느 데이터셋으로 돌았는지 함께 남기도록 했습니다.</p>
+<h2 id="4-api를-먼저-고정했다">4. API를 먼저 고정했다</h2>
+<p>화면과 모델이 동시에 개발되기 때문에, 서버 API를 먼저 문서로 고정했습니다. FastAPI가 만들어 주는 Swagger 화면에서 바로 호출해 볼 수 있습니다.</p>
+<p>API는 역할별로 나눠 두었습니다.</p>
+<ul><li><strong>Users · Authentication</strong> — 회원과 로그인</li><li><strong>Projects · Project Members · Project Invites</strong> — 데이터셋을 여러 사람이 함께 쓰는 구조</li><li><strong>Activity Logs</strong> — 누가 무엇을 했는지</li><li><strong>Datasets · Bearings</strong> — 데이터셋과 그 안의 베어링 수요</li></ul>
+<p>베어링은 데이터셋 아래에 붙습니다. <code>/api/v1/bearings/{dataset_id}</code>로 목록을 만들고 읽고, <code>/api/v1/bearings/{bearing_id}</code>로 하나씩 고치고 지웁니다.</p>
+<pre><code class="language-text">POST   /api/v1/bearings/{dataset_id}   Create Bearing
+GET    /api/v1/bearings/{dataset_id}   Get Dataset Bearings
+GET    /api/v1/bearings/{bearing_id}   Get Bearing
+PATCH  /api/v1/bearings/{bearing_id}   Update Bearing
+DELETE /api/v1/bearings/{bearing_id}   Delete Bearing</code></pre>
+<p>각 요청에는 회원 인증과 권한 검사를 걸었습니다. 화면 개발이 서버 완성을 기다리지 않아도 됐던 건 이 문서가 먼저 있었기 때문입니다.</p>
+<h2 id="5-결과가-화면까지-가는-길">5. 결과가 화면까지 가는 길</h2>
+<p>10월 8일에 화면과 AI 분석 서비스를 연결하고, 10월 12일에 최신 예측 결과를 기업에 전달했습니다. 화면에서는 베어링 4종의 월별 수요 표와, 여러 차량을 겹쳐 보는 수요 추세 그래프로 결과를 봅니다.</p>
+<p>서버 입장에서 마지막까지 신경 쓴 것은 세 가지였습니다.</p>
+<ul><li><strong>같은 결과를 두 번 만들지 않기</strong> — 같은 데이터셋·같은 조건이면 진행 중인 작업을 재사용</li><li><strong>실패를 삼키지 않기</strong> — 워커가 죽으면 작업 상태를 실패로 남기고 화면이 다시 요청할 수 있게</li><li><strong>숫자의 출처 남기기</strong> — 결과마다 어느 데이터셋, 어느 시점의 분석인지 함께 저장</li></ul>
+<h2 id="6-이-과제에서-배운-것">6. 이 과제에서 배운 것</h2>
+<p>모델을 만든 사람과 화면을 만든 사람 사이에 서버가 앉아 있으면, 결국 제일 많이 하는 일은 <strong>말을 맞추는 일</strong>입니다. &quot;예측 중&quot;이 화면에서 어떤 상태로 보여야 하는지, 값이 비었을 때 0인지 없는 것인지, 24개월 중 몇 개월이 지나간 것인지 — 이런 것들이 API 한 줄로 정해집니다.</p>
+<p>그래서 이번에는 기능을 더 넣는 것보다 상태를 명확히 두는 쪽을 택했습니다. 분석이 도는 동안 화면이 무엇을 보여줄지 정해 두면, 예측 정확도가 올라가는 동안에도 서비스는 흔들리지 않습니다.</p>
+<p>실제 재고 판단에 이 예측이 얼마나 쓰였는지는 과제 범위 밖이라 확인하지 못했습니다. 그 부분은 기업이 데이터를 더 쌓은 뒤에 판단할 일입니다.</p>
+<p>과제 단계와 산출물은 아래 파일 탭에 정리해 두었습니다.</p>
+          <section class="files-plain" id="files-plain" aria-label="과제 단계와 산출물">
+            <p class="files-plain-kicker">SOURCE FILES</p>
+            <p class="files-plain-title">과제 단계와 산출물</p>
+            <ul><li><a href="../posts/files/demand-forecast-pipeline.csv" download>demand-forecast-pipeline.csv</a><span>단계·기간·담당·산출물</span></li></ul>
+          </section>
+        </article>
+        <aside class="post-toc" id="post-toc">
+          <nav class="toc-nav" aria-labelledby="toc-heading">
+            <p class="toc-heading" id="toc-heading">이 글의 목차</p>
+            <ol class="toc-list" id="toc-list"><li><a class="toc-link" href="#다섯-달-동안-네-명이-나눠-맡은-일">다섯 달 동안 네 명이 나눠 맡은 일</a></li>
+              <li><a class="toc-link" href="#1-모델보다-먼저-정한-것">1. 모델보다 먼저 정한 것</a></li>
+              <li><a class="toc-link" href="#2-요청이-오면-큐에-넘긴다">2. 요청이 오면 큐에 넘긴다</a></li>
+              <li><a class="toc-link" href="#3-데이터부터-맞췄다">3. 데이터부터 맞췄다</a></li>
+              <li><a class="toc-link" href="#4-api를-먼저-고정했다">4. API를 먼저 고정했다</a></li>
+              <li><a class="toc-link" href="#5-결과가-화면까지-가는-길">5. 결과가 화면까지 가는 길</a></li>
+              <li><a class="toc-link" href="#6-이-과제에서-배운-것">6. 이 과제에서 배운 것</a></li></ol>
+          </nav>
+        </aside>
+      </div>
+
+      <div class="reading-shell">
+        <div class="giscus-host" id="post-comments" hidden></div>
+      </div>
+
+      <div class="post-footer">
+        <div class="share-row">
+          <span>이 글 공유하기</span>
+          <button class="copy-btn" id="copy-link" type="button">링크 복사</button>
+        </div>
+        <section class="related" id="post-related">
+          <h2 class="related-heading" id="related-heading">이어서 읽기</h2>
+          <div class="related-grid" id="related-grid"><a class="related-card" href="2026-12-18-sketch-to-dxf.html" data-post-slug="2026-12-18-sketch-to-dxf"><div class="related-top"><span class="cat" data-cat="Projects">Projects</span><time class="related-date" datetime="2026-12-18">2026. 12. 18.</time></div><h3 class="related-title">종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf</h3><div class="related-tags"><span class="related-tag">#DXF</span><span class="related-tag">#AutoCAD</span><span class="related-tag">#Python</span></div></a><a class="related-card" href="2026-12-18-hybrid-gripper-5kg-a4.html" data-post-slug="2026-12-18-hybrid-gripper-5kg-a4"><div class="related-top"><span class="cat" data-cat="Engineering">Engineering</span><time class="related-date" datetime="2026-12-18">2026. 12. 18.</time></div><h3 class="related-title">5kg 아령과 0.1mm A4를 한 손으로 — 하이브리드 그리퍼</h3><div class="related-tags"><span class="related-tag">#그리퍼</span><span class="related-tag">#로봇</span><span class="related-tag">#기구설계</span></div></a><a class="related-card" href="2026-12-03-ipx7-waterproof-enclosure.html" data-post-slug="2026-12-03-ipx7-waterproof-enclosure"><div class="related-top"><span class="cat" data-cat="Engineering">Engineering</span><time class="related-date" datetime="2026-12-03">2026. 12. 03.</time></div><h3 class="related-title">두 번의 방수 실패 끝, IPX7·IP6X를 통과하기까지</h3><div class="related-tags"><span class="related-tag">#엔지니어링</span><span class="related-tag">#방수</span><span class="related-tag">#IPX7</span></div></a></div>
+        </section>
+        <nav class="post-nav" id="post-nav" aria-label="이전 글과 다음 글"><a class="prev" href="2026-12-18-sketch-to-dxf.html" data-post-slug="2026-12-18-sketch-to-dxf"><span class="dir">← 이전 글</span><span class="name">종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf</span></a><span class="spacer"></span></nav>
+        <a class="back-link post-footer-back" href="../posts.html">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7"></path>
+          </svg>
+          글 목록으로
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand-block">
+        <div class="footer-brand">SEOTUDIO</div>
+        <p class="footer-bio">
+          SEOTUDIO의 한 컷 취향 자기개발.<br>
+          설계와 AI, 로봇과 프로젝트를 기록합니다.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>Channels</h3>
+        <ul>
+          <li><a href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a></li>
+          <li><a href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="mailto:seo_tudio_0@naver.com">seo_tudio_0@naver.com</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Browse</h3>
+        <ul>
+          <li><a href="../posts.html">전체 글</a></li>
+          <li><a href="../posts.html?cat=Engineering">Engineering</a></li>
+          <li><a href="../posts.html?cat=AI">AI</a></li>
+          <li><a href="../posts.html?cat=Projects">Projects</a></li>
+          <li><a href="../posts.html?cat=Log">Log</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© 2026 SEOTUDIO</span>
+      <span>PLAIN HTML · CSS · JS</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../assets/app.js?v=16" defer></script>
+</body>
+</html>

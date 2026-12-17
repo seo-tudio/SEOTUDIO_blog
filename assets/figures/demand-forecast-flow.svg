@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" role="img" aria-labelledby="title desc" font-family="'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif">
+  <title id="title">자동차 부품 수요 예측 서비스 구조</title>
+  <desc id="desc">화면이 수량을 보내면 FastAPI 서버가 요청을 검증하고 Redis·Celery 작업 큐에 넘긴다. 예측 엔진이 결과를 만들면 PostgreSQL에 저장되고 화면이 그 결과를 조회한다. 화면은 프론트엔드 담당, 예측 엔진은 데이터·AI 담당이 맡았고 서버·작업 큐·저장소는 필자가 맡았다.</desc>
+
+  <rect width="780" height="360" fill="#fafaf8"/>
+  <g stroke="#f0f2ee" stroke-width="1">
+    <path d="M0 40h780M0 80h780M0 120h780M0 160h780M0 200h780M0 240h780M0 280h780M0 320h780"/>
+    <path d="M40 0v360M80 0v360M120 0v360M160 0v360M200 0v360M240 0v360M280 0v360M320 0v360M360 0v360M400 0v360M440 0v360M480 0v360M520 0v360M560 0v360M600 0v360M640 0v360M680 0v360M720 0v360M760 0v360"/>
+  </g>
+
+  <text x="24" y="44" font-size="22" font-weight="700" fill="#0e1011">수요 예측 서비스 구조</text>
+  <text x="24" y="66" font-size="12" fill="#6b7167">화면 → 서버 → 작업 큐 → 예측 엔진 → 저장 → 화면 · 4명 팀 · 2026.05~10</text>
+  <rect x="24" y="78" width="52" height="3" rx="1.5" fill="#27ae60"/>
+
+  <!-- 화면 -->
+  <rect x="24" y="136" width="104" height="104" rx="10" fill="#ffffff" stroke="#c9cec6" stroke-width="1.2"/>
+  <text x="36" y="158" font-size="9.5" fill="#6b7167">프론트엔드 담당</text>
+  <text x="36" y="180" font-size="13" font-weight="700" fill="#0e1011">웹 화면</text>
+  <text x="36" y="198" font-size="10.5" fill="#6b7167">React · TS</text>
+  <text x="36" y="214" font-size="10.5" fill="#6b7167">수량 입력</text>
+  <text x="36" y="230" font-size="10.5" fill="#6b7167">수요 조회</text>
+
+  <path d="M128 182h26" fill="none" stroke="#9aa295" stroke-width="1.2"/>
+  <path d="M150 178l9 4-9 4" fill="none" stroke="#27ae60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="145" y="176" font-size="9" fill="#6b7167" text-anchor="middle">요청</text>
+  <path d="M154 208h-26" fill="none" stroke="#9aa295" stroke-width="1.2"/>
+  <path d="M132 204l-9 4 9 4" fill="none" stroke="#27ae60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="145" y="224" font-size="9" fill="#6b7167" text-anchor="middle">결과</text>
+
+  <!-- 서버 -->
+  <rect x="162" y="136" width="134" height="104" rx="10" fill="#f0faf4" stroke="#27ae60" stroke-width="1.4"/>
+  <text x="174" y="158" font-size="9.5" fill="#1b7f45">내가 맡음</text>
+  <text x="174" y="180" font-size="13" font-weight="700" fill="#0e1011">서버 (FastAPI)</text>
+  <text x="174" y="198" font-size="10.5" fill="#3f4a41">회원 인증 · 권한</text>
+  <text x="174" y="214" font-size="10.5" fill="#3f4a41">데이터셋 · 작업 상태</text>
+  <text x="174" y="230" font-size="10.5" fill="#3f4a41">결과 조회 API</text>
+
+  <path d="M296 188h26" fill="none" stroke="#9aa295" stroke-width="1.2"/>
+  <path d="M318 184l9 4-9 4" fill="none" stroke="#27ae60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="313" y="174" font-size="9" fill="#6b7167" text-anchor="middle">등록</text>
+
+  <!-- 큐 -->
+  <rect x="330" y="136" width="112" height="104" rx="10" fill="#f0faf4" stroke="#27ae60" stroke-width="1.4"/>
+  <text x="342" y="158" font-size="9.5" fill="#1b7f45">내가 맡음</text>
+  <text x="342" y="180" font-size="12.5" font-weight="700" fill="#0e1011">Redis · Celery</text>
+  <text x="342" y="198" font-size="10.5" fill="#3f4a41">비동기 작업 큐</text>
+  <text x="342" y="220" font-size="10.5" fill="#3f4a41">Docker 실행 환경</text>
+
+  <path d="M442 188h26" fill="none" stroke="#9aa295" stroke-width="1.2"/>
+  <path d="M464 184l9 4-9 4" fill="none" stroke="#27ae60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="459" y="174" font-size="9" fill="#6b7167" text-anchor="middle">실행</text>
+
+  <!-- 예측 엔진 -->
+  <rect x="476" y="136" width="104" height="104" rx="10" fill="#ffffff" stroke="#c9cec6" stroke-width="1.2"/>
+  <text x="488" y="158" font-size="9.5" fill="#6b7167">데이터 · AI 담당</text>
+  <text x="488" y="180" font-size="12.5" font-weight="700" fill="#0e1011">예측 엔진</text>
+  <text x="488" y="200" font-size="10.5" fill="#6b7167">XGBoost</text>
+  <text x="488" y="216" font-size="10.5" fill="#6b7167">TFT</text>
+
+  <path d="M580 188h26" fill="none" stroke="#9aa295" stroke-width="1.2"/>
+  <path d="M602 184l9 4-9 4" fill="none" stroke="#27ae60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="597" y="174" font-size="9" fill="#6b7167" text-anchor="middle">결과</text>
+
+  <!-- 저장 -->
+  <rect x="614" y="136" width="142" height="104" rx="10" fill="#f0faf4" stroke="#27ae60" stroke-width="1.4"/>
+  <text x="626" y="158" font-size="9.5" fill="#1b7f45">내가 맡음</text>
+  <text x="626" y="180" font-size="13" font-weight="700" fill="#0e1011">PostgreSQL</text>
+  <text x="626" y="198" font-size="10.5" fill="#3f4a41">회원 · 차량 · 작업</text>
+  <text x="626" y="214" font-size="10.5" fill="#3f4a41">베어링 4종</text>
+  <text x="626" y="230" font-size="10.5" fill="#3f4a41">24개월 수요</text>
+
+  <!-- 되돌아오는 길 -->
+  <path d="M685 240v66H76v-66" fill="none" stroke="#a7d7b9" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <polygon points="76,231 70,241 82,241" fill="#27ae60"/>
+  <text x="300" y="298" font-size="10.5" fill="#3f4a41">저장된 예측 결과를 화면이 조회 · 같은 데이터·조건이면 진행 중인 작업을 재사용</text>
+
+  <rect x="24" y="336" width="10" height="10" rx="2" fill="#f0faf4" stroke="#27ae60" stroke-width="1.4"/>
+  <text x="42" y="345" font-size="10" fill="#6b7167">초록 테두리 = 이번 과제에서 내가 맡은 부분</text>
+  <text x="756" y="345" font-size="10" fill="#9aa295" text-anchor="end">SEOTUDIO · 2026.05~10 · 4명</text>
+</svg>

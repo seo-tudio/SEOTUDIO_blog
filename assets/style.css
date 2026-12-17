@@ -3723,3 +3723,125 @@ html.lightbox-open body {
     transform: none;
   }
 }
+
+/* not found ---------------------------------------------------------------- */
+
+.notfound {
+  padding: 88px 24px 104px;
+}
+
+.notfound-inner {
+  max-width: 680px;
+}
+
+.notfound-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  color: var(--accent-text);
+}
+
+.notfound-code {
+  margin: 18px 0 0;
+  font-family: var(--font-mono);
+  font-size: clamp(3.4rem, 12vw, 5.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.notfound-code span {
+  color: var(--accent-text);
+}
+
+.notfound-title {
+  margin: 22px 0 0;
+  font-size: clamp(1.6rem, 3.6vw, 2.15rem);
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+}
+
+.notfound-desc {
+  margin: 14px 0 0;
+  max-width: 48ch;
+  color: var(--text-2);
+  font-size: 1rem;
+  line-height: 1.85;
+  letter-spacing: -0.012em;
+  word-break: keep-all;
+}
+
+.notfound-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.notfound-links {
+  margin-top: 56px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+.notfound-links h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  color: var(--text-3);
+}
+
+.notfound-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.notfound-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  color: var(--text);
+  transition: background-color 0.2s ease;
+}
+
+.notfound-list a:hover {
+  background: var(--bg-sunken);
+  text-decoration: none;
+}
+
+.notfound-list .nf-date {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-3);
+}
+
+.notfound-list .nf-title {
+  font-size: 0.9375rem;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+
+@media (max-width: 560px) {
+  .notfound {
+    padding: 64px 20px 80px;
+  }
+
+  .notfound-list a {
+    gap: 10px;
+    padding: 10px 8px;
+  }
+}

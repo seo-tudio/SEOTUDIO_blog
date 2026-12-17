@@ -1,0 +1,32 @@
+{
+  "name": "SEOTUDIO — 한 컷 취향 자기개발",
+  "short_name": "SEOTUDIO",
+  "description": "하드웨어 설계, AI와 사이드 프로젝트를 기록하는 곳.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/SEOTUDIO_blog/",
+  "start_url": "/SEOTUDIO_blog/",
+  "scope": "/SEOTUDIO_blog/",
+  "display": "standalone",
+  "background_color": "#fafaf8",
+  "theme_color": "#27ae60",
+  "categories": ["design", "productivity", "education"],
+  "icons": [
+    {
+      "src": "/SEOTUDIO_blog/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/SEOTUDIO_blog/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "전체 글", "short_name": "Posts", "url": "/SEOTUDIO_blog/posts.html" },
+    { "name": "Engineering", "url": "/SEOTUDIO_blog/posts.html?cat=Engineering" }
+  ]
+}

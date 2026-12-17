@@ -11,12 +11,15 @@
 4. 내부 링크·이미지·파일 경로가 실제 파일을 가리키는지
 5. 익명성: 실명 · 학교 · 학과 · 전화번호 · 개인 메일이 들어가지 않았는지
 6. sitemap.xml · rss.xml 이 posts.json 과 맞는지
+7. 404.html 이 noindex 이고 홈·글 목록으로 돌아가는 링크를 갖는지
+8. 웹 매니페스트와 홈 화면 아이콘(apple-touch-icon 180×180)이 있는지
 
 실패하면 종료 코드 1, 항목마다 이유를 찍는다.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import sys
@@ -27,17 +30,19 @@ SITE = "https://seo-tudio.github.io/SEOTUDIO_blog/"
 CATEGORIES = {"Engineering", "AI", "Projects", "Log"}
 
 # 공개되면 안 되는 값 — 익명성 규칙(README · topics).
-PRIVATE_STRINGS = [
-    "서민관",
-    "경상국립대",
-    "기계융합공학과",
-    "7411-1636",
-    "seo020901@gmail.com",
-    "the.seotudio@gmail.com",
+# 이 파일도 공개 저장소에 올라가므로, 값은 base64로 적어 두고 읽을 때 풀어 쓴다.
+_PRIVATE_B64 = [
+    ("실명", "7ISc66+86rSA"),
+    ("학교명", "6rK97IOB6rWt66a964yA"),
+    ("학과명", "6riw6rOE7Jy17ZWp6rO17ZWZ6rO8"),
+    ("전화번호 일부", "NzQxMS0xNjM2"),
+    ("개인 메일", "c2VvMDIwOTAxQGdtYWlsLmNvbQ=="),
+    ("개인 메일", "dGhlLnNlb3R1ZGlvQGdtYWlsLmNvbQ=="),
 ]
+PRIVATE_STRINGS = [(label, base64.b64decode(text).decode("utf-8")) for label, text in _PRIVATE_B64]
 
 # HTML 안에서 스캔할 파일
-HTML_FILES = ["index.html", "posts.html", "post.html"]
+HTML_FILES = ["index.html", "posts.html", "post.html", "404.html"]
 
 errors: list[str] = []
 notes: list[str] = []
@@ -183,9 +188,84 @@ def check_static_page(post: dict, text: str) -> None:
 
 
 def check_privacy(page: Path, text: str) -> None:
-    for value in PRIVATE_STRINGS:
+    for label, value in PRIVATE_STRINGS:
         if value in text:
-            fail(f"{page.relative_to(ROOT)}: 공개하면 안 되는 값이 들어 있습니다 ({value})")
+            # 값 자체는 로그에 남기지 않는다 — CI 기록도 공개된다.
+            fail(f"{page.relative_to(ROOT)}: 공개하면 안 되는 값이 들어 있습니다 ({label})")
+
+
+def png_size(path: Path) -> tuple[int, int] | None:
+    """PNG IHDR 만 읽어 가로·세로를 돌려준다 (Pillow 없이)."""
+    try:
+        head = path.read_bytes()[:24]
+    except OSError:
+        return None
+    if len(head) < 24 or head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        return None
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+def check_404() -> None:
+    page = ROOT / "404.html"
+    if not page.exists():
+        fail("404.html 이 없습니다 — GitHub Pages 가 기본 페이지를 보여 줍니다")
+        return
+    text = page.read_text(encoding="utf-8")
+    if not re.search(r'<meta name="robots" content="noindex', text):
+        fail("404.html: noindex 가 없습니다 (404 가 색인될 수 있습니다)")
+    for target in ("index.html", "posts.html"):
+        if f'href="{target}"' not in text:
+            fail(f"404.html: {target} 로 돌아가는 링크가 없습니다")
+    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    if "404.html" in sitemap:
+        fail("sitemap.xml 에 404.html 이 들어 있습니다")
+
+
+def check_pwa() -> None:
+    manifest_path = ROOT / "assets" / "site.webmanifest"
+    if not manifest_path.exists():
+        fail("assets/site.webmanifest 가 없습니다")
+    else:
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            fail(f"site.webmanifest: JSON 문법 오류 ({exc.msg})")
+            manifest = {}
+        for key in ("name", "short_name", "start_url", "scope", "display", "icons"):
+            if not manifest.get(key):
+                fail(f"site.webmanifest: {key} 가 비었습니다")
+        icons = manifest.get("icons") or []
+        if not icons:
+            fail("site.webmanifest: icons 가 없습니다")
+        for icon in icons:
+            src = str((icon or {}).get("src") or "")
+            if not src:
+                fail("site.webmanifest: src 없는 아이콘")
+                continue
+            relative = src[len(SITE):] if src.startswith(SITE) else src.lstrip("/")
+            if relative.startswith("SEOTUDIO_blog/"):
+                relative = relative[len("SEOTUDIO_blog/"):]
+            target = ROOT / relative
+            if not target.exists():
+                fail(f"site.webmanifest: 없는 아이콘 파일 ({src})")
+                continue
+            size = str((icon or {}).get("sizes") or "")
+            actual = png_size(target)
+            if actual and re.match(r"^\d+x\d+$", size) and f"{actual[0]}x{actual[1]}" != size:
+                fail(f"site.webmanifest: {src} 크기가 {size} 라고 적혔지만 실제는 {actual[0]}x{actual[1]}")
+
+    touch = ROOT / "assets" / "apple-touch-icon.png"
+    if not touch.exists():
+        fail("assets/apple-touch-icon.png 가 없습니다")
+    elif png_size(touch) != (180, 180):
+        fail(f"apple-touch-icon.png 는 180×180 이어야 합니다 (지금 {png_size(touch)})")
+
+    for page in html_pages(load_posts()):
+        text = page.read_text(encoding="utf-8")
+        if 'rel="manifest"' not in text:
+            fail(f"{page.relative_to(ROOT)}: 웹 매니페스트 링크가 없습니다")
+        if 'rel="apple-touch-icon"' not in text:
+            fail(f"{page.relative_to(ROOT)}: apple-touch-icon 링크가 없습니다")
 
 
 def check_feeds(posts: list[dict]) -> None:
@@ -232,6 +312,8 @@ def main() -> int:
         check_privacy(md, text)
 
     check_feeds(posts)
+    check_404()
+    check_pwa()
 
     for note in notes:
         print(f"참고: {note}")

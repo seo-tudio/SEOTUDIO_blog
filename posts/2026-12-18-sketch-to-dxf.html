@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://giscus.app 'sha256-0rQ+DI8bm+ldBbHhZDZkHHoRniZUWCBU4jfNDYqgs6w='; style-src 'self' https://cdn.jsdelivr.net https://giscus.app; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf — SEOTUDIO</title>
+  <meta name="description" content="종이에 적은 치수를 오토캐드 표준 DXF로 뽑는 로컬 도구. JSON 스펙 한 장에서 레이어 6개로 나뉜 도면을 만들고, ezdxf가 없어도 R12로 쓰는 두 갈래 백엔드와 테스트 35개까지.">
+  <meta name="author" content="SEOTUDIO">
+  <meta name="theme-color" content="#fafaf8">
+  <meta name="theme-color" content="#0e1011" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SEOTUDIO">
+  <meta property="og:title" content="종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf">
+  <meta property="og:description" content="종이에 적은 치수를 오토캐드 표준 DXF로 뽑는 로컬 도구. JSON 스펙 한 장에서 레이어 6개로 나뉜 도면을 만들고, ezdxf가 없어도 R12로 쓰는 두 갈래 백엔드와 테스트 35개까지.">
+  <meta property="og:url" content="https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-sketch-to-dxf.html">
+  <meta property="og:image" content="https://seo-tudio.github.io/SEOTUDIO_blog/assets/og/2026-12-18-sketch-to-dxf.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="article:published_time" content="2026-12-18T09:00:00+09:00">
+  <meta property="article:section" content="Projects">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf">
+  <meta name="twitter:description" content="종이에 적은 치수를 오토캐드 표준 DXF로 뽑는 로컬 도구. JSON 스펙 한 장에서 레이어 6개로 나뉜 도면을 만들고, ezdxf가 없어도 R12로 쓰는 두 갈래 백엔드와 테스트 35개까지.">
+  <meta name="twitter:image" content="https://seo-tudio.github.io/SEOTUDIO_blog/assets/og/2026-12-18-sketch-to-dxf.png">
+  <link rel="canonical" href="https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-sketch-to-dxf.html">
+  <link rel="alternate" type="application/rss+xml" title="SEOTUDIO RSS" href="../rss.xml">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../assets/site.webmanifest">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css?v=18">
+  <script src="../assets/theme-init.js?v=1"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf","description":"종이에 적은 치수를 오토캐드 표준 DXF로 뽑는 로컬 도구. JSON 스펙 한 장에서 레이어 6개로 나뉜 도면을 만들고, ezdxf가 없어도 R12로 쓰는 두 갈래 백엔드와 테스트 35개까지.","image":"https://seo-tudio.github.io/SEOTUDIO_blog/assets/og/2026-12-18-sketch-to-dxf.png","url":"https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-sketch-to-dxf.html","mainEntityOfPage":{"@type":"WebPage","@id":"https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-sketch-to-dxf.html"},"datePublished":"2026-12-18T09:00:00+09:00","dateModified":"2026-12-18T09:00:00+09:00","inLanguage":"ko","articleSection":"Projects","keywords":"DXF, AutoCAD, Python, 도구개발, 자동화, ezdxf","timeRequired":"PT7M","author":{"@type":"Organization","name":"SEOTUDIO","url":"https://seo-tudio.github.io/SEOTUDIO_blog/"},"publisher":{"@type":"Organization","name":"SEOTUDIO","logo":{"@type":"ImageObject","url":"https://seo-tudio.github.io/SEOTUDIO_blog/assets/og-seotudio.png","width":1200,"height":630}},"isPartOf":{"@type":"Blog","name":"SEOTUDIO","url":"https://seo-tudio.github.io/SEOTUDIO_blog/"}}</script>
+</head>
+<body data-page="post" data-prerendered="1" data-base="../" data-post-slug="2026-12-18-sketch-to-dxf">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="scroll-progress"></div></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="SEOTUDIO 홈">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SEOTUDIO</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 링크">
+        <a class="nav-link" href="../index.html">Home</a>
+        <a class="nav-link" href="../posts.html" aria-current="page">Posts</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a class="nav-ext" href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+        <a class="nav-ext" href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="nav-ext" href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="post-header">
+        <div class="post-header-inner">
+          <a class="back-link" id="post-back" href="../posts.html">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7"></path>
+            </svg>
+            글 목록으로
+          </a>
+          <div class="post-meta" id="post-meta"><span class="cat" data-cat="Projects">Projects</span><span class="dot"></span><time class="card-date" datetime="2026-12-18">2026. 12. 18.</time><span class="dot"></span><span class="read-time">약 7분</span></div>
+          <h1 class="post-title" id="post-title">종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf</h1>
+          <p class="post-lead" id="post-lead">종이에 적은 치수를 오토캐드 표준 DXF로 뽑는 로컬 도구. JSON 스펙 한 장에서 레이어 6개로 나뉜 도면을 만들고, ezdxf가 없어도 R12로 쓰는 두 갈래 백엔드와 테스트 35개까지.</p>
+          <div class="toc-sheet toc-inline" id="toc-inline">
+            <button type="button" class="toc-toggle" id="toc-inline-toggle" aria-expanded="false" aria-controls="toc-inline-list">
+              <svg class="toc-toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6.5h16M4 12h11M4 17.5h14"></path>
+              </svg>
+              <span class="toc-toggle-text">목차</span>
+              <span class="toc-toggle-count" id="toc-inline-count">12</span>
+              <svg class="toc-toggle-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9.5 6 6 6-6"></path>
+              </svg>
+            </button>
+            <ol class="toc-sheet-list" id="toc-inline-list" hidden><li><a class="toc-link" href="#오토캐드에서-같은-것을-두-번-그리지-않으려고">오토캐드에서 같은 것을 두 번 그리지 않으려고</a></li><li><a class="toc-link" href="#1-dwg가-아니라-dxf">1. .dwg가 아니라 .dxf</a></li><li><a class="toc-link" href="#2-입력은-json-스펙-한-장">2. 입력은 JSON 스펙 한 장</a></li><li><a class="toc-link" href="#3-잘못된-값은-문장으로-돌려준다">3. 잘못된 값은 문장으로 돌려준다</a></li><li><a class="toc-link" href="#4-레이어를-여섯-개로-나눈-이유">4. 레이어를 여섯 개로 나눈 이유</a></li><li><a class="toc-link" href="#5-라이브러리가-있을-때와-없을-때">5. 라이브러리가 있을 때와 없을 때</a></li><li><a class="toc-link" href="#6-치수선은-라이브러리가-그려-주지-않는다">6. 치수선은 라이브러리가 그려 주지 않는다</a></li><li><a class="toc-link" href="#7-한글은-uxxxx로">7. 한글은 \U+XXXX로</a></li><li><a class="toc-link" href="#8-화면은-로컬에서만-돈다">8. 화면은 로컬에서만 돈다</a></li><li><a class="toc-link" href="#9-테스트-35개">9. 테스트 35개</a></li><li><a class="toc-link" href="#10-아직-확인하지-못한-것">10. 아직 확인하지 못한 것</a></li><li><a class="toc-link" href="#마치며">마치며</a></li></ol>
+          </div>
+        </div>
+      </header>
+
+      <div class="reading-layout">
+        <article class="article" id="post-body" aria-labelledby="post-title">
+<h2 id="오토캐드에서-같은-것을-두-번-그리지-않으려고">오토캐드에서 같은 것을 두 번 그리지 않으려고</h2>
+<p>종이에 &quot;여기 홀 여섯 개, 가운데 포켓&quot;이라고 적어 두고, 오토캐드에서 같은 것을 다시 그리는 일이 반복이었습니다. 판 하나에 홀 여섯 개를 넣는 데도 좌표를 하나씩 찍어야 하고, 치수 하나가 바뀌면 도면을 다시 손봐야 합니다.</p>
+<p>그 반복을 줄이려고 만든 것이 <strong>sketch-to-dxf</strong>입니다. 치수만 넣으면 2D 도면 파일(<code>.dxf</code>)이 나오는 로컬 도구입니다.</p>
+<ul><li>브라우저에서 외곽 · 포켓 · 홀 · 라벨을 입력하고, 미리보기를 보면서 바로 저장</li><li>단위는 mm, 원점은 왼쪽 아래 <code>(0,0)</code></li><li>Python 3.9 이상. 표준 라이브러리만으로도 실행되고, <code>ezdxf</code>가 있으면 더 높은 버전으로 저장</li><li>테스트 35개</li></ul>
+<p><img src="../assets/figures/sketch-to-dxf-builder.png" alt="치수를 넣으면 오른쪽에 도면이 바로 그려지는 화면" loading="lazy"></p>
+<h2 id="1-dwg가-아니라-dxf">1. <code>.dwg</code>가 아니라 <code>.dxf</code></h2>
+<p>오토캐드 전용 형식인 <code>.dwg</code>는 다른 프로그램에서 열기 어렵습니다. 대신 <code>.dxf</code>는 오토캐드·인벤터·카티아·프리캐드가 모두 읽습니다. 도면을 넘겨줄 상대가 어떤 프로그램을 쓰는지 모르는 상황에서는 이쪽이 안전합니다.</p>
+<p>그래서 이 도구가 하는 일은 딱 하나로 정했습니다. <strong>스펙을 받아서 표준 DXF로 쓰는 것.</strong> 화면도, 미리보기도, 저장도 전부 이 한 가지를 감싸는 껍데기입니다.</p>
+<h2 id="2-입력은-json-스펙-한-장">2. 입력은 JSON 스펙 한 장</h2>
+<p>화면에서 만지는 값은 결국 JSON 하나로 모입니다. 파일로 내보내고 다시 불러올 수 있어서, 나중에 같은 도면을 조금 바꿔 다시 뽑을 때 숫자만 고치면 됩니다.</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;ctrl-plate-01&quot;,
+  &quot;units&quot;: &quot;mm&quot;,
+  &quot;outline&quot;: { &quot;width&quot;: 300, &quot;height&quot;: 200, &quot;corner_radius&quot;: 8 },
+  &quot;pockets&quot;: [
+    { &quot;name&quot;: &quot;PCB&quot;, &quot;x&quot;: 30, &quot;y&quot;: 60, &quot;width&quot;: 170, &quot;height&quot;: 110, &quot;corner_radius&quot;: 3, &quot;depth&quot;: 4 }
+  ],
+  &quot;holes&quot;: [
+    { &quot;name&quot;: &quot;M4&quot;, &quot;cx&quot;: 15, &quot;cy&quot;: 15, &quot;diameter&quot;: 4.5 }
+  ],
+  &quot;labels&quot;: [
+    { &quot;text&quot;: &quot;SEOTUDIO / PLATE-01&quot;, &quot;x&quot;: 150, &quot;y&quot;: 33, &quot;height&quot;: 5 }
+  ],
+  &quot;options&quot;: { &quot;dimensions&quot;: true, &quot;centers&quot;: true, &quot;hole_labels&quot;: true }
+}</code></pre>
+<p>포켓의 <code>x</code>, <code>y</code>는 외곽 왼쪽 아래에서 잰 거리입니다. 홀은 중심 좌표와 지름만 넣습니다. 깊이는 도면에 <code>DP4</code>처럼 표기만 하고, 3D로 만들지는 않습니다.</p>
+<h2 id="3-잘못된-값은-문장으로-돌려준다">3. 잘못된 값은 문장으로 돌려준다</h2>
+<p>도면 도구는 조용히 틀린 파일을 만드는 순간 쓸모가 없어집니다. 그래서 만들기 전에 값부터 검사하고, 문제가 있으면 <strong>어느 항목이 왜 틀렸는지</strong> 그대로 보여 줍니다.</p>
+<ul><li>외곽은 1~10000mm, 모서리 R은 짧은 변의 절반을 넘을 수 없음</li><li>포켓과 홀은 외곽 안에 완전히 들어와야 함 — 벗어나면 <code>holes[0]: 홀이 좌우 외곽을 벗어납니다 (cx=..., ⌀...)</code>처럼</li><li>홀 지름은 0.2mm 이상, 라벨은 60자까지</li><li>포켓 60개, 홀 200개, 라벨 40개까지</li><li>숫자 자리에 <code>true</code>나 <code>NaN</code>이 들어오면 거부, 단위는 지금은 mm만</li></ul>
+<p>화면은 입력 단계에서 같은 규칙으로 먼저 막고, 서버와 명령줄은 같은 파이썬 검사 함수를 지나갑니다. 두 쪽 판정이 다르면 브라우저에서 통과한 스펙이 명령줄에서 거부되니, 한쪽 규칙을 고칠 때 다른 쪽도 같이 봐야 합니다.</p>
+<h2 id="4-레이어를-여섯-개로-나눈-이유">4. 레이어를 여섯 개로 나눈 이유</h2>
+<p>DXF로 내보내면 선이 한 덩어리로 뭉칩니다. 나중에 CAD에서 외곽만 골라 고치고 싶어도 구분이 안 됩니다. 그래서 처음부터 레이어를 나눠 썼습니다.</p>
+<ul><li><strong>OUTLINE</strong> — 외곽. AutoCAD 색상 7, 실선</li><li><strong>POCKETS</strong> — 포켓. 색상 4</li><li><strong>HOLES</strong> — 원형 홀. 색상 1</li><li><strong>CENTER</strong> — 홀 중심선. 색상 8, CENTER 선종류</li><li><strong>DIMENSIONS</strong> — 치수선과 화살표. 색상 3</li><li><strong>TEXT</strong> — 라벨과 지름 표기. 색상 2</li></ul>
+<p>CAD에서 이 레이어 이름을 그대로 끄고 켜면 도면이 정리됩니다. 도면을 받는 사람이 편한 쪽으로 맞춰 둔 것입니다.</p>
+<h2 id="5-라이브러리가-있을-때와-없을-때">5. 라이브러리가 있을 때와 없을 때</h2>
+<p>같은 지오메트리를 두 가지 방법으로 씁니다. 둘 다 같은 좌표 모델을 거치기 때문에 결과 선은 같습니다.</p>
+<p><strong>ezdxf가 있을 때</strong> — R2010 DXF로 저장합니다. 단위 정보(<code>$INSUNITS=4</code>, mm)가 파일 안에 들어가서, 열 때 단위를 다시 묻지 않습니다. CENTER 선종류도 패턴까지 직접 만들어 넣습니다.</p>
+<p><strong>없을 때</strong> — 표준 라이브러리만으로 R12 ASCII DXF를 직접 씁니다. 헤더(<code>$ACADVER=AC1009</code>, <code>$MEASUREMENT=1</code>), 레이어 테이블, 엔티티 블록까지 손으로 조립합니다. ezdxf를 설치하지 않은 PC에서도 바로 돌아가야 했기 때문입니다.</p>
+<p>R12에는 단위 정보가 없어서, 열 때 밀리미터를 고르라는 안내를 README에 적어 두었습니다.</p>
+<h2 id="6-치수선은-라이브러리가-그려-주지-않는다">6. 치수선은 라이브러리가 그려 주지 않는다</h2>
+<p>DXF의 치수 엔티티는 CAD마다 해석이 갈립니다. 그래서 치수는 <strong>선과 화살표와 글자를 직접 그려서</strong> <code>DIMENSIONS</code> 레이어에 넣었습니다.</p>
+<ul><li>외곽에서 13mm 떨어진 곳에 가로·세로 치수선</li><li>치수 보조선은 외곽에서 1.5mm 띄우고, 화살표 길이는 2.5mm</li><li>길이가 9mm보다 짧으면 화살표가 서로 부딪히므로 방향을 뒤집음</li><li>세로 치수의 숫자는 90° 돌려서 씀</li></ul>
+<p>피처 치수(포켓 위치, 홀 피치)는 아직 자동으로 넣지 않습니다. 전체 가로·세로만 넣고, 나머지는 필요할 때 라벨로 적는 쪽입니다.</p>
+<h2 id="7-한글은-uxxxx로">7. 한글은 <code>\U+XXXX</code>로</h2>
+<p>R12 DXF는 유니코드를 그대로 담지 못합니다. 그래서 비ASCII 문자는 AutoCAD의 유니코드 표기(<code>\U+D55C</code>)로 바꿔 씁니다. ezdxf로 쓸 때는 그대로 넣습니다.</p>
+<p>이 차이 때문에 한글이 <code>\U+XXXX</code>로 보이는 파일이 생깁니다. 오토캐드는 정상으로 읽고, 다른 뷰어가 못 읽으면 ezdxf를 설치해 R2010으로 다시 저장하면 됩니다.</p>
+<h2 id="8-화면은-로컬에서만-돈다">8. 화면은 로컬에서만 돈다</h2>
+<p><code>server.py</code>를 실행하면 <code>127.0.0.1:8765</code>에 붙는 작은 웹서버가 뜨고 브라우저가 열립니다. Windows는 <code>start.bat</code>, macOS는 <code>start.command</code>를 두 번 누르면 같은 일이 일어납니다.</p>
+<ul><li>값을 고칠 때마다 미리보기가 갱신되고, 마지막 작업은 브라우저에 자동 저장</li><li><code>Ctrl+S</code> / <code>⌘S</code>로 DXF 저장, 스펙은 JSON으로 내보내고 가져오기</li><li>규칙을 벗어난 값은 빨간 글씨로 그 항목에만 표시</li></ul>
+<p>보안 쪽은 이렇게 잡았습니다.</p>
+<ul><li>서버는 <code>127.0.0.1</code>에만 붙음 — 같은 공유기에서도 접속되지 않음</li><li>외부 CDN·API 키·텔레메트리 없음. 파일은 전부 로컬</li><li>정적 파일은 이름 화이트리스트로만 제공 — 경로 탈출 차단</li><li>요청 본문 512KB 제한, Host·Origin 검사, CSP</li><li>화면 값은 <code>textContent</code>로만 그려 XSS 경로를 없앰</li></ul>
+<p>도면은 회사 자산인 경우가 많아서, 만들다 만 도구가 파일을 밖으로 보내는 구조는 처음부터 넣지 않았습니다.</p>
+<h2 id="9-테스트-35개">9. 테스트 35개</h2>
+<p>DXF는 눈으로 열어 보기 전까지 맞는지 알기 어렵습니다. 그래서 생성 결과를 구조로 검사합니다.</p>
+<ul><li>스펙 검증 실패 케이스 — 범위 초과, 외곽 밖 포켓·홀, 불리언·NaN, 단위 거부, 개수 초과</li><li>샘플 스펙의 엔티티 수, 모서리 R이 0일 때 선 4개</li><li>레이어 테이블 색상, 좌표가 숫자인지, 한글 이스케이프, <code>%%c</code> 지름 코드</li><li>R2010 · R12 왕복 파싱과 audit, ezdxf로 한글 읽기</li><li>SVG 미리보기의 y축 뒤집힘</li><li>명령줄이 잘못된 스펙에 종료 코드 2를 돌려주는지</li></ul>
+<h2 id="10-아직-확인하지-못한-것">10. 아직 확인하지 못한 것</h2>
+<ul><li><strong>오토캐드·인벤터에서 직접 열어 본 확인</strong>은 아직 없습니다. 형식 검사와 ezdxf audit까지는 통과했지만, 실제 프로그램에서 열었을 때의 표시는 확인이 남아 있습니다.</li><li><strong>사진에서 스펙을 자동으로 뽑는 기능</strong>은 넣지 않았습니다. 손그림 사진을 읽어 값을 채우는 일은 아직 사람이 합니다.</li><li>피처 치수 자동화, A4/A3 도면 틀, 포켓 깊이만큼 압출한 STEP은 다음 단계로 적어만 두었습니다.</li></ul>
+<p>이 도구는 나중에 다른 사람이 이어서 키울 수 있게 <code>CLAUDE.md</code>에 구조와 확장 지점, 붙여 쓸 프롬프트를 정리해 두었습니다. 같은 스펙 형식으로 폰에서 쓰는 미니앱도 따로 만들어 두었고, 스펙 46종에서 PC 엔진과 같은 DXF 바이트가 나오는 것을 확인했습니다. 급할 때 폰으로 치수를 넣는 용도입니다.</p>
+<h2 id="마치며">마치며</h2>
+<p>이 도구에서 제일 오래 붙잡은 것은 화면이 아니라 <strong>검증 문장</strong>이었습니다. &quot;포켓이 외곽을 벗어났습니다&quot;만 뜨면 어디를 고쳐야 할지 모르니, 항목 이름과 값과 외곽 크기를 같이 찍어 주게 만들었습니다. 그 뒤로는 도면이 안 나오는 이유를 찾는 시간이 거의 사라졌습니다.</p>
+<p>도면 작업은 결국 숫자를 옮겨 적는 일입니다. 옮겨 적는 일은 사람이 덜 하고, 숫자를 정하는 일에 시간을 쓰는 쪽이 맞다고 봅니다.</p>
+<p>스펙 예제와 레이어 표, 입력 한계는 이 글 아래 파일 탭에 올려 두었습니다.</p>
+          <section class="files-plain" id="files-plain" aria-label="스펙 예제와 레이어·한계 표">
+            <p class="files-plain-kicker">SOURCE FILES</p>
+            <p class="files-plain-title">스펙 예제와 레이어·한계 표</p>
+            <ul><li><a href="../posts/files/sketch-to-dxf-spec.json" download>sketch-to-dxf-spec.json</a><span>300×200 제어판 예제 스펙</span></li><li><a href="../posts/files/sketch-to-dxf-layers.csv" download>sketch-to-dxf-layers.csv</a><span>레이어 6개와 색상·선종류</span></li><li><a href="../posts/files/sketch-to-dxf-limits.csv" download>sketch-to-dxf-limits.csv</a><span>입력 가능 범위와 거부 문장</span></li></ul>
+          </section>
+        </article>
+        <aside class="post-toc" id="post-toc">
+          <nav class="toc-nav" aria-labelledby="toc-heading">
+            <p class="toc-heading" id="toc-heading">이 글의 목차</p>
+            <ol class="toc-list" id="toc-list"><li><a class="toc-link" href="#오토캐드에서-같은-것을-두-번-그리지-않으려고">오토캐드에서 같은 것을 두 번 그리지 않으려고</a></li>
+              <li><a class="toc-link" href="#1-dwg가-아니라-dxf">1. .dwg가 아니라 .dxf</a></li>
+              <li><a class="toc-link" href="#2-입력은-json-스펙-한-장">2. 입력은 JSON 스펙 한 장</a></li>
+              <li><a class="toc-link" href="#3-잘못된-값은-문장으로-돌려준다">3. 잘못된 값은 문장으로 돌려준다</a></li>
+              <li><a class="toc-link" href="#4-레이어를-여섯-개로-나눈-이유">4. 레이어를 여섯 개로 나눈 이유</a></li>
+              <li><a class="toc-link" href="#5-라이브러리가-있을-때와-없을-때">5. 라이브러리가 있을 때와 없을 때</a></li>
+              <li><a class="toc-link" href="#6-치수선은-라이브러리가-그려-주지-않는다">6. 치수선은 라이브러리가 그려 주지 않는다</a></li>
+              <li><a class="toc-link" href="#7-한글은-uxxxx로">7. 한글은 \U+XXXX로</a></li>
+              <li><a class="toc-link" href="#8-화면은-로컬에서만-돈다">8. 화면은 로컬에서만 돈다</a></li>
+              <li><a class="toc-link" href="#9-테스트-35개">9. 테스트 35개</a></li>
+              <li><a class="toc-link" href="#10-아직-확인하지-못한-것">10. 아직 확인하지 못한 것</a></li>
+              <li><a class="toc-link" href="#마치며">마치며</a></li></ol>
+          </nav>
+        </aside>
+      </div>
+
+      <div class="reading-shell">
+        <div class="giscus-host" id="post-comments" hidden></div>
+      </div>
+
+      <div class="post-footer">
+        <div class="share-row">
+          <span>이 글 공유하기</span>
+          <button class="copy-btn" id="copy-link" type="button">링크 복사</button>
+        </div>
+        <section class="related" id="post-related">
+          <h2 class="related-heading" id="related-heading">이어서 읽기</h2>
+          <div class="related-grid" id="related-grid"><a class="related-card" href="2026-12-18-ai-demand-forecast-parts.html" data-post-slug="2026-12-18-ai-demand-forecast-parts"><div class="related-top"><span class="cat" data-cat="AI">AI</span><time class="related-date" datetime="2026-12-18">2026. 12. 18.</time></div><h3 class="related-title">예측 모델은 팀이, 나는 결과가 화면까지 가는 길을</h3><div class="related-tags"><span class="related-tag">#AI</span><span class="related-tag">#수요예측</span><span class="related-tag">#제조DX</span></div></a><a class="related-card" href="2026-12-18-hybrid-gripper-5kg-a4.html" data-post-slug="2026-12-18-hybrid-gripper-5kg-a4"><div class="related-top"><span class="cat" data-cat="Engineering">Engineering</span><time class="related-date" datetime="2026-12-18">2026. 12. 18.</time></div><h3 class="related-title">5kg 아령과 0.1mm A4를 한 손으로 — 하이브리드 그리퍼</h3><div class="related-tags"><span class="related-tag">#그리퍼</span><span class="related-tag">#로봇</span><span class="related-tag">#기구설계</span></div></a><a class="related-card" href="2026-12-03-ipx7-waterproof-enclosure.html" data-post-slug="2026-12-03-ipx7-waterproof-enclosure"><div class="related-top"><span class="cat" data-cat="Engineering">Engineering</span><time class="related-date" datetime="2026-12-03">2026. 12. 03.</time></div><h3 class="related-title">두 번의 방수 실패 끝, IPX7·IP6X를 통과하기까지</h3><div class="related-tags"><span class="related-tag">#엔지니어링</span><span class="related-tag">#방수</span><span class="related-tag">#IPX7</span></div></a></div>
+        </section>
+        <nav class="post-nav" id="post-nav" aria-label="이전 글과 다음 글"><a class="prev" href="2026-12-18-hybrid-gripper-5kg-a4.html" data-post-slug="2026-12-18-hybrid-gripper-5kg-a4"><span class="dir">← 이전 글</span><span class="name">5kg 아령과 0.1mm A4를 한 손으로 — 하이브리드 그리퍼</span></a><a class="next" href="2026-12-18-ai-demand-forecast-parts.html" data-post-slug="2026-12-18-ai-demand-forecast-parts"><span class="dir">다음 글 →</span><span class="name">예측 모델은 팀이, 나는 결과가 화면까지 가는 길을</span></a></nav>
+        <a class="back-link post-footer-back" href="../posts.html">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7"></path>
+          </svg>
+          글 목록으로
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand-block">
+        <div class="footer-brand">SEOTUDIO</div>
+        <p class="footer-bio">
+          SEOTUDIO의 한 컷 취향 자기개발.<br>
+          설계와 AI, 로봇과 프로젝트를 기록합니다.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>Channels</h3>
+        <ul>
+          <li><a href="https://blog.naver.com/seo_tudio_log" target="_blank" rel="noopener noreferrer">네이버 블로그</a></li>
+          <li><a href="https://www.instagram.com/__seotudio__" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://github.com/seo-tudio" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="mailto:seo_tudio_0@naver.com">seo_tudio_0@naver.com</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Browse</h3>
+        <ul>
+          <li><a href="../posts.html">전체 글</a></li>
+          <li><a href="../posts.html?cat=Engineering">Engineering</a></li>
+          <li><a href="../posts.html?cat=AI">AI</a></li>
+          <li><a href="../posts.html?cat=Projects">Projects</a></li>
+          <li><a href="../posts.html?cat=Log">Log</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© 2026 SEOTUDIO</span>
+      <span>PLAIN HTML · CSS · JS</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../assets/app.js?v=16" defer></script>
+</body>
+</html>

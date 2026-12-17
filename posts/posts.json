@@ -7,6 +7,32 @@
   "updated": "2026-12-18",
   "posts": [
     {
+      "slug": "2026-12-18-ai-demand-forecast-parts",
+      "title": "예측 모델은 팀이, 나는 결과가 화면까지 가는 길을",
+      "date": "2026-12-18",
+      "category": "AI",
+      "summary": "자동차 부품 협력사와 4명이 5개월 동안 만든 차종별 판매·베어링 수요 예측 웹서비스. 모델은 팀이 맡고, 저는 인증·권한·작업 큐·결과 조회 API까지 서버를 맡아 화면과 모델 사이를 연결한 기록.",
+      "tags": ["AI", "수요예측", "제조DX", "FastAPI", "백엔드", "자동차부품"],
+      "filesTitle": "과제 단계와 산출물",
+      "files": [
+        { "label": "demand-forecast-pipeline.csv", "path": "posts/files/demand-forecast-pipeline.csv", "lang": "csv", "note": "단계·기간·담당·산출물" }
+      ]
+    },
+    {
+      "slug": "2026-12-18-sketch-to-dxf",
+      "title": "종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf",
+      "date": "2026-12-18",
+      "category": "Projects",
+      "summary": "종이에 적은 치수를 오토캐드 표준 DXF로 뽑는 로컬 도구. JSON 스펙 한 장에서 레이어 6개로 나뉜 도면을 만들고, ezdxf가 없어도 R12로 쓰는 두 갈래 백엔드와 테스트 35개까지.",
+      "tags": ["DXF", "AutoCAD", "Python", "도구개발", "자동화", "ezdxf"],
+      "filesTitle": "스펙 예제와 레이어·한계 표",
+      "files": [
+        { "label": "sketch-to-dxf-spec.json", "path": "posts/files/sketch-to-dxf-spec.json", "lang": "json", "note": "300×200 제어판 예제 스펙" },
+        { "label": "sketch-to-dxf-layers.csv", "path": "posts/files/sketch-to-dxf-layers.csv", "lang": "csv", "note": "레이어 6개와 색상·선종류" },
+        { "label": "sketch-to-dxf-limits.csv", "path": "posts/files/sketch-to-dxf-limits.csv", "lang": "csv", "note": "입력 가능 범위와 거부 문장" }
+      ]
+    },
+    {
       "slug": "2026-12-18-hybrid-gripper-5kg-a4",
       "title": "5kg 아령과 0.1mm A4를 한 손으로 — 하이브리드 그리퍼",
       "date": "2026-12-18",

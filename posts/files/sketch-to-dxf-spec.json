@@ -1,0 +1,47 @@
+{
+  "name": "ctrl-plate-01",
+  "units": "mm",
+  "origin": "bottom-left",
+  "outline": {
+    "width": 300,
+    "height": 200,
+    "corner_radius": 8
+  },
+  "pockets": [
+    {
+      "name": "PCB",
+      "x": 30,
+      "y": 60,
+      "width": 170,
+      "height": 110,
+      "corner_radius": 3,
+      "depth": 4
+    },
+    {
+      "name": "CONN",
+      "x": 215,
+      "y": 140,
+      "width": 60,
+      "height": 22,
+      "corner_radius": 2,
+      "depth": 6
+    }
+  ],
+  "holes": [
+    { "name": "M4", "cx": 15, "cy": 15, "diameter": 4.5 },
+    { "name": "M4", "cx": 285, "cy": 15, "diameter": 4.5 },
+    { "name": "M4", "cx": 285, "cy": 185, "diameter": 4.5 },
+    { "name": "M4", "cx": 15, "cy": 185, "diameter": 4.5 },
+    { "name": "G1", "cx": 215, "cy": 45, "diameter": 12 },
+    { "name": "G2", "cx": 255, "cy": 45, "diameter": 12 }
+  ],
+  "labels": [
+    { "text": "SEOTUDIO / PLATE-01", "x": 150, "y": 33, "height": 5 },
+    { "text": "AL6061-T6  t=3", "x": 150, "y": 22, "height": 3.5 }
+  ],
+  "options": {
+    "dimensions": true,
+    "centers": true,
+    "hole_labels": true
+  }
+}

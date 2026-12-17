@@ -1,0 +1,18 @@
+항목,허용 범위,벗어났을 때
+units,mm만,units: 지금은 mm만 지원합니다
+outline.width,1 ~ 10000 mm,범위를 벗어났습니다
+outline.height,1 ~ 10000 mm,범위를 벗어났습니다
+outline.corner_radius,0 ~ 짧은 변의 절반,범위를 벗어났습니다
+pockets,최대 60개,최대 60개까지 넣을 수 있습니다
+pockets[].x · y,0 ~ 외곽,범위를 벗어났습니다
+pockets[].width · height,0.1 mm ~ 외곽,포켓이 외곽 안에 들어가지 않습니다
+pockets[].corner_radius,0 ~ 짧은 변의 절반,범위를 벗어났습니다
+holes,최대 200개,최대 200개까지 넣을 수 있습니다
+holes[].cx · cy,0 ~ 외곽,홀이 좌우 또는 위아래 외곽을 벗어납니다
+holes[].diameter,0.2 mm ~ 짧은 변,범위를 벗어났습니다
+labels,최대 40개,최대 40개까지 넣을 수 있습니다
+labels[].text,1 ~ 60자,빈 라벨입니다 · 60자까지 쓸 수 있습니다
+labels[].height,1 ~ 60 mm,범위를 벗어났습니다
+숫자 자리,숫자만 (문자열 숫자는 허용),숫자가 아닙니다
+숫자 자리,true · false · NaN 거부,숫자가 아닙니다 · 유한한 숫자가 아닙니다
+name,영문·숫자·한글 40자 이내,허용되지 않는 문자는 -로 바꿔 저장

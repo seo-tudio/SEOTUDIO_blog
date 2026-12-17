@@ -8,6 +8,22 @@
     <atom:link href="https://seo-tudio.github.io/SEOTUDIO_blog/rss.xml" rel="self" type="application/rss+xml"/>
     <lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0900</lastBuildDate>
     <item>
+      <title>예측 모델은 팀이, 나는 결과가 화면까지 가는 길을</title>
+      <link>https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-ai-demand-forecast-parts.html</link>
+      <guid isPermaLink="true">https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-ai-demand-forecast-parts.html</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0900</pubDate>
+      <category>AI</category>
+      <description>자동차 부품 협력사와 4명이 5개월 동안 만든 차종별 판매·베어링 수요 예측 웹서비스. 모델은 팀이 맡고, 저는 인증·권한·작업 큐·결과 조회 API까지 서버를 맡아 화면과 모델 사이를 연결한 기록.</description>
+    </item>
+    <item>
+      <title>종이에 적은 치수가 도면 파일이 되기까지 — sketch-to-dxf</title>
+      <link>https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-sketch-to-dxf.html</link>
+      <guid isPermaLink="true">https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-sketch-to-dxf.html</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0900</pubDate>
+      <category>Projects</category>
+      <description>종이에 적은 치수를 오토캐드 표준 DXF로 뽑는 로컬 도구. JSON 스펙 한 장에서 레이어 6개로 나뉜 도면을 만들고, ezdxf가 없어도 R12로 쓰는 두 갈래 백엔드와 테스트 35개까지.</description>
+    </item>
+    <item>
       <title>5kg 아령과 0.1mm A4를 한 손으로 — 하이브리드 그리퍼</title>
       <link>https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-hybrid-gripper-5kg-a4.html</link>
       <guid isPermaLink="true">https://seo-tudio.github.io/SEOTUDIO_blog/posts/2026-12-18-hybrid-gripper-5kg-a4.html</guid>

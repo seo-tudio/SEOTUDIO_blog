@@ -1,0 +1,7 @@
+레이어,색상번호,선종류,무엇이 들어가나
+OUTLINE,7,CONTINUOUS,외곽 · 모서리 R은 호 4개와 선 4개로 분해
+POCKETS,4,CONTINUOUS,사각 포켓과 모서리 R · 가운데에 DP 표기
+HOLES,1,CONTINUOUS,원형 홀
+CENTER,8,CENTER,홀 중심선 · 가로 1개 세로 1개
+DIMENSIONS,3,CONTINUOUS,전체 가로·세로 치수선과 화살표·숫자
+TEXT,2,CONTINUOUS,포켓 이름과 깊이 · 홀 지름 표기 · 라벨

@@ -18,6 +18,7 @@
 ├── index.html                          # Home — 브랜드 소개 + 채널 허브 + 모션 벤토 쇼케이스 + 최근 글
 ├── posts.html                          # Posts — 글 목록 + 카테고리·태그 필터 (?cat= · ?tag=)
 ├── post.html                           # 옛 글 주소(?slug=) — 새 주소로 canonical 을 넘기고 그대로 열림
+├── 404.html                            # 잘못된 주소로 들어왔을 때의 안내 페이지 (noindex)
 ├── robots.txt                          # 크롤러 안내 + sitemap 위치
 ├── sitemap.xml                         # 검색엔진용 주소 목록
 ├── rss.xml                             # RSS 2.0 피드
@@ -30,6 +31,9 @@
 │   ├── bento3d.js                      # Home 쇼케이스 3D 칸 2종(함체·가위승강기+2핑거 그리퍼), Three.js
 │   ├── vendor/
 │   │   └── three.module.min.js         # Three.js r169 (MIT), 고정 버전 로컬 번들
+│   ├── site.webmanifest                # 홈 화면 추가용 매니페스트 (이름·아이콘·시작 주소)
+│   ├── apple-touch-icon.png            # iOS 홈 화면 아이콘 180×180
+│   ├── icon-192.png · icon-512.png     # 매니페스트 아이콘 (gen-icons.py 가 생성)
 │   ├── og-seotudio.png                 # 대표 공유 카드 1200×630
 │   ├── og/<slug>.png                   # 글마다의 공유 카드 (gen-og.py 가 생성)
 │   ├── figures/                        # 글에 넣는 도해 SVG
@@ -37,6 +41,7 @@
 ├── scripts/
 │   ├── gen-seo.py                      # posts.json → 글별 정적 페이지 · sitemap.xml · rss.xml
 │   ├── gen-og.py                       # 대표·글별 OG 이미지 생성 (Pillow)
+│   ├── gen-icons.py                    # 홈 화면 아이콘 3종 생성 (Pillow)
 │   ├── check-site.py                   # CSP·SRI·링크·익명성·피드 자체 점검 (CI 와 같은 규칙)
 │   └── static-post.template.html       # 글별 정적 페이지 템플릿
 ├── posts/
@@ -58,6 +63,7 @@
 | `posts.html` (Posts) | 전체 글 그리드, `전체 · Engineering · AI · Projects · Log` 필터, 태그 필터 줄, 글 개수 |
 | `posts/<slug>.html` | 글 본문이 HTML로 구워진 정적 페이지. 제목·요약·OG·canonical 이 head 에 그대로 있어 JS 없이도 읽힙니다 |
 | `post.html?slug=` | 옛 주소. 같은 글을 열어 줍니다 (기존 링크 호환). 정본이 아니므로 `noindex, follow` |
+| `404.html` | 없는 주소로 들어왔을 때 GitHub Pages 가 보여 주는 안내 페이지. 홈·전체 글·최근 기록으로 돌아가는 길과 같은 테마 전환을 갖습니다 |
 
 필터는 주소에 남습니다. `posts.html?cat=AI`로 들어오면 AI 탭이 선택된 채로 열리고,
 탭을 누를 때마다 주소도 함께 바뀝니다. 아직 글이 없는 카테고리는 비어 있다는 안내가
@@ -155,13 +161,19 @@ git push origin main
 python3 scripts/gen-og.py       # assets/og/<slug>.png (Pillow 필요)
 ```
 
+홈 화면 아이콘을 다시 만들려면:
+
+```bash
+python3 scripts/gen-icons.py    # assets/apple-touch-icon.png · icon-192.png · icon-512.png
+```
+
 카드를 만들지 않으면 대표 카드(`assets/og-seotudio.png`)가 대신 쓰입니다.
 
 커밋 전에 생성 결과와 사이트 규칙을 확인합니다. CI도 같은 명령을 돌립니다.
 
 ```bash
 python3 scripts/gen-seo.py --check   # 커밋된 결과와 다르면 실패
-python3 scripts/check-site.py        # CSP·SRI·링크·익명성·피드 점검
+python3 scripts/check-site.py        # CSP·SRI·링크·익명성·피드·404·매니페스트 점검
 ```
 
 ## 로컬에서 미리보기
